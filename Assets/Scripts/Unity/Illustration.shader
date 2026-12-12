@@ -1,6 +1,6 @@
 Shader "Sakuya/Illustration"
 {
-    Properties { _MainTex ("Illustration", 2D) = "white" {} _Color ("Tint", Color) = (1,1,1,1) }
+    Properties { _MainTex ("Illustration", 2D) = "white" {} _Color ("Tint", Color) = (1,1,1,1) _FixableOutline ("Fixable outline", Float) = 0 }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
@@ -21,14 +21,23 @@ Shader "Sakuya/Illustration"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
+            float _FixableOutline;
             CBUFFER_END
+            float _StopOutlineAlpha, _StopOutlinePixels;
             int _RoomLightCount;
+            // 板を外へ広げた部分で、Clamp テクスチャの端を引き延ばさない。
+            half4 SampleBoard(float2 uv)
+            {
+                half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, saturate(uv));
+                c.a *= step(0,uv.x)*step(uv.x,1)*step(0,uv.y)*step(uv.y,1);
+                return c;
+            }
             float4 _RoomLightPositions[3], _RoomLightColors[3];
             float _RoomLightStrength, _RoomLightCap;
             Varyings vert(Attributes input) { Varyings o; o.positionCS = TransformObjectToHClip(input.positionOS.xyz); o.uv = input.uv; o.positionWS = TransformObjectToWorld(input.positionOS.xyz); return o; }
             half4 frag(Varyings input) : SV_Target
             {
-                half4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * _Color;
+                half4 color = SampleBoard(input.uv) * _Color;
                 float3 lightTint = 0;
                 for (int i = 0; i < min(_RoomLightCount, 3); i++)
                 {
@@ -36,6 +45,22 @@ Shader "Sakuya/Illustration"
                     lightTint += _RoomLightColors[i].rgb * attenuation * attenuation;
                 }
                 color.rgb *= 1 + min(lightTint * _RoomLightStrength, _RoomLightCap);
+                if (_FixableOutline > 0 && _StopOutlineAlpha > 0)
+                {
+                    // UV の画面微分で、解像度・奥行きに依存しない実ピクセルの太さにする。
+                    float2 dx = ddx(input.uv) * _StopOutlinePixels;
+                    float2 dy = ddy(input.uv) * _StopOutlinePixels;
+                    half outer = 0;
+                    outer = max(outer,SampleBoard(input.uv+dx).a); outer = max(outer,SampleBoard(input.uv-dx).a);
+                    outer = max(outer,SampleBoard(input.uv+dy).a); outer = max(outer,SampleBoard(input.uv-dy).a);
+                    float2 da = (dx+dy)*.70710678, db = (dx-dy)*.70710678;
+                    outer = max(outer,SampleBoard(input.uv+da).a); outer = max(outer,SampleBoard(input.uv-da).a);
+                    outer = max(outer,SampleBoard(input.uv+db).a); outer = max(outer,SampleBoard(input.uv-db).a);
+                    half outline = saturate(outer - SampleBoard(input.uv).a) * _StopOutlineAlpha * _Color.a;
+                    half alpha = color.a + outline * (1-color.a);
+                    color.rgb = (color.rgb*color.a + outline*(1-color.a)) / max(alpha,.00001);
+                    color.a = alpha;
+                }
                 return color;
             }
             ENDHLSL

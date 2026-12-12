@@ -11,6 +11,7 @@ namespace Sakuya.Unity
         private readonly GameObject root;
         private readonly RectTransform viewport;
         private readonly UiFactory ui;
+        private readonly ClockFrameGraphic frame;
         private readonly HudView hud;
         private readonly ScreenViews screens;
         private readonly CutinJudgeView overlays;
@@ -29,6 +30,9 @@ namespace Sakuya.Unity
             ui=new UiFactory(art,heading,body);
             viewport=ui.Group(root.transform,"Virtual 360x640",UiRects.Screen);
             viewport.gameObject.AddComponent<RectMask2D>();
+            var frameRect=ui.Group(viewport,"Stopped clock frame",UiRects.Screen);
+            frameRect.gameObject.AddComponent<CanvasRenderer>(); frame=frameRect.gameObject.AddComponent<ClockFrameGraphic>(); frame.raycastTarget=false;
+            frame.color=new Color(1,1,1,0);
             hud=new HudView(ui,viewport); screens=new ScreenViews(ui,viewport); overlays=new CutinJudgeView(ui,viewport);
         }
         public void Observe(GameState before,GameState after,double dt)
@@ -45,6 +49,8 @@ namespace Sakuya.Unity
             var bounds=((RectTransform)root.transform).rect;
             viewport.anchoredPosition=new Vector2((bounds.width-(float)Config.VirtualWidth)*(float)Config.Half,-(bounds.height-(float)Config.VirtualHeight)*(float)Config.Half);
             double score=Math.Floor(displayedScore+Config.Half);
+            Color silver=TimeStopSettings.FrameColor; silver.a=TimeStopFx.Active?.FrameOpacity ?? 0;
+            if(frame.color!=silver) frame.color=silver;
             hud.Render(state,score); screens.Render(state,now,score); overlays.Render(state);
         }
         public void Dispose() { UnityEngine.Object.Destroy(root); ui.Dispose(); }

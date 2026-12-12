@@ -13,6 +13,11 @@ namespace Sakuya.Unity
             foreach (var candle in candles) candle.Advance(realDeltaTime, timeScale);
             Publish();
         }
+        public void SetStopped(bool stopped)
+        {
+            foreach (var candle in candles) candle.SetStopped(stopped);
+            Publish();
+        }
         private void Publish()
         {
             int count = Mathf.Min(candles.Length, RoomSettings.LightCount);

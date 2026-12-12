@@ -37,12 +37,20 @@ namespace Sakuya.Unity
             board.layer = layer < Config.Zero ? Config.Zero : layer;
             Vector2 center = visible.center;
             board.transform.SetPositionAndRotation(space.ToWorld(center.x, center.y, depth),
-                space.Camera.transform.rotation * Quaternion.AngleAxis((float)(-radians * Config.HalfTurnDegrees / System.Math.PI), Vector3.forward));
+                space.Rotation * Quaternion.AngleAxis((float)(-radians * Config.HalfTurnDegrees / System.Math.PI), Vector3.forward));
             float w = space.PixelsToMeters(visible.width, depth) * (float)Config.Half;
             float h = space.PixelsToMeters(visible.height, depth) * (float)Config.Half;
             float u0 = (visible.xMin - rect.xMin) / rect.width, u1 = (visible.xMax - rect.xMin) / rect.width;
             if (flip) { u0 = Config.One - u0; u1 = Config.One - u1; }
             float v0 = Config.One - (visible.yMax - rect.yMin) / rect.height, v1 = Config.One - (visible.yMin - rect.yMin) / rect.height;
+            material.SetFloat("_FixableOutline", fixable ? 1 : 0);
+            if (fixable && !star)
+            {
+                float virtualPadding = TimeStopSettings.OutlinePixels * (float)Config.VirtualHeight / Mathf.Max(1,space.Camera.pixelHeight);
+                float padding = space.PixelsToMeters(virtualPadding, depth);
+                float du = (u1-u0) * padding / (w*2), dv = (v1-v0) * padding / (h*2);
+                w += padding; h += padding; u0 -= du; u1 += du; v0 -= dv; v1 += dv;
+            }
             mesh.Clear();
             mesh.vertices = new[] { new Vector3(-w,-h,0), new Vector3(-w,h,0), new Vector3(w,h,0), new Vector3(w,-h,0) };
             mesh.uv = new[] { new Vector2(u0,v0), new Vector2(u0,v1), new Vector2(u1,v1), new Vector2(u1,v0) };

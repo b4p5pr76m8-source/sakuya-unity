@@ -27,7 +27,7 @@ namespace Sakuya.Unity
         public const int TargetFrameRate = 60, FirstUserLayer = 8;
         public const string FixableLayer = "Fixable", ScenePath = "Assets/Scenes/Main.unity";
         public const string ShaderName = "Sakuya/Illustration", ShaderPath = "Assets/Scripts/Unity/Illustration.shader";
-        public const string ArtRoot = "Assets/Art/", VolumePath = "Assets/Rendering/TimeStop.asset";
+        public const string ArtRoot = "Assets/Art/";
         public const float DebugLeft = 6, DebugTop = 6, DebugWidth = 348, DebugHeight = 48;
         public const int DebugFontSize = 11;
         public const int CircleSegments = 64, StarPoints = 5;

@@ -34,6 +34,7 @@ namespace Sakuya.Editor
         {
             rig.Refresh();
             Folder(RoomSettings.Root); Folder(RoomSettings.Meshes); Folder(RoomSettings.Materials); Folder(RoomSettings.Root + "/Textures");
+            Folder("Assets/Rendering");
             ConfigurePipelines();
             // 削除範囲は生成専用の Room 階層だけ。既存のカメラ・板には触れない。
             var scene = rig.gameObject.scene;
@@ -76,6 +77,7 @@ namespace Sakuya.Editor
                 EditorUtility.SetDirty(pipeline); slot.objectReferenceValue = pipeline;
             }
             settings.ApplyModifiedPropertiesWithoutUndo();
+            TimeStopSetup.ConfigurePipelines();
         }
         private static void Folder(string path)
         {

@@ -26,6 +26,21 @@ namespace Sakuya.Unity
                 camera.rect = rect; camera.aspect = aspect;
             }
         }
+        public void Render(GameState state)
+        {
+            Refresh();
+            if (state.Screen != Sakuya.Game.Screen.Play || state.Mode != TimeMode.Stopped || state.StopElapsed >= Config.CutinTime) return;
+            float phase = Mathf.Clamp01((float)(state.StopElapsed / Config.CutinTime));
+            float weight = Mathf.Sin(phase * Mathf.PI);
+            Quaternion baseline = Quaternion.Euler(UnityConfig.CameraPitch, 0, 0);
+            Vector3 pivot = UnityConfig.CameraPosition + baseline * Vector3.forward * TimeStopSettings.CameraPivotDepth;
+            Quaternion orbit = Quaternion.AngleAxis(TimeStopSettings.CameraOrbitDegrees * weight, Vector3.up);
+            Quaternion rotation = orbit * baseline;
+            Vector3 position = pivot + orbit * (UnityConfig.CameraPosition - pivot)
+                + rotation * Vector3.forward * (TimeStopSettings.CameraDolly * weight);
+            roomCamera.transform.SetPositionAndRotation(position, rotation);
+            fixableCamera.transform.SetPositionAndRotation(position, rotation);
+        }
         private void OnGUI()
         {
             Rect r = roomCamera.pixelRect;
