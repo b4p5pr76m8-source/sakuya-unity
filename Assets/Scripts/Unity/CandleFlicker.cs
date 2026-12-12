@@ -11,7 +11,7 @@ namespace Sakuya.Unity
         private Vector3[] flameOrigins = System.Array.Empty<Vector3>();
         private Renderer[] flameRenderers = System.Array.Empty<Renderer>();
         private MaterialPropertyBlock[] originalBlocks = System.Array.Empty<MaterialPropertyBlock>();
-        private readonly MaterialPropertyBlock frozenBlock = new MaterialPropertyBlock();
+        private MaterialPropertyBlock frozenBlock = null!;
         private float elapsed, intensity, frozenIntensity;
         private Color originalLightColor;
         private bool stopped;
@@ -20,6 +20,7 @@ namespace Sakuya.Unity
         { candle = value; flames = visibleFlames; phase = offset; }
         private void Awake()
         {
+            frozenBlock = new MaterialPropertyBlock();
             origin = candle.transform.localPosition; intensity = candle.intensity;
             originalLightColor = candle.color;
             flameOrigins = new Vector3[flames.Length];

@@ -1,6 +1,6 @@
 Shader "Sakuya/Illustration"
 {
-    Properties { _MainTex ("Illustration", 2D) = "white" {} _Color ("Tint", Color) = (1,1,1,1) _FixableOutline ("Fixable outline", Float) = 0 }
+    Properties { _MainTex ("Illustration", 2D) = "white" {} _Color ("Tint", Color) = (1,1,1,1) _FixableOutline ("Fixable outline", Float) = 0 _FxUnlit ("Unlit FX", Float) = 0 }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
@@ -16,12 +16,12 @@ Shader "Sakuya/Illustration"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; half4 color : COLOR; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
-            float _FixableOutline;
+            float _FixableOutline, _FxUnlit;
             CBUFFER_END
             float _StopOutlineAlpha, _StopOutlinePixels;
             int _RoomLightCount;
@@ -34,17 +34,17 @@ Shader "Sakuya/Illustration"
             }
             float4 _RoomLightPositions[3], _RoomLightColors[3];
             float _RoomLightStrength, _RoomLightCap;
-            Varyings vert(Attributes input) { Varyings o; o.positionCS = TransformObjectToHClip(input.positionOS.xyz); o.uv = input.uv; o.positionWS = TransformObjectToWorld(input.positionOS.xyz); return o; }
+            Varyings vert(Attributes input) { Varyings o; o.positionCS = TransformObjectToHClip(input.positionOS.xyz); o.uv = input.uv; o.color = input.color; o.positionWS = TransformObjectToWorld(input.positionOS.xyz); return o; }
             half4 frag(Varyings input) : SV_Target
             {
-                half4 color = SampleBoard(input.uv) * _Color;
+                half4 color = SampleBoard(input.uv) * _Color * input.color;
                 float3 lightTint = 0;
                 for (int i = 0; i < min(_RoomLightCount, 3); i++)
                 {
                     float attenuation = saturate(1 - distance(input.positionWS, _RoomLightPositions[i].xyz) / _RoomLightPositions[i].w);
                     lightTint += _RoomLightColors[i].rgb * attenuation * attenuation;
                 }
-                color.rgb *= 1 + min(lightTint * _RoomLightStrength, _RoomLightCap);
+                color.rgb *= 1 + min(lightTint * _RoomLightStrength, _RoomLightCap) * (1-_FxUnlit);
                 if (_FixableOutline > 0 && _StopOutlineAlpha > 0)
                 {
                     // UV の画面微分で、解像度・奥行きに依存しない実ピクセルの太さにする。

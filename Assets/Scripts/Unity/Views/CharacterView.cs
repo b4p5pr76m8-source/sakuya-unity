@@ -22,7 +22,7 @@ namespace Sakuya.Unity
         }
         public void Hide() => board.SetActive(false);
         public void Show(ViewSpace space, Texture texture, Rect rect, float depth, bool flip = false,
-            double radians = Config.Zero, double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null, bool star = false, int sortingOrder = 0)
+            double radians = Config.Zero, double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null, bool star = false, int sortingOrder = 0, bool unlit = false, bool outline = true)
         {
             Rect visible = rect;
             if (clip.HasValue)
@@ -43,8 +43,9 @@ namespace Sakuya.Unity
             float u0 = (visible.xMin - rect.xMin) / rect.width, u1 = (visible.xMax - rect.xMin) / rect.width;
             if (flip) { u0 = Config.One - u0; u1 = Config.One - u1; }
             float v0 = Config.One - (visible.yMax - rect.yMin) / rect.height, v1 = Config.One - (visible.yMin - rect.yMin) / rect.height;
-            material.SetFloat("_FixableOutline", fixable ? 1 : 0);
-            if (fixable && !star)
+            material.SetFloat("_FxUnlit", unlit ? 1 : 0);
+            material.SetFloat("_FixableOutline", fixable && outline ? 1 : 0);
+            if (fixable && !star && outline)
             {
                 float virtualPadding = TimeStopSettings.OutlinePixels * (float)Config.VirtualHeight / Mathf.Max(1,space.Camera.pixelHeight);
                 float padding = space.PixelsToMeters(virtualPadding, depth);
@@ -68,6 +69,7 @@ namespace Sakuya.Unity
                 }
                 mesh.Clear(); mesh.vertices = vertices; mesh.uv = uv; mesh.triangles = triangles;
             }
+            var colors=new Color[mesh.vertexCount]; for(int i=0;i<colors.Length;i++) colors[i]=Color.white; mesh.colors=colors;
             mesh.RecalculateBounds();
             material.mainTexture = texture; Color color = tint ?? Color.white; color.a *= (float)alpha; material.SetColor("_Color", color);
         }

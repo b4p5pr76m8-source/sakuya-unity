@@ -33,7 +33,7 @@ namespace Sakuya.Unity
                 float y = Mathf.Repeat((i + (float)Config.Half) * TimeStopSettings.DustStepY, 1);
                 float z = Mathf.Repeat((i + (float)Config.Half) * TimeStopSettings.DustStepZ, 1);
                 points[i] = new ParticleSystem.Particle {
-                    position = space.ToWorld(x * Config.VirtualWidth, y * Config.VirtualHeight,
+                    position = space.ToWorld(x * Config.VirtualWidth, Mathf.Lerp(TimeStopSettings.DustTop,TimeStopSettings.DustBottom,y) * Config.VirtualHeight,
                         Mathf.Lerp(TimeStopSettings.DustNear, TimeStopSettings.DustFar, z)),
                     startSize = Mathf.Lerp(TimeStopSettings.DustMinSize, TimeStopSettings.DustMaxSize, z),
                     startColor = new Color(1, 1, 1, TimeStopSettings.DustAlpha),
@@ -47,6 +47,7 @@ namespace Sakuya.Unity
             root.SetActive(stopped);
             material.SetVector("_StopDustCircle", new Vector4(center.x, center.y, radius, aspect));
             material.SetColor("_DustColor", TimeStopSettings.Silver);
+            material.SetVector("_Twinkle",new Vector4(TimeStopSettings.DustTwinkleHz,TimeStopSettings.DustTwinkleDepth,0,0));
         }
         public void Dispose() { Object.Destroy(root); Object.Destroy(material); }
     }

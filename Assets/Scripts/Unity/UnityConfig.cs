@@ -30,6 +30,10 @@ namespace Sakuya.Unity
         public const string ArtRoot = "Assets/Art/";
         public const float DebugLeft = 6, DebugTop = 6, DebugWidth = 348, DebugHeight = 48;
         public const int DebugFontSize = 11;
+        public const int StrokeOrder = 110, DashOrder = 120, ParticleOrder = 130, ShadowOrder = 65;
+        public const int FxDiscSize = 32, LineRoundVertices = 8;
+        public const float FxDiscSoftness = .5f, StrokeHaloAlpha = .28f, StrokeHaloWidth = 8f;
+        public const double TipSparkSpeed = 17, TipSparkOrbit = 5, LightBlendBase = .25;
         public const int CircleSegments = 64, StarPoints = 5;
         public const double StarInnerRadius = .4;
         public const double DarkOverlayGamma = 2.2;

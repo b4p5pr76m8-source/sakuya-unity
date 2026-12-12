@@ -1,0 +1,8 @@
+{
+  "name": "Sakuya.Presentation",
+  "rootNamespace": "Sakuya.Presentation",
+  "references": [
+    "Sakuya.Game"
+  ],
+  "noEngineReferences": true
+}

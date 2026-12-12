@@ -50,6 +50,7 @@ namespace Sakuya.Unity
         {
             material.SetVector("_StopCircle", new Vector4(center.x, center.y, radius, TimeStopSettings.RippleWidth));
             material.SetColor("_StopColor", TimeStopSettings.Silver);
+            material.SetVector("_StopSilver",new Vector4(TimeStopSettings.SilverHighlightLow,TimeStopSettings.SilverHighlightHigh,TimeStopSettings.SilverHighlightMix,0));
             material.SetVector("_StopParams", new Vector4(TimeStopSettings.Exposure, TimeStopSettings.Lift,
                 TimeStopSettings.Distortion, TimeStopSettings.RimBrightness));
             material.SetVector("_StopEdge", new Vector4(TimeStopSettings.RimWidth,

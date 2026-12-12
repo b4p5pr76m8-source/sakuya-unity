@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using Sakuya.Game;
+using Sakuya.Presentation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -19,6 +20,10 @@ namespace Sakuya.Unity
         private readonly GestureRecognizer gestures = new GestureRecognizer();
         private PointerInput? pointer;
         private RoomView? room;
+        private readonly Effects effects=new Effects();
+        private StrokeView? stroke;
+        private DashView? dash;
+        private FeedbackFx? feedback;
         private RoomLighting? roomLighting;
         private double accumulator;
         private bool paused, unfocused, skipFrame = true;
@@ -40,10 +45,13 @@ namespace Sakuya.Unity
             else Debug.LogError("Tools/Sakuya/Setup Scene を実行して時間停止の描画を設定してください。", this);
             roomLighting = FindAnyObjectByType<RoomLighting>();
             pointer = new PointerInput(Space, gestures);
-            room = new RoomView(transform, Space, illustrationShader, textures);
+            room = new RoomView(transform, Space, illustrationShader, textures, effects);
+            stroke=new StrokeView(transform,Space,illustrationShader);
+            dash=new DashView(transform,Space,illustrationShader,textures);
+            feedback=new FeedbackFx(transform,Space,illustrationShader);
             if (headingFont == null || bodyFont == null)
                 Debug.LogError("Tools/Sakuya/Setup Scene を実行して UI フォントを設定してください。", this);
-            else ui = new GameUi(transform, cameraRig.OverlayCamera, textures, headingFont, bodyFont);
+            else ui = new GameUi(transform, cameraRig.OverlayCamera, textures, headingFont, bodyFont,effects);
             ui?.Render(State, Time.realtimeSinceStartupAsDouble);
         }
         private void Update()
@@ -79,9 +87,9 @@ namespace Sakuya.Unity
                 // Screens.UpdateScreens が Play のときだけ Simulation.Step を呼ぶ。
                 State = Screens.UpdateScreens(State,input,Config.FixedStep,now);
                 timeStop?.Observe(State);
-                room!.Observe(previous,State,Config.FixedStep);
+                effects.Observe(previous,State,input,Config.FixedStep);
                 roomLighting?.Advance((float)Config.FixedStep, State.Screen == Sakuya.Game.Screen.Play ? (float)TimeControl.TimeScale(State.Mode) : 0);
-                ui?.Observe(previous,State,Config.FixedStep);
+
                 if (previous.Screen != State.Screen || (previous.Mode == TimeMode.Stopped && previous.StopElapsed < Config.CutinTime && State.StopElapsed >= Config.CutinTime))
                     ResetPointer();
                 accumulator -= Config.FixedStep; steps++;
@@ -90,7 +98,10 @@ namespace Sakuya.Unity
             cameraRig.Render(State);
             timeStop?.Render(State, Time.unscaledDeltaTime, now);
             roomLighting?.SetStopped(State.Screen == Sakuya.Game.Screen.Play && State.Mode == TimeMode.Stopped);
-            room!.Render(State);
+            room!.Render(State,now);
+            feedback?.Render(State,effects,now);
+            stroke?.Render(State,now);
+            dash?.Render(State,effects);
             ui?.Render(State,now);
         }
         private void ResetPointer()
@@ -110,6 +121,6 @@ namespace Sakuya.Unity
         private void OnApplicationFocus(bool value) { unfocused = !value; VisibilityChanged(); }
         private void OnDisable() { if (pointer != null) { pointer.Suspended = true; VisibilityChanged(); pointer.Suspended = true; } }
         private void OnEnable() { if (pointer != null) { VisibilityChanged(); pointer.Suspended = paused || unfocused; } }
-        private void OnDestroy() { pointer?.Dispose(); room?.Dispose(); ui?.Dispose(); timeStop?.Dispose(); }
+        private void OnDestroy() { pointer?.Dispose(); room?.Dispose(); ui?.Dispose(); timeStop?.Dispose(); stroke?.Dispose(); dash?.Dispose(); feedback?.Dispose(); }
     }
 }

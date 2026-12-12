@@ -15,7 +15,7 @@ namespace Sakuya.Unity
         private readonly RawImage night,face;
         private readonly TextMeshProUGUI score,hint,next;
         private readonly List<UnityEngine.UI.Image> markers=new List<UnityEngine.UI.Image>();
-        private readonly RectTransform gear;
+        private readonly RectTransform gear,clock;
         public HudView(UiFactory ui,Transform parent)
         {
             this.ui=ui; root=ui.Group(parent,"HUD",UiRects.Screen);
@@ -47,12 +47,13 @@ namespace Sakuya.Unity
             next=ui.Text(root,"NextVisitor","",Config.ControlsDraw.Next.X,Config.ControlsDraw.Next.Y,Config.Draw.LabelFontSize,width:Config.ControlsDraw.Hint.MaxWidth,align:TextAlignmentOptions.MidlineLeft);
             UiFactory.Place(next.rectTransform,UiFactory.R(Config.ControlsDraw.Next.X,Config.ControlsDraw.Next.Y-Config.Draw.LabelFontSize,Config.ControlsDraw.Hint.MaxWidth,Config.Draw.LabelFontSize*UnityConfig.TextBoxHeightFactor));
             next.richText=true;
-            watch=ui.Art(root,"watch",UiRects.Watch);
+            clock=ui.Group(root,"Clock feedback",UiRects.Screen);
+            watch=ui.Art(clock,"watch",UiRects.Watch);
             double radius=Config.Layout.Clock.GaugeRadius;
-            gauge=ui.Image(root,"GaugeArc",UiFactory.Center(Config.Layout.Clock.X,Config.Layout.Clock.Y,radius*(Config.One+Config.One),radius*(Config.One+Config.One)),ui.Ring);
+            gauge=ui.Image(clock,"GaugeArc",UiFactory.Center(Config.Layout.Clock.X,Config.Layout.Clock.Y,radius*(Config.One+Config.One),radius*(Config.One+Config.One)),ui.Ring);
             gauge.type=UnityEngine.UI.Image.Type.Filled; gauge.fillMethod=UnityEngine.UI.Image.FillMethod.Radial360;
             gauge.fillOrigin=(int)UnityEngine.UI.Image.Origin360.Top; gauge.fillClockwise=true;
-            gear=ui.Group(root,"WindingGear",UiFactory.R(Config.Layout.Clock.X,Config.Layout.Clock.Y,0,0));
+            gear=ui.Group(clock,"WindingGear",UiFactory.R(Config.Layout.Clock.X,Config.Layout.Clock.Y,0,0));
             // 細い輪と 12 個の歯。回転の角度はロジックの WindDegrees を読む。
             double gr=Config.WindDraw.Radius;
             var ring=ui.Image(gear,"GearRing",UiFactory.Center(0,0,gr*(Config.One+Config.One),gr*(Config.One+Config.One)),ui.GearRing,UiFactory.Color(Config.Fx.Gold));
@@ -68,7 +69,7 @@ namespace Sakuya.Unity
             }
             ui.Text(root,"Credit",UnityConfig.Credit,Config.Layout.Credit.X,Config.Layout.Credit.Y,Config.Draw.CreditFontSize);
         }
-        public void Render(GameState s,double displayedScore)
+        public void Render(GameState s,double displayedScore,double clockOffset)
         {
             root.gameObject.SetActive(s.Screen==Sakuya.Game.Screen.Play); if(!root.gameObject.activeSelf) return;
             score.text=displayedScore.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -93,6 +94,7 @@ namespace Sakuya.Unity
                 hint.rectTransform.localScale=new Vector3(Mathf.Min(1,(float)Config.ControlsDraw.Hint.MaxWidth/Mathf.Max(1,preferred)),1,1);
             }
             else SetVisitor(visitor!.Value.Visitor);
+            clock.anchoredPosition=Vector2.right*(float)clockOffset;
             bool stopped=s.Mode==TimeMode.Stopped;
             watch.sprite=stopped?ui.BlueWatch:s.Gauge<Config.GaugeMinToStop?ui.GrayWatch:ui.Sprite("watch");
             gauge.color=UiFactory.Color(stopped?Config.Fx.Blue:Config.Fx.Gold); gauge.fillAmount=(float)(s.Gauge/Config.GaugeMax);
