@@ -31,6 +31,17 @@ namespace Sakuya.Game
                     Vy = -Math.Min(maxUpSpeed, minSpeed + SeededRandom.Next(next) * (maxSpeed - minSpeed)), Status = PlateStatus.Flying });
             next.Troubles.Add(t); return next;
         }
+        public static GameState SpawnMeiling(GameState state)
+        {
+            if (state.Screen != Screen.Play) return state;
+            var next = state.Clone();
+            double x = Config.Meiling.MinX + SeededRandom.Next(next) * (Config.Meiling.MaxX - Config.Meiling.MinX);
+            return SpawnDish(next, Config.MeilingDishes, null, DishSource.Meiling, x);
+        }
+        public static double MeilingX(DishTrouble trouble) => trouble.Status == TroubleStatus.Warning
+            ? trouble.OriginX + (Config.Meiling.StartX - trouble.OriginX) * trouble.WarningRemaining / Config.MeilingWalkTime
+            : trouble.OriginX;
+
         public static double PlateTimeToImpact(Plate p)
         {
             double distance = Config.Layout.FloorY - p.Y;

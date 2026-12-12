@@ -9,7 +9,8 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="NUnit" Version="3.14.0" />
+    <!-- Unity の com.unity.ext.nunit は NUnit 3.5 ベース。.NET 8 で動く一番近い 3.6.1 にそろえ、新しい API（Is.AnyOf など）を使うとここでも通らないようにする。 -->
+    <PackageReference Include="NUnit" Version="3.6.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
   </ItemGroup>

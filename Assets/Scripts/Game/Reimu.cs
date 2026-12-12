@@ -5,6 +5,29 @@ namespace Sakuya.Game
 {
     public static class Reimu
     {
+        public static GameState SpawnReimu(GameState state)
+        {
+            if (state.Screen != Screen.Play) return state;
+            var next = state.Clone();
+            var candidates = new List<Barrier>();
+            foreach (var b in Config.BarrierCandidates) candidates.Add(new Barrier(b.A, b.B));
+            next.Barriers.Clear();
+            while (next.Barriers.Count < Config.Reimu.Count)
+            {
+                int index = (int)Math.Floor(SeededRandom.Next(next) * candidates.Count);
+                next.Barriers.Add(candidates[index]); candidates.RemoveAt(index);
+            }
+            next.ReimuRemaining = Config.ReimuWarning + Config.ReimuTime;
+            return next;
+        }
+        public static GameState UpdateReimu(GameState state, double dtWorld)
+        {
+            if (state.Mode == TimeMode.Stopped) return state;
+            var next = state.Clone(); next.ReimuRemaining = Math.Max(Config.Zero, state.ReimuRemaining - dtWorld);
+            if (next.ReimuRemaining <= Config.Zero) next.Barriers.Clear();
+            return next;
+        }
+
         // reimu.ts: 始点が結界上なら離れられる。終点・結界の端は衝突に含む。
         public static Point? BarrierIntersection(Point a, Point b, IReadOnlyList<Barrier> barriers)
         {

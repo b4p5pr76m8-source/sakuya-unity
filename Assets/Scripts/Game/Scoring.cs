@@ -4,9 +4,32 @@ using System.Globalization;
 using System.Linq;
 namespace Sakuya.Game
 {
-    // scoring.ts の停止・解決採点に必要な関数を先行移植。
+    // reference/web/src/game/scoring.ts。
     public static class Scoring
     {
+        public static GameState FinishNight(GameState state)
+        {
+            if (state.Screen != Screen.Play) return state;
+            bool dawn = state.WorldTime >= Config.NightDuration;
+            if (state.Mood > Config.Zero && !dawn) return state;
+            var next = SettleStop(state).Clone();
+            next.Screen = Screen.Result;
+            next.Result = next.Mood == Config.Zero ? GameResult.Failure : GameResult.Success;
+            next.WorldTime = Math.Min(Config.NightDuration, next.WorldTime);
+            next.Stroke.Clear(); next.StrokePressId = null; next.Dash = null;
+            if (dawn) next.Troubles.RemoveAll(t => t.Status == TroubleStatus.Active);
+            return next;
+        }
+        public static string? GetHint(GameState state)
+        {
+            if (state.Screen != Screen.Play) return null;
+            if (state.Mode == TimeMode.Stopped) return "指でなぞって、一筆で片付けよう";
+            if (state.WorldTime < Config.WindHintDuration) return "時計をくるくる回してゼンマイを巻こう";
+            var first = state.Troubles.FirstOrDefault(t => t.Kind == TroubleKind.Dish && t.SpawnedAt == Config.TroubleSchedule[Config.Zero].Time);
+            return !state.HasStopped && first != null && (first.Status == TroubleStatus.Warning || first.Status == TroubleStatus.Active)
+                ? "時計をタップで時間を止める" : null;
+        }
+
         public static Judge JudgeImpact(double impact) => impact < Config.PerfectThreshold ? Judge.Perfect
             : impact < Config.ShoshaThreshold ? Judge.Shosha : Judge.Normal;
         public static GameState BeginStop(GameState state)
