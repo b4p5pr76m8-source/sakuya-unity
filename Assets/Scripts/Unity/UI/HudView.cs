@@ -20,9 +20,11 @@ namespace Sakuya.Unity
         {
             this.ui=ui; root=ui.Group(parent,"HUD",UiRects.Screen);
             ui.Image(root,"HudBacking",UiRects.Hud,color:UiColor.DarkOverlay(UnityConfig.HudFill));
+            // 枠の内側も不透明なので、下地と棒は枠より後に描く。
+            ui.Art(root,"ui-gauge",UiRects.Mood);
             ui.Image(root,"MoodTrack",UiRects.MoodFill,color:UiFactory.Color(Config.Colors.Clock));
             mood=ui.Image(root,"Mood",UiRects.MoodFill,color:UiFactory.Color(Config.Fx.Mood));
-            ui.Art(root,"ui-gauge",UiRects.Mood); ui.Art(root,"ui-score",UiRects.Score);
+            ui.Art(root,"ui-score",UiRects.Score);
             score=ui.Text(root,"Score","",Config.HudDraw.Score.X,Config.HudDraw.Score.Y,Config.Draw.LabelFontSize,true,Config.TextStyle.Ink,Config.Art.Score.Width);
             ui.Art(root,"ui-controls",UiRects.Controls); ui.Art(root,"ui-night",UiRects.Night);
             night=ui.Gradient(root,"NightProgress",UiRects.Groove,UiFactory.Color(Config.ControlsDraw.NightStart),UiFactory.Color(Config.ControlsDraw.NightEnd));
