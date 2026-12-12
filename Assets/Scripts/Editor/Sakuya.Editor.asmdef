@@ -1,0 +1,11 @@
+{
+  "name": "Sakuya.Editor",
+  "rootNamespace": "Sakuya.Editor",
+  "references": [
+    "Sakuya.Game",
+    "Sakuya.Unity"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

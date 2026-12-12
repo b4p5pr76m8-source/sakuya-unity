@@ -1,0 +1,8 @@
+{
+  "name": "Sakuya.Unity",
+  "rootNamespace": "Sakuya.Unity",
+  "references": [
+    "Sakuya.Game",
+    "Unity.InputSystem"
+  ]
+}
