@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Sakuya.Game;
 using Sakuya.Unity;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -20,6 +21,10 @@ namespace Sakuya.Editor
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (File.Exists(UnityConfig.ScenePath) && !EditorUtility.DisplayDialog("Setup Scene","Main.unity を組み立て直します。続けますか？","作成","キャンセル")) return;
+            BuildFontsMenu.EnsureFonts(SetupWithFonts);
+        }
+        private static void SetupWithFonts(TMP_FontAsset heading, TMP_FontAsset body)
+        {
             EnsureFixableLayer();
             ArtImportSettings.ApplyAll();
             EnsureFolder("Assets/Scenes"); EnsureFolder("Assets/Rendering");
@@ -29,10 +34,10 @@ namespace Sakuya.Editor
             Camera room = new GameObject("Room Camera",typeof(Camera),typeof(AudioListener)).GetComponent<Camera>();
             room.tag = "MainCamera"; room.clearFlags = CameraClearFlags.SolidColor; room.backgroundColor = Color.black;
             // タスク7までは全レイヤーを Base で描き、透明板の奥行き順を保つ。
-            room.cullingMask = ~Config.Zero;
+            room.cullingMask = ~(Config.One << UnityConfig.UiLayer);
             var baseData = room.GetUniversalAdditionalCameraData(); baseData.renderType = CameraRenderType.Base;
             Camera overlay = new GameObject("Fixable Camera",typeof(Camera)).GetComponent<Camera>();
-            overlay.cullingMask = Config.Zero;
+            overlay.cullingMask = Config.One << UnityConfig.UiLayer;
             overlay.GetUniversalAdditionalCameraData().renderType = CameraRenderType.Overlay;
             baseData.cameraStack.Add(overlay);
             var volume = new GameObject("Time Stop Volume",typeof(Volume)).GetComponent<Volume>();
@@ -45,7 +50,7 @@ namespace Sakuya.Editor
             var rig = bootstrap.GetComponent<RoomCameraRig>(); rig.Configure(room,overlay);
             var textures = AssetDatabase.FindAssets("t:Texture2D",new[] { UnityConfig.ArtRoot.TrimEnd('/') })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).Where(t => t != null).ToArray();
-            bootstrap.Configure(rig,shader,textures);
+            bootstrap.Configure(rig,shader,textures,heading,body);
             EditorSceneManager.SaveScene(scene,UnityConfig.ScenePath); AssetDatabase.SaveAssets();
             Selection.activeGameObject = bootstrap.gameObject;
         }

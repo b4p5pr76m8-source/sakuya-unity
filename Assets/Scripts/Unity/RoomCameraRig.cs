@@ -8,6 +8,7 @@ namespace Sakuya.Unity
         [SerializeField] private Camera roomCamera = null!;
         [SerializeField] private Camera fixableCamera = null!;
         public Camera RoomCamera => roomCamera;
+        public Camera OverlayCamera => fixableCamera;
         public void Configure(Camera room, Camera overlay) { roomCamera = room; fixableCamera = overlay; Refresh(); }
         public void Refresh()
         {

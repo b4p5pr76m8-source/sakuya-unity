@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Sakuya.Unity
 {
     // Unity の表示・生成設定だけ。ゲームの px・秒は Game.Config を参照する。
-    public static class UnityConfig
+    public static partial class UnityConfig
     {
         public static readonly Vector3 CameraPosition = new Vector3(0, 0, -10);
         public const float FieldOfView = 40, NearClip = .1f, FarClip = 100;
@@ -18,5 +18,6 @@ namespace Sakuya.Unity
         public const int DebugFontSize = 11;
         public const int CircleSegments = 64, StarPoints = 5;
         public const double StarInnerRadius = .4;
+        public const double DarkOverlayGamma = 2.2;
     }
 }
