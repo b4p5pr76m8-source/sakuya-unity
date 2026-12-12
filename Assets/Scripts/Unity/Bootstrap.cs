@@ -97,7 +97,8 @@ namespace Sakuya.Unity
             if (steps == Config.MaxStepsPerFrame) accumulator = Config.Zero;
             cameraRig.Render(State);
             timeStop?.Render(State, Time.unscaledDeltaTime, now);
-            roomLighting?.SetStopped(State.Screen == Sakuya.Game.Screen.Play && State.Mode == TimeMode.Stopped);
+            // 動きは停止直後から止め、色だけは帯が抜け始めてから凍らせる。
+            roomLighting?.SetStopped(State.Screen == Sakuya.Game.Screen.Play && State.Mode == TimeMode.Stopped && State.StopElapsed >= Config.Cutin.ExitTime);
             room!.Render(State,now);
             feedback?.Render(State,effects,now);
             stroke?.Render(State,now);

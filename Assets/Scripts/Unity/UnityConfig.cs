@@ -32,10 +32,17 @@ namespace Sakuya.Unity
         public const int DebugFontSize = 11;
         public const int StrokeOrder = 110, DashOrder = 120, ParticleOrder = 130, ShadowOrder = 65;
         public const int FxDiscSize = 32, LineRoundVertices = 8;
-        public const float FxDiscSoftness = .5f, StrokeHaloAlpha = .28f, StrokeHaloWidth = 8f;
-        public const double TipSparkSpeed = 17, TipSparkOrbit = 5, LightBlendBase = .25;
+        public const float FxDiscSoftness = .5f, StrokeHaloAlpha = .16f, StrokeHaloWidth = 8f;
+        public const double TipSparkSpeed = 17, TipSparkOrbit = 6, LightBlendBase = .25;
         public const int CircleSegments = 64, StarPoints = 5;
         public const double StarInnerRadius = .4;
+        public const float TipSparkScale=1.5f;
+        // 96 dust + 64 accident fragments/drops + 35 feedback dots + 5 happy sparkles = 200.
+        public const int TotalParticleLimit=200, TipParticleReserve=2;
+        public const int FeedbackDotLimit=TotalParticleLimit-TimeStopSettings.DustCount-Sakuya.Presentation.ActingSettings.WorldParticleLimit-Sakuya.Presentation.ActingSettings.SparkleCount;
+        public static readonly Color BoardAmbient=new Color(.84f,.78f,.74f,1);
+        public static readonly Color ShardColor=new Color(.85f,.79f,.65f,1);
+        public static Color SauceColor(double alpha) => new Color(.56f,.16f,.045f,(float)alpha);
         public const double DarkOverlayGamma = 2.2;
     }
 }

@@ -17,8 +17,9 @@ namespace Sakuya.Unity
         private int used;
         private readonly Effects effects;
         private double now;
+        private readonly FxPrimitives actingFx;
         public RoomView(Transform root, ViewSpace space, Shader shader, Texture2D[] textures, Effects effects)
-        { this.effects=effects; this.root = root; this.space = space; this.shader = shader; art = textures.ToDictionary(t => t.name); art["solid"] = Texture2D.whiteTexture; art["star"] = Texture2D.whiteTexture; }
+        { actingFx=new FxPrimitives(root,space,shader); this.effects=effects; this.root = root; this.space = space; this.shader = shader; art = textures.ToDictionary(t => t.name); art["solid"] = Texture2D.whiteTexture; art["star"] = Texture2D.whiteTexture; }
         public static Rect Rect(double x, double y, double w, double h) => new Rect((float)x,(float)y,(float)w,(float)h);
         private void Image(string name, Rect rect, float depth, bool flip = false, double angle = Config.Zero,
             double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null)
@@ -31,13 +32,31 @@ namespace Sakuya.Unity
         private void Figure(string name, double x, double y, double w, double h, float depth,
             bool flip = false, double angle = Config.Zero, double alpha = Config.One, bool fixable = false, Color? tint = null)
             => Image(name, Rect(x-w*Config.Half,y-h*Config.Half,w,h), depth, flip, angle, alpha, fixable: fixable, tint: tint);
+        private void Actor(string name, Rect rect, float depth, BoardMotion motion, bool flip=false, Rect? clip=null)
+        {
+            float width=rect.width*(float)motion.ScaleX, height=rect.height*(float)motion.ScaleY;
+            rect=Rect(rect.center.x-width/2+(float)motion.X,rect.yMax-height+(float)motion.Y,width,height);
+            Image(name,rect,depth,flip,motion.Angle,motion.Alpha,clip);
+        }
+        private void Shadow(double x,double y,BoardMotion motion,int order)
+        {
+            actingFx.Dot(new Point(x,y),ActingSettings.ShadowWidth*motion.ScaleX,ActingSettings.ShadowHeight*motion.ScaleY,
+                new Color(0,0,0,(float)motion.Alpha),light:false,fixable:false,order:order,soft:true);
+        }
         public void Render(GameState state,double now)
         {
-            this.now=now; used = Config.Zero;
+            this.now=now; used = Config.Zero; actingFx.Begin();
             if (state.Screen == Sakuya.Game.Screen.Play)
             {
-                Image("remilia-"+(state.ShockRemaining>0?"shock":effects.Hot>0?"hot":effects.Happy>0?"happy":Remilia.RemiliaExpression(state)), Rect(Config.Art.Mistress.X,Config.Art.Mistress.Y-Math.Max(Remilia.RemiliaJump(state),effects.Jump()),Config.Art.Mistress.Width,Config.Art.Mistress.Height),
-                    UnityConfig.MistressDepth, clip: Rect(Config.Zero,Config.Zero,Config.VirtualWidth,Config.TableBackY));
+                Actor("remilia-"+Remilia.RemiliaExpression(state),Rect(Config.Art.Mistress.X,Config.Art.Mistress.Y,Config.Art.Mistress.Width,Config.Art.Mistress.Height),
+                    UnityConfig.MistressDepth,Acting.Mistress(state),clip:Rect(0,0,Config.VirtualWidth,Config.TableBackY));
+                if(Remilia.RemiliaExpression(state)=="happy")
+                    for(int i=0;i<ActingSettings.SparkleCount;i++)
+                    {
+                        var sparkle=Acting.HappySparkle(state,i);
+                        Figure("star",sparkle.X,sparkle.Y,ActingSettings.SparkleSize*sparkle.ScaleX,ActingSettings.SparkleSize*sparkle.ScaleY,
+                            UnityConfig.MistressDepth,alpha:sparkle.Alpha,tint:ColorFrom(Config.Fx.Gold));
+                    }
                 var sun = state.Troubles.OfType<SunTrouble>().FirstOrDefault(t => t.Status == TroubleStatus.Warning || t.Status == TroubleStatus.Active);
                 if (sun != null || state.AyaExit != null)
                 {
@@ -54,11 +73,9 @@ namespace Sakuya.Unity
                 for (int i = Config.Zero; i < state.Maids.Count; i++)
                 {
                     Maid m = state.Maids[i]; if (m.Phase == MaidPhase.Rest) continue;
-                    bool warning = state.Troubles.OfType<DishTrouble>().Any(t => t.MaidIndex == i && t.Status == TroubleStatus.Warning);
-                    double bob = m.Phase == MaidPhase.Spill ? Config.Zero : Math.Sin(state.WorldTime*Config.Art.FairyBobSpeed)*Config.Art.FairyBob;
-                    Figure(m.Phase == MaidPhase.Spill ? "fairy-spill" : m.Phase == MaidPhase.Leave ? "fairy-walk" : "fairy-carry",
-                        m.X,m.Y+bob,Config.Art.FairySize,Config.Art.FairySize,UnityConfig.MaidDepth,m.Direction>Config.Zero,
-                        warning ? Math.Sin(state.WorldTime*Config.Maid.WobbleSpeed)*Config.Maid.Wobble : Config.Zero);
+                    Shadow(m.X,Config.Layout.FloorY, new BoardMotion(alpha:ActingSettings.ShadowAlpha),UnityConfig.IllustrationOrder(UnityConfig.MaidDepth,false)-1);
+                    Actor(Acting.MaidFrame(m),Rect(m.X-Config.Art.FairySize/2,m.Y-Config.Art.FairySize/2,Config.Art.FairySize,Config.Art.FairySize),
+                        UnityConfig.MaidDepth,Acting.Fairy(state,i),m.Direction>0);
                 }
                 foreach (var t in state.Troubles.OfType<DishTrouble>())
                 {
@@ -67,7 +84,10 @@ namespace Sakuya.Unity
                         if (p.Status == PlateStatus.Saved && p.Slot != null && effects.GlidePosition(p.Id)==null)
                             Figure("plate",p.X,p.Y,Config.Art.ShelfPlateSize,Config.Art.ShelfPlateSize,UnityConfig.ShelfDepth);
                         if (p.Status == PlateStatus.Flying && t.Status == TroubleStatus.Active)
-                            Figure("plate",p.X,p.Y,Config.Art.PlateSize,Config.Art.PlateSize,UnityConfig.DishDepth,fixable:true);
+                        {
+                            Shadow(p.X,Config.Layout.FloorY,Acting.PlateShadow(p),UnityConfig.ShadowOrder);
+                            Figure("plate",p.X,p.Y,Config.Art.PlateSize,Config.Art.PlateSize,UnityConfig.DishDepth,angle:Acting.PlateAngle(p,t.SinceTrip),fixable:true);
+                        }
                     }
                     if (t.Source == DishSource.Meiling)
                     {
@@ -86,6 +106,12 @@ namespace Sakuya.Unity
                         Figure("plate-broken",b.X+(i-1)*Config.Chandelier.BrokenSpread,b.Y+Math.Abs(i-1)*Config.Chandelier.BrokenSpread,Config.Art.BrokenSize,Config.Art.BrokenSize,UnityConfig.DishDepth,alpha:b.Remaining/Config.Fx.BrokenTime);
                 foreach (var g in effects.Glides)
                     Figure(effects.CaughtMarisas.Any(m=>g.PlateId==m.Id+"-1")?"teacup":"plate",g.Position.X,g.Position.Y,Config.Art.PlateSize,Config.Art.PlateSize,UnityConfig.DishDepth,fixable:true);
+                foreach(var particle in effects.Accidents.Items)
+                {
+                    var pose=particle.Pose(state.WorldTime);
+                    if(particle.Shard) Figure("solid",pose.X,pose.Y,particle.Size,particle.Size/2,UnityConfig.DishDepth,angle:pose.Angle,alpha:pose.Alpha,tint:UnityConfig.ShardColor);
+                    else actingFx.Dot(new Point(pose.X,pose.Y),particle.Size,particle.Size,UnityConfig.SauceColor(pose.Alpha),light:false,fixable:false,order:UnityConfig.IllustrationOrder(UnityConfig.DishDepth,false));
+                }
                 RenderVisitors(state);
                 // drawTroubles は dish 以外の warning も文の前兆位置に重ねる。
                 foreach (var t in state.Troubles.Where(t => t.Kind != TroubleKind.Dish && t.Status == TroubleStatus.Warning))
@@ -99,6 +125,7 @@ namespace Sakuya.Unity
                 foreach (var c in CandelabraPose.Rects())
                     Image("candelabra",Rect(c.X,c.Y,c.Width,c.Height),RoomSettings.TableDepth(c.Y+c.Height));
             }
+            actingFx.End();
             for (int i = used; i < boards.Count; i++) boards[i].Hide();
         }
         private void Warning(double x,double y) => Figure("ui-warning",x,y,Config.Art.WarningSize,Config.Art.WarningSize,UnityConfig.WarningDepth);
@@ -156,6 +183,6 @@ namespace Sakuya.Unity
             }
         }
         private static Color ColorFrom(string hex) => ColorUtility.TryParseHtmlString(hex,out var color) ? color : Color.white;
-        public void Dispose() { foreach (var b in boards) b.Dispose(); }
+        public void Dispose() { foreach (var b in boards) b.Dispose(); actingFx.Dispose(); }
     }
 }

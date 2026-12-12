@@ -28,7 +28,7 @@ Shader "Sakuya/TimeStop"
                 half luminance = dot(original.rgb, half3(.2126, .7152, .0722));
                 half3 tint = lerp(_StopColor.rgb,half3(1,1,1),smoothstep(_StopSilver.x,_StopSilver.y,luminance)*_StopSilver.z);
                 half3 silver = (luminance * _StopParams.x + _StopParams.y) * tint;
-                float mask = 1 - smoothstep(-_StopEdge.x, _StopEdge.x, edge);
+                float mask = (1 - smoothstep(-_StopEdge.x, _StopEdge.x, edge)) * step(.00001, _StopCircle.z);
                 half3 color = lerp(original.rgb, silver, mask);
                 color += _StopColor.rgb * (1 - smoothstep(0, _StopEdge.x, abs(edge))) * _StopParams.w * _StopEdge.y;
                 return half4(color, original.a);

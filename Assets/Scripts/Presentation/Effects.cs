@@ -51,6 +51,7 @@ namespace Sakuya.Presentation
         public readonly List<Glide> Glides=new List<Glide>();
         public readonly List<CaughtMarisa> CaughtMarisas=new List<CaughtMarisa>();
         public readonly List<Ribbon> Ribbons=new List<Ribbon>();
+        public readonly AccidentParticles Accidents=new AccidentParticles();
         public BarrierFade? ReimuFade;
         public double Shake,ClockShake,Hot,Happy,Combo,Monochrome,Ring,PerfectMessage,Flash,Gain,GainRemaining,DisplayedScore;
         public bool PerfectRing;
@@ -60,6 +61,7 @@ namespace Sakuya.Presentation
         private static double Decay(double value,double dt) => Math.Max(0,value-dt);
         public void Observe(GameState before,GameState after,GestureFrame input,double dt)
         {
+            Accidents.Observe(before,after);
             Age(ChandelierReturns,dt); Age(ChandelierBroken,dt); Age(BarrierSparks,dt);
             if(ReimuFade!=null) { ReimuFade.Remaining-=dt; if(ReimuFade.Remaining<=0) ReimuFade=null; }
             if(before.ReimuRemaining>0 && after.ReimuRemaining==0) ReimuFade=new BarrierFade { Barriers=new List<Barrier>(before.Barriers),Remaining=Config.Reimu.FadeTime };

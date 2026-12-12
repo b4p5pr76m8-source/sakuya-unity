@@ -26,7 +26,7 @@ namespace Sakuya.Unity
         public const float FlickerSpeed = 2.4f, FlickerAmount = .07f, FlickerMotion = .009f;
         public const float FlameWidth = .045f, FlameHeight = .13f, CandleWidth = .035f, CandleHeight = .22f;
         public const float ArmWidth = .025f, ArmSpan = .32f, LightOffset = .12f;
-        public const float IllustrationLightStrength = .18f, IllustrationLightCap = .45f;
+        public const float IllustrationLightStrength = .1f, IllustrationLightCap = .22f;
         public const int LightCount = 3;
         public const int TotalLightCount = 6;
         public const float BloomIntensity = .3f, BloomThreshold = 1.1f, BloomScatter = .45f;

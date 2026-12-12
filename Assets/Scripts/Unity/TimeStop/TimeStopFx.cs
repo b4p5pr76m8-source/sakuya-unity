@@ -1,5 +1,6 @@
 #nullable enable
 using Sakuya.Game;
+using Sakuya.Presentation;
 using UnityEngine;
 namespace Sakuya.Unity
 {
@@ -34,7 +35,10 @@ namespace Sakuya.Unity
         public void Render(GameState state, float dt, double now)
         {
             Observe(state);
-            transitionTime = Mathf.Min(TimeStopSettings.RippleSeconds, transitionTime + dt);
+            Shader.SetGlobalFloat("_WorldStopped",stopped?1:0);
+            transitionTime = stopped
+                ? (float)Acting.StopRippleProgress(state,TimeStopSettings.RippleSeconds)*TimeStopSettings.RippleSeconds
+                : Mathf.Min(TimeStopSettings.RippleSeconds, transitionTime + dt);
             radius = Mathf.Lerp(fromRadius, targetRadius, transitionTime / TimeStopSettings.RippleSeconds);
             frameTime = Mathf.Min(TimeStopSettings.FrameFadeSeconds, frameTime + dt);
             frameFade = Mathf.Lerp(frameFrom, frameTarget, frameTime / TimeStopSettings.FrameFadeSeconds);
@@ -54,12 +58,12 @@ namespace Sakuya.Unity
             material.SetVector("_StopParams", new Vector4(TimeStopSettings.Exposure, TimeStopSettings.Lift,
                 TimeStopSettings.Distortion, TimeStopSettings.RimBrightness));
             material.SetVector("_StopEdge", new Vector4(TimeStopSettings.RimWidth,
-                transitionTime < TimeStopSettings.RippleSeconds ? 1 : 0, Aspect, 0));
+                radius > 0 && transitionTime < TimeStopSettings.RippleSeconds ? 1 : 0, Aspect, 0));
         }
         public void Dispose()
         {
             dust.Dispose();
-            if (Active == this) { Active = null; Shader.SetGlobalFloat("_StopOutlineAlpha", 0); }
+            if (Active == this) { Shader.SetGlobalFloat("_WorldStopped",0); Active = null; Shader.SetGlobalFloat("_StopOutlineAlpha", 0); }
         }
     }
 }

@@ -18,7 +18,7 @@ namespace Sakuya.Unity
         public static readonly Color FrameColor = new Color(.78f, .86f, .95f);
         public static readonly Color FrozenFlame = new Color(.63f, .82f, 1f);
         public const float FrozenIntensity = .72f, FrozenEmission = 2.2f;
-        public const int DustCount = 280;
+        public const int DustCount = 96;
         public const float DustNear = 1.4f, DustFar = 6.3f, DustMinSize = .012f, DustMaxSize = .027f;
         public const float DustAlpha = .8f, DustLifetime = 100000f;
         public const float DustTop = .16f, DustBottom = .76f, DustTwinkleHz = .8f, DustTwinkleDepth = .28f;

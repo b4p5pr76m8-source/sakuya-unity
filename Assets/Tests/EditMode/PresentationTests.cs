@@ -103,7 +103,7 @@ namespace Sakuya.Tests
         [Test] public void RingFlashAndMessageReturnNumericGeometry()
         {
             var e=new Effects { Ring=Config.Fx.RingTime,PerfectRing=true,Flash=Config.Fx.Brink.FlashTime,PerfectMessage=Config.Fx.Brink.MessageTime,GainRemaining=Config.Fx.GainTime };
-            var ring=Visuals.StopRing(e);Assert.That(ring.Position,Is.EqualTo(new Point(300,584)));Assert.That(ring.Radius,Is.Zero);Assert.That(ring.Width,Is.EqualTo(12));Assert.That(ring.Color.A,Is.EqualTo(.8));Assert.That(Visuals.FlashAlpha(e),Is.EqualTo(.5));Assert.That(Visuals.MessageScale(e),Is.EqualTo(1.3));Assert.That(Visuals.GainPosition(e),Is.EqualTo(new Point(292,58)));
+            var ring=Visuals.StopRing(e);Assert.That(ring.Position.X,Is.EqualTo(302).Within(1e-9));Assert.That(ring.Position.Y,Is.EqualTo(574).Within(1e-9));Assert.That(ring.Radius,Is.Zero);Assert.That(ring.Width,Is.EqualTo(12));Assert.That(ring.Color.A,Is.EqualTo(.8));Assert.That(Visuals.FlashAlpha(e),Is.EqualTo(.5));Assert.That(Visuals.MessageScale(e),Is.EqualTo(1.3));Assert.That(Visuals.GainPosition(e).X,Is.EqualTo(292).Within(1e-9));Assert.That(Visuals.GainPosition(e).Y,Is.EqualTo(58).Within(1e-9));
             e.Ring=0;e.PerfectMessage=Config.Fx.Brink.MessageTime-Config.Fx.Brink.ShrinkTime;e.GainRemaining=0;ring=Visuals.StopRing(e);Assert.That(ring.Radius,Is.EqualTo(420));Assert.That(ring.Width,Is.EqualTo(2));Assert.That(ring.Color.A,Is.Zero);Assert.That(Visuals.MessageScale(e),Is.EqualTo(1).Within(1e-9));Assert.That(Visuals.GainPosition(e).Y,Is.EqualTo(42));
         }
         [Test] public void ShadowRgbaPreservesBlackRedAndBlinkOpacity()
