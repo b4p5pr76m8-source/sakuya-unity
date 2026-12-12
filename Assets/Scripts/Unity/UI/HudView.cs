@@ -51,8 +51,9 @@ namespace Sakuya.Unity
             UiFactory.Place(next.rectTransform,UiFactory.R(Config.ControlsDraw.Next.X,Config.ControlsDraw.Next.Y-Config.Draw.LabelFontSize,Config.ControlsDraw.Hint.MaxWidth,Config.Draw.LabelFontSize*UnityConfig.TextBoxHeightFactor));
             next.richText=true;
             clock=ui.Group(root,"Clock feedback",UiRects.Screen);
-            hand=new ClockHandView(ui,clock);
             watch=ui.Art(clock,"watch",UiRects.Watch);
+            // 掌・袖 → 時計 → 指先 → ゲージ。操作用の円弧は最前面に保つ。
+            hand=new ClockHandView(ui,clock,watch.transform);
             double radius=Config.Layout.Clock.GaugeRadius;
             gauge=ui.Image(clock,"GaugeArc",UiFactory.Center(Config.Layout.Clock.X,Config.Layout.Clock.Y,radius*(Config.One+Config.One),radius*(Config.One+Config.One)),ui.Ring);
             gauge.type=UnityEngine.UI.Image.Type.Filled; gauge.fillMethod=UnityEngine.UI.Image.FillMethod.Radial360;

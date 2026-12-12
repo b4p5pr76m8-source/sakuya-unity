@@ -111,7 +111,7 @@ namespace Sakuya.Unity
             sprites[name] = s; owned.Add(s); return s;
         }
         public bool HasArt(string name) => art.ContainsKey(name);
-        public Sprite Polygon(string name,IReadOnlyList<Vector2> points) => Shape(name,(x,y)=> {
+        public Sprite Polygon(string name,IReadOnlyList<Vector2> points,int samples=1) => Shape(name,(x,y)=> {
             bool inside=false;
             for(int i=0,j=points.Count-1;i<points.Count;j=i++)
             {
@@ -119,7 +119,13 @@ namespace Sakuya.Unity
                 if((a.y>y)!=(b.y>y) && x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x) inside=!inside;
             }
             return inside;
-        });
+        },samples);
+        public Sprite Capsule(string name,Vector2 size,int samples) => Shape(name,(x,y)=> {
+            double radius=Math.Min(size.x,size.y)*Config.Half;
+            double dx=Math.Max(0,Math.Abs(x)*size.x*Config.Half-(size.x*Config.Half-radius));
+            double dy=Math.Max(0,Math.Abs(y)*size.y*Config.Half-(size.y*Config.Half-radius));
+            return dx*dx+dy*dy<=radius*radius;
+        },samples);
         public Texture2D Texture(string name) => art[name];
         public UnityEngine.UI.Image Image(Transform parent,string name,Rect r,Sprite? sprite = null,Color? color = null)
         {
@@ -158,16 +164,26 @@ namespace Sakuya.Unity
             return cg;
         }
         // canvas の縦グラデーションと円弧用のマスク。生成物は実行時のみ所有し、終了時に破棄する。
-        private Sprite Shape(string name,Func<double,double,bool> contains)
+        private Sprite Shape(string name,Func<double,double,bool> contains,int samples=1)
         {
             int size = UnityConfig.UiTextureSize; var texture = new Texture2D(size,size,TextureFormat.RGBA32,false);
             var pixels = new Color[size*size];
             for (int y=0;y<size;y++) for (int x=0;x<size;x++)
             {
-                double px=(x+Config.Half)/size*(Config.One+Config.One)-Config.One, py=(y+Config.Half)/size*(Config.One+Config.One)-Config.One;
-                pixels[y*size+x] = contains(px,py) ? UnityEngine.Color.white : UnityEngine.Color.clear;
+                int coverage=0;
+                for(int sy=0;sy<samples;sy++) for(int sx=0;sx<samples;sx++)
+                {
+                    double px=(x+(sx+Config.Half)/samples)/size*(Config.One+Config.One)-Config.One;
+                    double py=(y+(sy+Config.Half)/samples)/size*(Config.One+Config.One)-Config.One;
+                    if(contains(px,py)) coverage++;
+                }
+                pixels[y*size+x] = samples==1
+                    ? (coverage>0?UnityEngine.Color.white:UnityEngine.Color.clear)
+                    : new Color(1,1,1,(float)coverage/(samples*samples));
             }
-            texture.name=name; texture.SetPixels(pixels); texture.Apply(); owned.Add(texture);
+            texture.name=name;
+            if(samples>1) { texture.wrapMode=TextureWrapMode.Clamp; texture.filterMode=FilterMode.Bilinear; }
+            texture.SetPixels(pixels); texture.Apply(); owned.Add(texture);
             var sprite=UnityEngine.Sprite.Create(texture,new Rect(0,0,size,size),Vector2.one*(float)Config.Half,UnityConfig.UiPixelsPerUnit); owned.Add(sprite); return sprite;
         }
         private Sprite Bubble()
