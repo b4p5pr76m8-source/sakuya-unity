@@ -28,7 +28,7 @@ namespace Sakuya.Unity
         {
             if (!art.TryGetValue(name, out var texture)) return;
             if (used == boards.Count) boards.Add(new CharacterView(root, shader));
-            boards[used++].Show(space, texture, rect, depth, flip, angle, alpha, clip, fixable, tint, name == "star");
+            boards[used++].Show(space, texture, rect, depth, flip, angle, alpha, clip, fixable, tint, name == "star", UnityConfig.IllustrationOrder(depth,name == "candelabra"));
         }
         private void Figure(string name, double x, double y, double w, double h, float depth,
             bool flip = false, double angle = Config.Zero, double alpha = Config.One, bool fixable = false, Color? tint = null)
@@ -84,7 +84,6 @@ namespace Sakuya.Unity
             used = Config.Zero;
             if (state.Screen == Sakuya.Game.Screen.Play)
             {
-                Image("room", Rect(Config.Art.Background.X,Config.Art.Background.Y,Config.Art.Background.Width,Config.Art.Background.Height), UnityConfig.WallDepth);
                 Image("remilia-"+Remilia.RemiliaExpression(state), Rect(Config.Art.Mistress.X,Config.Art.Mistress.Y-Remilia.RemiliaJump(state),Config.Art.Mistress.Width,Config.Art.Mistress.Height),
                     UnityConfig.MistressDepth, clip: Rect(Config.Zero,Config.Zero,Config.VirtualWidth,Config.TableBackY));
                 var sun = state.Troubles.OfType<SunTrouble>().FirstOrDefault(t => t.Status == TroubleStatus.Warning || t.Status == TroubleStatus.Active);
@@ -147,7 +146,7 @@ namespace Sakuya.Unity
                     Figure(name,Config.HeadSeat.X,Config.HeadSeat.Y,Config.FoodDraw.Width,h,UnityConfig.FoodDepth);
                 }
                 foreach (var c in Config.Candelabra.Placements)
-                    Image("candelabra",Rect(c.X-c.Height*Config.Candelabra.SourceWidth/Config.Candelabra.SourceHeight*Config.Half,c.Y-c.Height,c.Height*Config.Candelabra.SourceWidth/Config.Candelabra.SourceHeight,c.Height),UnityConfig.CandelabraDepth);
+                    Image("candelabra",Rect(c.X-c.Height*Config.Candelabra.SourceWidth/Config.Candelabra.SourceHeight*Config.Half,c.Y-c.Height,c.Height*Config.Candelabra.SourceWidth/Config.Candelabra.SourceHeight,c.Height),RoomSettings.TableDepth(c.Y));
             }
             for (int i = used; i < boards.Count; i++) boards[i].Hide();
         }

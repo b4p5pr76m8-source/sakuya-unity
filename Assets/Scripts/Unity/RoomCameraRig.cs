@@ -19,7 +19,7 @@ namespace Sakuya.Unity
                 : new Rect(0, (Config.One - screenAspect / aspect) * (float)Config.Half, 1, screenAspect / aspect);
             foreach (Camera camera in new[] { roomCamera, fixableCamera })
             {
-                camera.transform.SetPositionAndRotation(UnityConfig.CameraPosition, Quaternion.identity);
+                camera.transform.SetPositionAndRotation(UnityConfig.CameraPosition, Quaternion.Euler(UnityConfig.CameraPitch, 0, 0));
                 camera.transparencySortMode = TransparencySortMode.Orthographic;
                 camera.orthographic = false; camera.fieldOfView = UnityConfig.FieldOfView;
                 camera.nearClipPlane = UnityConfig.NearClip; camera.farClipPlane = UnityConfig.FarClip;

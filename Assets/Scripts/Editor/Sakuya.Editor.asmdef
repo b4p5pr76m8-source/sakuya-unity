@@ -3,6 +3,7 @@
   "rootNamespace": "Sakuya.Editor",
   "references": [
     "Sakuya.Game",
+    "Unity.ProBuilder",
     "Sakuya.Unity",
     "Unity.InputSystem",
     "Unity.RenderPipelines.Universal.Runtime",

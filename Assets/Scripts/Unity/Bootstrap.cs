@@ -17,6 +17,7 @@ namespace Sakuya.Unity
         private readonly GestureRecognizer gestures = new GestureRecognizer();
         private PointerInput? pointer;
         private RoomView? room;
+        private RoomLighting? roomLighting;
         private double accumulator;
         private bool paused, unfocused, skipFrame = true;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -32,6 +33,7 @@ namespace Sakuya.Unity
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
             State = GameState.CreateState(unchecked((uint)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             Space = new ViewSpace(cameraRig.RoomCamera);
+            roomLighting = FindAnyObjectByType<RoomLighting>();
             pointer = new PointerInput(Space, gestures);
             room = new RoomView(transform, Space, illustrationShader, textures);
             if (headingFont == null || bodyFont == null)
@@ -72,6 +74,7 @@ namespace Sakuya.Unity
                 // Screens.UpdateScreens が Play のときだけ Simulation.Step を呼ぶ。
                 State = Screens.UpdateScreens(State,input,Config.FixedStep,now);
                 room!.Observe(previous,State,Config.FixedStep);
+                roomLighting?.Advance((float)Config.FixedStep, State.Screen == Sakuya.Game.Screen.Play ? (float)TimeControl.TimeScale(State.Mode) : 0);
                 ui?.Observe(previous,State,Config.FixedStep);
                 if (previous.Screen != State.Screen || (previous.Mode == TimeMode.Stopped && previous.StopElapsed < Config.CutinTime && State.StopElapsed >= Config.CutinTime))
                     ResetPointer();

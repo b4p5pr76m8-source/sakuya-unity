@@ -29,6 +29,13 @@ namespace Sakuya.Editor
             Box(space,Config.Layout.Cupboard.X,Config.Layout.Cupboard.Y,Config.Layout.Cupboard.Width,Config.Layout.Cupboard.Height);
             Line(space,new Point(Config.Zero,Config.TableBackY),new Point(Config.VirtualWidth,Config.TableBackY));
             Line(space,new Point(Config.Zero,Config.Layout.FloorY),new Point(Config.VirtualWidth,Config.Layout.FloorY));
+            Box(space,RoomSettings.Window.x,RoomSettings.Window.y,RoomSettings.Window.width,RoomSettings.Window.height);
+            Circle(space,Config.HeadSeat.X,Config.HeadSeat.Y,Config.Layout.SlotRadius);
+            foreach (var candle in Config.Candelabra.Placements)
+            {
+                double width = candle.Height*Config.Candelabra.SourceWidth/Config.Candelabra.SourceHeight;
+                Box(space,candle.X-width*Config.Half,candle.Y-candle.Height,width,candle.Height);
+            }
             foreach (var slot in Config.Layout.Slots) Circle(space,slot.X,slot.Y,Config.Layout.SlotRadius);
             Circle(space,Config.Layout.Clock.X,Config.Layout.Clock.Y,Config.Layout.Clock.Radius);
             Circle(space,Config.Layout.Clock.X,Config.Layout.Clock.Y,Config.WindStartRadius);

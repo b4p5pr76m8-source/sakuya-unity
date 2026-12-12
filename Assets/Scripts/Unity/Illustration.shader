@@ -7,6 +7,9 @@ Shader "Sakuya/Illustration"
         Pass
         {
             Blend SrcAlpha OneMinusSrcAlpha
+            // 板は既存の px クリップと描画順で重ねる。立った板の下半分が
+            // 3D の卓上・床に埋まって欠けるのを防ぐ。
+            ZTest Always
             ZWrite Off
             Cull Off
             HLSLPROGRAM
@@ -14,13 +17,27 @@ Shader "Sakuya/Illustration"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; };
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
             CBUFFER_END
-            Varyings vert(Attributes input) { Varyings o; o.positionCS = TransformObjectToHClip(input.positionOS.xyz); o.uv = input.uv; return o; }
-            half4 frag(Varyings input) : SV_Target { return SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * _Color; }
+            int _RoomLightCount;
+            float4 _RoomLightPositions[3], _RoomLightColors[3];
+            float _RoomLightStrength, _RoomLightCap;
+            Varyings vert(Attributes input) { Varyings o; o.positionCS = TransformObjectToHClip(input.positionOS.xyz); o.uv = input.uv; o.positionWS = TransformObjectToWorld(input.positionOS.xyz); return o; }
+            half4 frag(Varyings input) : SV_Target
+            {
+                half4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * _Color;
+                float3 lightTint = 0;
+                for (int i = 0; i < min(_RoomLightCount, 3); i++)
+                {
+                    float attenuation = saturate(1 - distance(input.positionWS, _RoomLightPositions[i].xyz) / _RoomLightPositions[i].w);
+                    lightTint += _RoomLightColors[i].rgb * attenuation * attenuation;
+                }
+                color.rgb *= 1 + min(lightTint * _RoomLightStrength, _RoomLightCap);
+                return color;
+            }
             ENDHLSL
         }
     }

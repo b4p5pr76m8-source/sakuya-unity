@@ -51,6 +51,7 @@ namespace Sakuya.Editor
             var textures = AssetDatabase.FindAssets("t:Texture2D",new[] { UnityConfig.ArtRoot.TrimEnd('/') })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g))).Where(t => t != null).ToArray();
             bootstrap.Configure(rig,shader,textures,heading,body);
+            BuildRoomMenu.BuildFor(rig);
             EditorSceneManager.SaveScene(scene,UnityConfig.ScenePath); AssetDatabase.SaveAssets();
             Selection.activeGameObject = bootstrap.gameObject;
         }
