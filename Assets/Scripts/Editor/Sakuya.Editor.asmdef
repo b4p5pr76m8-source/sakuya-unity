@@ -3,7 +3,11 @@
   "rootNamespace": "Sakuya.Editor",
   "references": [
     "Sakuya.Game",
-    "Sakuya.Unity"
+    "Sakuya.Unity",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [
     "Editor"

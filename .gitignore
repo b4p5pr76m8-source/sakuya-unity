@@ -20,3 +20,6 @@
 /logic-tests/bin/
 /logic-tests/obj/
 /TestResults.xml
+
+# Claude Code が確認に使うスクリプト（Assets の外）
+/AgentScripts/
