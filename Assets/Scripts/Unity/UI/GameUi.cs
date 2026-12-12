@@ -22,6 +22,7 @@ namespace Sakuya.Unity
         private readonly CutinJudgeView overlays;
         private readonly Effects effects;
         private readonly FeedbackOverlay feedback;
+        internal PerformanceOverlay? Performance { get; }
         public GameUi(Transform parent,Camera camera,Texture2D[] art,TMP_FontAsset heading,TMP_FontAsset body,Effects effects)
         {
             this.effects=effects; this.camera=camera;
@@ -40,6 +41,7 @@ namespace Sakuya.Unity
             frameRect.gameObject.AddComponent<CanvasRenderer>(); frame=frameRect.gameObject.AddComponent<ClockFrameGraphic>(); frame.raycastTarget=false;
             frame.color=new Color(1,1,1,0);
             hud=new HudView(ui,viewport); screens=new ScreenViews(ui,viewport); feedback=new FeedbackOverlay(ui,viewport); overlays=new CutinJudgeView(ui,viewport,effects);
+            if (PerformanceOverlay.ShouldCreate) Performance = new PerformanceOverlay(ui, viewport);
         }
         public void Render(GameState state,double now)
         {

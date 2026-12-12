@@ -90,7 +90,18 @@ namespace Sakuya.Unity
 #endif
                 GameState previous = State;
                 // Screens.UpdateScreens が Play のときだけ Simulation.Step を呼ぶ。
-                State = Screens.UpdateScreens(State,input,Config.FixedStep,now);
+                if (ui?.Performance != null && State.Screen == Sakuya.Game.Screen.Play)
+                {
+                    // Same Play branch as Screens.UpdateScreens; measure only Simulation.Step.
+                    long started = System.Diagnostics.Stopwatch.GetTimestamp();
+                    State = Simulation.Step(State, input, Config.FixedStep);
+                    ui.Performance.AddStepTicks(System.Diagnostics.Stopwatch.GetTimestamp() - started);
+                    if (State.Screen == Sakuya.Game.Screen.Result)
+                    {
+                        State = State.Clone(); State.ResultShownAt = now;
+                    }
+                }
+                else State = Screens.UpdateScreens(State,input,Config.FixedStep,now);
                 timeStop?.Observe(State);
                 sound?.Observe(previous,State,Config.FixedStep);
                 effects.Observe(previous,State,input,Config.FixedStep);
@@ -111,6 +122,7 @@ namespace Sakuya.Unity
             dash?.Render(State,effects);
             ui?.Render(State,now);
             sound?.Render(State,Time.unscaledDeltaTime);
+            ui?.Performance?.EndFrame(now);
         }
         private void ResetPointer()
         {
@@ -121,6 +133,7 @@ namespace Sakuya.Unity
         }
         private void VisibilityChanged()
         {
+            ui?.Performance?.Reset();
             sound?.Suspend(paused || unfocused || !isActiveAndEnabled);
             accumulator = Config.Zero; skipFrame = true; ResetPointer();
             if (pointer != null) pointer.Suspended = paused || unfocused;

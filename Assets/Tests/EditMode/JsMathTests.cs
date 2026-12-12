@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Diagnostics;
 using NUnit.Framework;
 using Sakuya.Game;
 
@@ -83,6 +84,24 @@ namespace Sakuya.Tests
         private static void Bits(double actual, ulong expected, string context)
             => Assert.That(unchecked((ulong)BitConverter.DoubleToInt64Bits(actual)),
                 Is.EqualTo(expected), context);
+
+        // Public entry points exercise the private BigInteger MulAdd without reflection.
+        // Hashing and deterministic input generation are included in these timings.
+        [TestCase("Atan2")]
+        [TestCase("Sin")]
+        public void BigIntegerPath100000CallsMatchesExistingNodeHash(string function)
+        {
+            bool atan = function == "Atan2";
+            Func<Func<double>, double> operation = atan
+                ? r => JsMath.Atan2((r() - .5) * 800, (r() - .5) * 800)
+                : r => JsMath.Sin(r() * 2000);
+            Hash(atan ? 23456u : 34567u, 100, operation); // Warm up outside the measured run.
+            var timer = Stopwatch.StartNew();
+            ulong hash = Hash(atan ? 23456u : 34567u, 100000, operation);
+            timer.Stop();
+            TestContext.WriteLine($"JsMath.{function}: 100000 calls, {timer.Elapsed.TotalMilliseconds:F3} ms (includes input/hash)");
+            Assert.That(hash, Is.EqualTo(atan ? 0x9fae5bb4ae2586f8UL : 0x537fbe68916cf93dUL));
+        }
 
         [Test]
         public void HypotMatchesNodeBits()

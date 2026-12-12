@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Diagnostics;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -22,7 +23,15 @@ namespace Sakuya.Tests
         [TestCase("20261212")]
         [TestCase("3141592653")]
         public void RecordedNightMatchesEveryCheckpointAndFinalState(string seed)
+            => Replay(seed, false);
+
+        [Test]
+        public void TimedFullNightMatchesRecordedState()
+            => Replay("20261212", true);
+
+        private static void Replay(string seed, bool measure)
         {
+            long totalTicks = 0, maxTicks = 0;
             var record = Obj(new GoldenJson(File.ReadAllText(Path.Combine(SourceDirectory(), "Golden", "golden-" + seed + ".json"))).Read());
             var events = Arr(record["events"]);
             var checkpoints = Arr(record["checkpoints"]);
@@ -48,13 +57,27 @@ namespace Sakuya.Tests
                         default: Assert.Fail("Unknown recorded event"); break;
                     }
                 }
-                state = Screens.UpdateScreens(state, gestures.Read(now), fixedStep, now);
+                GestureFrame input = gestures.Read(now);
+                if (measure)
+                {
+                    long started = Stopwatch.GetTimestamp();
+                    state = Simulation.Step(state, input, fixedStep);
+                    long ticks = Stopwatch.GetTimestamp() - started;
+                    totalTicks += ticks; maxTicks = Math.Max(maxTicks, ticks);
+                    if (state.Screen == Screen.Result) { state = state.Clone(); state.ResultShownAt = now; }
+                }
+                else state = Screens.UpdateScreens(state, input, fixedStep, now);
                 if (checkpointIndex < checkpoints.Count && Number(Obj(checkpoints[checkpointIndex]), "step") == step)
                 {
                     var checkpoint = Obj(checkpoints[checkpointIndex++]);
                     CheckState(state, checkpoint, $"seed {seed}, checkpoint step {step}");
                     Assert.That(state.Mode.ToString().ToLowerInvariant(), Is.EqualTo(Text(checkpoint, "mode")), $"seed {seed}, checkpoint step {step}: mode");
                 }
+            }
+            if (measure)
+            {
+                double msPerTick = 1000d / Stopwatch.Frequency;
+                TestContext.WriteLine($"Night seed={seed}, steps={step}: Simulation.Step total={totalTicks * msPerTick:F3} ms, average={totalTicks * msPerTick / step:F6} ms, max={maxTicks * msPerTick:F3} ms");
             }
             string context = $"seed {seed}, final after {step} steps (last step {step - 1})";
             Assert.That(step, Is.EqualTo(expectedSteps), context + ": steps");

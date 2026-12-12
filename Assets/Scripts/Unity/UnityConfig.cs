@@ -5,6 +5,12 @@ namespace Sakuya.Unity
     // Unity の表示・生成設定だけ。ゲームの px・秒は Game.Config を参照する。
     public static partial class UnityConfig
     {
+        public const bool ShowPerformanceInEditor = false;
+        public const double PerformanceWindowSeconds = 1, MillisecondsPerSecond = 1000;
+        // Virtual px: lower-left corner of the room, immediately above the control panel.
+        public static readonly Rect PerformanceRect = new Rect(6, 486, 244, 28);
+        public const int PerformanceFontSize = 10;
+        public static readonly Color PerformanceBackground = new Color(0, 0, 0, .75f);
         public static readonly Vector3 CameraPosition = new Vector3(0, 1.6f, 0);
         public const float CameraPitch = 5, FieldOfView = 55, NearClip = .1f, FarClip = 100;
         public const float WallDepth = 8.6f, MistressDepth = 7.95f, AyaDepth = 8.05f, CurtainDepth = 7.85f;
