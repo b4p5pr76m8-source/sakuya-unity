@@ -50,6 +50,7 @@ namespace Sakuya.Editor
             var dustShader = AssetDatabase.LoadAssetAtPath<Shader>(TimeStopSettings.DustShaderPath);
             if (dustShader == null) throw new InvalidOperationException("FrozenDust.shader が見つかりません。");
             bootstrap.ConfigureTimeStop(dustShader);
+            bootstrap.ConfigureAudio(AssetDatabase.LoadAssetAtPath<AudioClip>(Sakuya.Unity.AudioSettings.TickPath));
             BuildRoomMenu.BuildFor(rig);
             EditorSceneManager.SaveScene(scene,UnityConfig.ScenePath); AssetDatabase.SaveAssets();
             Selection.activeGameObject = bootstrap.gameObject;

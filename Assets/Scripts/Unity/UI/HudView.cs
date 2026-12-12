@@ -10,6 +10,7 @@ namespace Sakuya.Unity
     internal sealed class HudView
     {
         private readonly UiFactory ui;
+        private readonly ClockHandView hand;
         private readonly RectTransform root,tip;
         private readonly UnityEngine.UI.Image mood,gauge,watch,faceBorder;
         private readonly RawImage night,face;
@@ -21,9 +22,11 @@ namespace Sakuya.Unity
             this.ui=ui; root=ui.Group(parent,"HUD",UiRects.Screen);
             ui.Image(root,"HudBacking",UiRects.Hud,color:UiColor.DarkOverlay(UnityConfig.HudFill));
             // 枠の内側も不透明なので、下地と棒は枠より後に描く。
-            ui.Art(root,"ui-gauge",UiRects.Mood);
-            ui.Image(root,"MoodTrack",UiRects.MoodFill,color:UiFactory.Color(Config.Colors.Clock));
-            mood=ui.Image(root,"Mood",UiRects.MoodFill,color:UiFactory.Color(Config.Fx.Mood));
+            var moodGroup=ui.Group(root,"Quiet mood bar",UiRects.Screen);
+            moodGroup.gameObject.AddComponent<CanvasGroup>().alpha=HandSettings.MoodOpacity;
+            ui.Art(moodGroup,"ui-gauge",UiRects.Mood);
+            ui.Image(moodGroup,"MoodTrack",UiRects.MoodFill,color:UiFactory.Color(Config.Colors.Clock));
+            mood=ui.Image(moodGroup,"Mood",UiRects.MoodFill,color:UiFactory.Color(Config.Fx.Mood));
             ui.Art(root,"ui-score",UiRects.Score);
             score=ui.Text(root,"Score","",Config.HudDraw.Score.X,Config.HudDraw.Score.Y,Config.Draw.LabelFontSize,true,Config.TextStyle.Ink,Config.Art.Score.Width);
             ui.Art(root,"ui-controls",UiRects.Controls); ui.Art(root,"ui-night",UiRects.Night);
@@ -48,6 +51,7 @@ namespace Sakuya.Unity
             UiFactory.Place(next.rectTransform,UiFactory.R(Config.ControlsDraw.Next.X,Config.ControlsDraw.Next.Y-Config.Draw.LabelFontSize,Config.ControlsDraw.Hint.MaxWidth,Config.Draw.LabelFontSize*UnityConfig.TextBoxHeightFactor));
             next.richText=true;
             clock=ui.Group(root,"Clock feedback",UiRects.Screen);
+            hand=new ClockHandView(ui,clock);
             watch=ui.Art(clock,"watch",UiRects.Watch);
             double radius=Config.Layout.Clock.GaugeRadius;
             gauge=ui.Image(clock,"GaugeArc",UiFactory.Center(Config.Layout.Clock.X,Config.Layout.Clock.Y,radius*(Config.One+Config.One),radius*(Config.One+Config.One)),ui.Ring);
@@ -69,7 +73,7 @@ namespace Sakuya.Unity
             }
             ui.Text(root,"Credit",UnityConfig.Credit,Config.Layout.Credit.X,Config.Layout.Credit.Y,Config.Draw.CreditFontSize);
         }
-        public void Render(GameState s,double displayedScore,double clockOffset)
+        public void Render(GameState s,double displayedScore,double clockOffset,double now)
         {
             root.gameObject.SetActive(s.Screen==Sakuya.Game.Screen.Play); if(!root.gameObject.activeSelf) return;
             score.text=displayedScore.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -95,6 +99,7 @@ namespace Sakuya.Unity
             }
             else SetVisitor(visitor!.Value.Visitor);
             clock.anchoredPosition=Vector2.right*(float)clockOffset;
+            hand.Render(s,now);
             bool stopped=s.Mode==TimeMode.Stopped;
             watch.sprite=stopped?ui.BlueWatch:s.Gauge<Config.GaugeMinToStop?ui.GrayWatch:ui.Sprite("watch");
             gauge.color=UiFactory.Color(stopped?Config.Fx.Blue:Config.Fx.Gold); gauge.fillAmount=(float)(s.Gauge/Config.GaugeMax);

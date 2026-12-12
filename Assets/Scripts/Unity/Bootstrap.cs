@@ -15,6 +15,8 @@ namespace Sakuya.Unity
         [SerializeField] private TMP_FontAsset headingFont = null!;
         [SerializeField] private TMP_FontAsset bodyFont = null!;
         [SerializeField] private Shader dustShader = null!;
+        [SerializeField] private AudioClip? stopTick;
+        private SoundPlayer? sound;
         private TimeStopFx? timeStop;
         private GameUi? ui;
         private readonly GestureRecognizer gestures = new GestureRecognizer();
@@ -34,11 +36,14 @@ namespace Sakuya.Unity
         public ViewSpace? Space { get; private set; }
         public void Configure(RoomCameraRig rig, Shader shader, Texture2D[] art, TMP_FontAsset heading, TMP_FontAsset body)
         { cameraRig = rig; illustrationShader = shader; textures = art; headingFont = heading; bodyFont = body; }
+        public void ConfigureAudio(AudioClip? clip) { stopTick=clip; }
         public void ConfigureTimeStop(Shader shader) { dustShader = shader; }
         private void Awake()
         {
+            QualitySettings.vSyncCount = PlayerSettingsConfig.VSyncCount;
             Application.targetFrameRate = UnityConfig.TargetFrameRate;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            sound = new SoundPlayer(transform,stopTick);
             State = GameState.CreateState(unchecked((uint)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             Space = new ViewSpace(cameraRig.RoomCamera);
             if (dustShader != null) timeStop = new TimeStopFx(transform, cameraRig, Space, dustShader);
@@ -87,6 +92,7 @@ namespace Sakuya.Unity
                 // Screens.UpdateScreens が Play のときだけ Simulation.Step を呼ぶ。
                 State = Screens.UpdateScreens(State,input,Config.FixedStep,now);
                 timeStop?.Observe(State);
+                sound?.Observe(previous,State,Config.FixedStep);
                 effects.Observe(previous,State,input,Config.FixedStep);
                 roomLighting?.Advance((float)Config.FixedStep, State.Screen == Sakuya.Game.Screen.Play ? (float)TimeControl.TimeScale(State.Mode) : 0);
 
@@ -104,6 +110,7 @@ namespace Sakuya.Unity
             stroke?.Render(State,now);
             dash?.Render(State,effects);
             ui?.Render(State,now);
+            sound?.Render(State,Time.unscaledDeltaTime);
         }
         private void ResetPointer()
         {
@@ -114,6 +121,7 @@ namespace Sakuya.Unity
         }
         private void VisibilityChanged()
         {
+            sound?.Suspend(paused || unfocused || !isActiveAndEnabled);
             accumulator = Config.Zero; skipFrame = true; ResetPointer();
             if (pointer != null) pointer.Suspended = paused || unfocused;
             if (State != null) { State = State.Clone(); State.Wind = null; State.WindPressMode = null; }
@@ -122,6 +130,6 @@ namespace Sakuya.Unity
         private void OnApplicationFocus(bool value) { unfocused = !value; VisibilityChanged(); }
         private void OnDisable() { if (pointer != null) { pointer.Suspended = true; VisibilityChanged(); pointer.Suspended = true; } }
         private void OnEnable() { if (pointer != null) { VisibilityChanged(); pointer.Suspended = paused || unfocused; } }
-        private void OnDestroy() { pointer?.Dispose(); room?.Dispose(); ui?.Dispose(); timeStop?.Dispose(); stroke?.Dispose(); dash?.Dispose(); feedback?.Dispose(); }
+        private void OnDestroy() { sound?.Dispose(); pointer?.Dispose(); room?.Dispose(); ui?.Dispose(); timeStop?.Dispose(); stroke?.Dispose(); dash?.Dispose(); feedback?.Dispose(); }
     }
 }

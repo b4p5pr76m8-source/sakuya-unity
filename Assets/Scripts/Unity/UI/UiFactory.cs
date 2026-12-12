@@ -110,6 +110,16 @@ namespace Sakuya.Unity
             s = UnityEngine.Sprite.Create(t,new Rect(0,0,t.width,t.height),Vector2.one*(float)Config.Half,UnityConfig.UiPixelsPerUnit);
             sprites[name] = s; owned.Add(s); return s;
         }
+        public bool HasArt(string name) => art.ContainsKey(name);
+        public Sprite Polygon(string name,IReadOnlyList<Vector2> points) => Shape(name,(x,y)=> {
+            bool inside=false;
+            for(int i=0,j=points.Count-1;i<points.Count;j=i++)
+            {
+                var a=points[i];var b=points[j];
+                if((a.y>y)!=(b.y>y) && x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x) inside=!inside;
+            }
+            return inside;
+        });
         public Texture2D Texture(string name) => art[name];
         public UnityEngine.UI.Image Image(Transform parent,string name,Rect r,Sprite? sprite = null,Color? color = null)
         {

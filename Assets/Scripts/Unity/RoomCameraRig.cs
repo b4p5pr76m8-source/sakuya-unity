@@ -13,10 +13,11 @@ namespace Sakuya.Unity
         public void Refresh()
         {
             float aspect = (float)(Config.VirtualWidth / Config.VirtualHeight);
-            float screenAspect = (float)UnityEngine.Screen.width / Mathf.Max(Config.One, UnityEngine.Screen.height);
-            Rect rect = screenAspect > aspect
-                ? new Rect((Config.One - aspect / screenAspect) * (float)Config.Half, 0, aspect / screenAspect, 1)
-                : new Rect(0, (Config.One - screenAspect / aspect) * (float)Config.Half, 1, screenAspect / aspect);
+            Rect safe=UnityEngine.Screen.safeArea;
+            if(safe.width<=0 || safe.height<=0) safe=new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height);
+            float width=Mathf.Min(safe.width,safe.height*aspect),height=width/aspect;
+            Rect rect=new Rect((safe.x+(safe.width-width)*.5f)/UnityEngine.Screen.width,
+                (safe.y+(safe.height-height)*.5f)/UnityEngine.Screen.height,width/UnityEngine.Screen.width,height/UnityEngine.Screen.height);
             foreach (Camera camera in new[] { roomCamera, fixableCamera })
             {
                 camera.transform.SetPositionAndRotation(UnityConfig.CameraPosition, Quaternion.Euler(UnityConfig.CameraPitch, 0, 0));
