@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Shelf wood edge
+  m_Name: Banner gold border right
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 1.4091738, y: 2.7465706, z: 8.239532}
-      m_Extent: {x: 0.67451036, y: 0.053952217, z: 0.1079216}
+      m_Center: {x: 0.3724146, y: 3.228487, z: 8.495415}
+      m_Extent: {x: 0.023192301, y: 0.7829424, z: 0.00371027}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: ac3a3c3fd22e2e40c68e054137c821be1b91a835eac87cbf4bb97c3f28fab3bc39be21be000080bf0000000000000000e9123c3fc43b33402c8f05413ac821be723d2836e9c87cbf36b87c3f7517babc8ebd21be000080bf000000000000803fa43f0540cc3f31402d1c024137c821be1b91a835eac87cbf4bb97c3f28fab3bc39be21be000080bf0000803f0000803f155b0540dc532c40141b024134c821befb51a731eac87cbf56ba7c3f06deadbce0be21be000080bf0000803f00000000
+    _typelessdata: 7ebcb53e698e1c40a9f807416dc621be9820deb4fcc87cbf94ab7c3fb0f1f6bc9bb321be000080bf000000000000000044cdb23ea15d80406afc074165c721beaa6db1b4f2c87cbf09887c3f3f6937bdd99d21be000080bf000000000000803f5948c73ec14e804033e207416dc621be9820deb4fcc87cbf94ab7c3fb0f1f6bc9bb321be000080bf0000803f0000803ffd8cca3ecd831c4005de074175c521bec36905b506c97cbf05c17c3ff2d480bc55c021be000080bf0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 1.4091738, y: 2.7465706, z: 8.239532}
-    m_Extent: {x: 0.67451036, y: 0.053952217, z: 0.1079216}
+    m_Center: {x: 0.3724146, y: 3.228487, z: 8.495415}
+    m_Extent: {x: 0.023192301, y: 0.7829424, z: 0.00371027}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

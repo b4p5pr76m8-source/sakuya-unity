@@ -6,19 +6,19 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Bat hanging banner
+  m_Name: Flame
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 6
+    indexCount: 3
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 4
+    vertexCount: 3
     localAABB:
-      m_Center: {x: 0, y: 3.2288108, z: 8.498667}
-      m_Extent: {x: 0.3549537, y: 0.78261864, z: 0.0004582405}
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0.0225, y: 0.065, z: 0}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,7 +35,7 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200000002000300y
+  m_IndexBuffer: 000001000200y
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 4
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: 7ebcb5be698e1c40a9f8074100000000b87d193afdff7fbf0000803f0000000000000000000080bf000000000000000044cdb2bea15d80406afc074100000000b87d193afdff7fbf0000803f0000000000000000000080bf000000000000803f44cdb23ea15d80406afc074100000000b87d193afdff7fbf0000803f0000000000000000000080bf0000803f0000803f7ebcb53e698e1c40a9f8074100000000b87d193afdff7fbf0000803f0000000000000000000080bf0000803f00000000
+    _typelessdata: ec51b8bcb81e85bd000000000000000000000000000000bf6ba22e3eee3f7cbf00000000000080bf000000000000000000000000b81e853d000000000000000000000000000080bf6ba22e3eee3f7cbf00000000000080bf000000000000803fec51b83cb81e85bd000000000000000000000000000000bf6ba22e3eee3f7cbf00000000000080bf0000803f0000803fec51b8bcb81e85bd00000000000000000000000000000000000000000000803f000000000000803f0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0, y: 3.2288108, z: 8.498667}
-    m_Extent: {x: 0.3549537, y: 0.78261864, z: 0.0004582405}
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0.0225, y: 0.065, z: 0}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

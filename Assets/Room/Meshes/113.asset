@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Cupboard shelf
+  m_Name: Banner gold border bottom
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 1.4098829, y: 2.3918638, z: 8.2819195}
-      m_Extent: {x: 0.67435443, y: 0.01040113, z: 0.17539644}
+      m_Center: {x: 0, y: 2.4253278, z: 8.49169}
+      m_Extent: {x: 0.39577186, y: 0.020216584, z: 0.000013828278}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: 984b3c3fb6be1940342805418dac7cbc35f87fbf0000000000000000000000000000803f000080bf000000000000000025640540e369184051b401418dac7cbc35f87fbf0000000000000000000000000000803f000080bf000000000000803f25640540e369184047dd03418dac7cbc35f87fbf0000000000000000000000000000803f000080bf0000803f0000803f984b3c3fb6be19402a5107418dac7cbc35f87fbf0000000000000000000000000000803f000080bf0000803f00000000
+    _typelessdata: 9ca2cabe58ed1940e8dd074100000000e64e333afcff7fbf0000803f0000000000000000000080bf0000000000000000fd8ccabecd831c4005de074100000000e64e333afcff7fbf0000803f0000000000000000000080bf000000000000803ffd8cca3ecd831c4005de074100000000e64e333afcff7fbf0000803f0000000000000000000080bf0000803f0000803f9ca2ca3e58ed1940e8dd074100000000e54e333afcff7fbf0000803f0000000000000000000080bf0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 1.4098829, y: 2.3918638, z: 8.2819195}
-    m_Extent: {x: 0.67435443, y: 0.01040113, z: 0.17539644}
+    m_Center: {x: 0, y: 2.4253278, z: 8.49169}
+    m_Extent: {x: 0.39577186, y: 0.020216584, z: 0.000013828278}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

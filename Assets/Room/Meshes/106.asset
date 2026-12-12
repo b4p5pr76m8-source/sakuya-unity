@@ -6,19 +6,19 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Cupboard gold frame top
+  m_Name: Cupboard bat wing
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 6
+    indexCount: 3
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 4
+    vertexCount: 3
     localAABB:
-      m_Center: {x: 1.3930262, y: 3.4626038, z: 8.217115}
-      m_Extent: {x: 0.7182275, y: 0.0515337, z: 0.114916325}
+      m_Center: {x: 1.2369596, y: 3.5991104, z: 8.212087}
+      m_Extent: {x: 0.15328443, y: 0.05879426, z: 0.024525642}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,7 +35,7 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200000002000300y
+  m_IndexBuffer: 000001000200y
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 4
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: cbd72c3f79985d40c44f05416fc821be15e030b7e7c87cbf779f7c3f909012bdd1ad21be000080bf00000000000000009cbf2c3fa1e76040015005416fc821be1f118bb7e7c87cbf549e7c3f839114bd07ad21be000080bf000000000000803f660c07403b875d4058a301416fc821be15e030b7e7c87cbf779f7c3f909012bdd1ad21be000080bf0000803f0000803fc81e0740f94e5a409ca201416fc821bed73b97b6e7c87cbf97a07c3fdd8f10bd97ae21be000080bf0000803f00000000
+    _typelessdata: 84f3b13fded66240400003415fc8a1bd25f61a35e8c8fcbe8afc0cbf347c543f1677b43d000080bf000000000000000079b2943f8a946240089603415fc821be25f69a35e8c87cbf8afc0cbf347c543f1677b43d000080bf000000000000803fdeb58a3f1c1b6a402ac903415fc8a1bd25f61a35e8c8fcbe8afc0cbf347c543f1677b43d000080bf0000803f0000803f84f3b13fded6624040000341000000000000000000000000000000000000803f000000000000803f0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 1.3930262, y: 3.4626038, z: 8.217115}
-    m_Extent: {x: 0.7182275, y: 0.0515337, z: 0.114916325}
+    m_Center: {x: 1.2369596, y: 3.5991104, z: 8.212087}
+    m_Extent: {x: 0.15328443, y: 0.05879426, z: 0.024525642}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

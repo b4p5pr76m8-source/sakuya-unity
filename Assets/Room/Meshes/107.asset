@@ -6,19 +6,19 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Cupboard gold frame bottom
+  m_Name: Cupboard bat wing
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 6
+    indexCount: 3
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 4
+    vertexCount: 3
     localAABB:
-      m_Center: {x: 1.4126891, y: 2.1175792, z: 8.21397}
-      m_Extent: {x: 0.72816336, y: 0.033566236, z: 0.11650658}
+      m_Center: {x: 1.2759702, y: 3.5447495, z: 8.205845}
+      m_Extent: {x: 0.11427373, y: 0.0044333935, z: 0.018283844}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,7 +35,7 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200000002000300y
+  m_IndexBuffer: 000001000200y
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 4
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: f8552f3f9b440640614905413cc821be7aa77c37eac87cbfb5c57c3fcbfa22bc39c621be000080bf0000000000000000153d2f3f5eac0940a24905414ac821be6b83bf37e9c87cbf5fc57c3fd63e2bbc16c621be000080bf000000000000803fd2f00840feaf0840f88f01413cc821be7aa77c37eac87cbfb5c57c3fcbfa22bc39c621be000080bf0000803f0000803fba03094078600540368f01412fc821be3e90f436eac87cbf07c67c3fdab71abc5cc621be000080bf0000803f00000000
+    _typelessdata: 84f3b13fded66240400003419dc8a13d6c29e2b7e5c8fc3ea6da7bbfe397afbde92e213e000080bf000000000000000055b8a13fd02563405b5303419dc8213e6c2962b8e5c87c3fa6da7bbfe397afbde92e213e000080bf000000000000803f79b2943f8a946240089603419dc8a13d6c29e2b7e5c8fc3ea6da7bbfe397afbde92e213e000080bf0000803f0000803f84f3b13fded6624040000341000000000000000000000000000000000000803f000000000000803f0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 1.4126891, y: 2.1175792, z: 8.21397}
-    m_Extent: {x: 0.72816336, y: 0.033566236, z: 0.11650658}
+    m_Center: {x: 1.2759702, y: 3.5447495, z: 8.205845}
+    m_Extent: {x: 0.11427373, y: 0.0044333935, z: 0.018283844}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Cupboard bat wing
+  m_Name: Flame
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 3
     localAABB:
-      m_Center: {x: 1.5162829, y: 3.533267, z: 8.167396}
-      m_Extent: {x: 0.11339259, y: 0.01061666, z: 0.0181427}
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0.0225, y: 0.065, z: 0}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: e991b33ffece6240f7f70241ecc7a13d28faeeb5ecc8fc3e678f79bf1c0a233ebfb71f3e000080bf00000000000000003599d03f1b73614057630241ecc7213e28fa6eb6ecc87c3f678f79bf1c0a233ebfb71f3e000080bf000000000000803f8fb6c33f7c80624050a50241ecc7a13d28faeeb5ecc8fc3e678f79bf1c0a233ebfb71f3e000080bf0000803f0000803fe991b33ffece6240f7f70241000000000000000000000000000000000000803f00000000000080bf0000803f00000000
+    _typelessdata: ec51b8bcb81e85bd000000000000000000000000000000bf6ba22e3eee3f7cbf00000000000080bf000000000000000000000000b81e853d000000000000000000000000000080bf6ba22e3eee3f7cbf00000000000080bf000000000000803fec51b83cb81e85bd000000000000000000000000000000bf6ba22e3eee3f7cbf00000000000080bf0000803f0000803fec51b8bcb81e85bd00000000000000000000000000000000000000000000803f000000000000803f0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 1.5162829, y: 3.533267, z: 8.167396}
-    m_Extent: {x: 0.11339259, y: 0.01061666, z: 0.0181427}
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0.0225, y: 0.065, z: 0}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

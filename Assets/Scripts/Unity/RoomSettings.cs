@@ -9,7 +9,18 @@ namespace Sakuya.Unity
         public const string Root = "Assets/Room", Meshes = Root + "/Meshes", Materials = Root + "/Materials";
         public const string Profile = Root + "/RoomLighting.asset";
         public const float Width = 6, Length = 8.6f, Height = 4.3f, WallSlope = -.16f;
-        public const float TableHeight = .78f, TableFrontZ = 1.8f, Thickness = .055f;
+        // クロスのカメラ側の下端を仮想 y 約465に収め、足元 y476との間に床を残す。
+        public const float TableHeight = .78f, TableFrontY = 369, Thickness = .055f;
+        // TableDepth はカメラの前方軸上の距離。ToWorld と同じ回転で world z に直す。
+        public static float TableFrontZ
+        {
+            get
+            {
+                float pitch = UnityConfig.CameraPitch * Mathf.Deg2Rad;
+                return UnityConfig.CameraPosition.z + TableDepth(TableFrontY) *
+                    (Mathf.Cos(pitch) + TableRayY(TableFrontY) * Mathf.Sin(pitch));
+            }
+        }
         public const float PanelHeight = 1.1f, Trim = .045f, Inset = .025f;
         public const float ShelfProjection = .16f, ShelfLipPixels = 3, FramePixels = 4;
         public const float ChairDepth = 8.1f, ChairSeatDepth = .45f, ChairArmHeight = .25f;
@@ -79,8 +90,9 @@ namespace Sakuya.Unity
         public static float TableDepth(double y)
         {
             float pitch = UnityConfig.CameraPitch * Mathf.Deg2Rad;
-            float v = (1 - 2 * (float)y / (float)Config.VirtualHeight) * Mathf.Tan(UnityConfig.FieldOfView * Mathf.Deg2Rad / 2);
-            return (UnityConfig.CameraPosition.y - TableHeight) / (Mathf.Sin(pitch) - v * Mathf.Cos(pitch));
+            return (UnityConfig.CameraPosition.y - TableHeight) / (Mathf.Sin(pitch) - TableRayY(y) * Mathf.Cos(pitch));
         }
+        private static float TableRayY(double y) =>
+            (1 - 2 * (float)y / (float)Config.VirtualHeight) * Mathf.Tan(UnityConfig.FieldOfView * Mathf.Deg2Rad / 2);
     }
 }

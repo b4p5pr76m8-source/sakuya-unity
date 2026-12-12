@@ -220,8 +220,9 @@ namespace Sakuya.Editor
                 Box("Crimson runner",new Vector3(cx,RoomSettings.TableHeight+RoomSettings.Inset/2,(front+back)/2),new Vector3(runner,RoomSettings.Inset,back-front),velvet);
                 foreach (float x in new[] {cx-runner/2,cx+runner/2})
                     Box("Runner gold edging",new Vector3(x,RoomSettings.TableHeight+RoomSettings.Inset,(front+back)/2),new Vector3(width*RoomSettings.GoldBandFraction,RoomSettings.Inset,back-front),gold);
-                // 帯の金刺繍。細い菱形を繰り返し、照明だけに模様を頼らない。
-                for (float z = front+RoomSettings.RunnerMotifSpacing; z < back-RoomSettings.RunnerMotifLength; z += RoomSettings.RunnerMotifSpacing)
+                // 帯の金刺繍。菱形の線の太さまで含めて天板の内側に収める。
+                float motifExtent = RoomSettings.RunnerMotifLength + RoomSettings.RunnerMotifStroke/2;
+                for (float z = front+Mathf.Max(RoomSettings.RunnerMotifSpacing,motifExtent); z < back-motifExtent; z += RoomSettings.RunnerMotifSpacing)
                 {
                     float y = RoomSettings.TableHeight+RoomSettings.Inset*2;
                     Vector3 top = new Vector3(cx,y,z-RoomSettings.RunnerMotifLength), right = new Vector3(cx+runner*RoomSettings.RunnerMotifWidthFraction,y,z);
