@@ -85,3 +85,12 @@
 - 機嫌のバーを消すか（4.）。
 - ブラウザ版の機嫌のバーも直すか。
 - 光やフラッシュなど「明るく重ねる」演出の色の合わせ方（S2 で見ながら決める）。
+
+## 8. 進み具合（2026-12-12）
+
+- S1〜S4 と仕上げ P1 まで終わった（S2 は S2a・S2b に分けた）。テストは dotnet と Unity の EditMode で 320 件。
+- 確認用のボット（AgentScripts/NightBot.cs、git には入れていない）で 1 夜を最後まで遊ばせ、エラー 0 でリザルトまで行くことを確かめた。
+- Mac 用のアプリを Builds/Mac/SakuyaChan.app に書き出した（git には入れない）。
+- 決めたこと：板を部屋になじませる強さは弱め（UnityConfig.BoardAmbient、RoomSettings.IllustrationLight*）。強くするとお嬢様の髪の青が消える。
+- 決めたこと：止まった世界の波紋は、カットインの帯が抜ける 0.7 秒から始める（帯の下に隠れないように。SPEC 5.5 のモノクロの切り替えの時期と同じ）。
+- 残り：咲夜さんの手の絵（届いたら Assets/Art/UI/sakuya-hand.png に置くだけで差し替わる）、S5 の実機（iPhone／Android）。
