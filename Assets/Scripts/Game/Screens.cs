@@ -11,13 +11,11 @@ namespace Sakuya.Game
         public static bool ResultInputEnabled(GameState state, double now) => state.Screen == Screen.Result
             && state.ResultShownAt != null && now >= state.ResultShownAt.Value + Config.ResultInputDelay;
 
-        // update.ts はタスク4で接続する。呼び出し側が更新関数を渡し、本体に仮の更新を置かない。
-        public static GameState UpdateScreens(GameState state, GestureFrame input, double dtReal, double now,
-            Func<GameState, GestureFrame, double, GameState> update)
+        public static GameState UpdateScreens(GameState state, GestureFrame input, double dtReal, double now)
         {
             if (state.Screen == Screen.Play)
             {
-                var next = update(state, input, dtReal);
+                var next = Simulation.Step(state, input, dtReal);
                 if (next.Screen == Screen.Result) { next = next.Clone(); next.ResultShownAt = now; }
                 return next;
             }

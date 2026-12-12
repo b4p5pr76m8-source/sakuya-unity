@@ -11,7 +11,7 @@ namespace Sakuya.Tests
     {
         private static readonly GestureFrame Idle = new GestureFrame();
         private static GameState Playing() { var s = GameState.CreateState(); s.Screen = Screen.Play; return s; }
-        private static GameState Update(GameState s, GestureFrame f, double dt) => WebUpdateHarness.Update(s, f, dt);
+        private static GameState Update(GameState s, GestureFrame f, double dt) => Simulation.Step(s, f, dt);
         private static GameState T(GameState s, int taps, double dt) => TimeControl.UpdateTime(s, new ClockInput(taps), dt);
         private static Point P(double degrees, double radius = 40) => new Point(Layout.Clock.X + radius * Math.Cos(degrees * Math.PI / 180), Layout.Clock.Y + radius * Math.Sin(degrees * Math.PI / 180));
         private static PointerSample Sample(double time, double degrees = 0, double radius = 40) { var p = P(degrees, radius); return new PointerSample(time, p.X, p.Y); }

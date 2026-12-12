@@ -19,7 +19,7 @@ namespace Sakuya.Tests
         {
             var s = Play(seed); for (int i = 0; i < s.Maids.Count; i++) { s.Maids[i].Phase = i == 0 ? MaidPhase.Serve : MaidPhase.Rest; s.Maids[i].Remaining = i == 0 ? MaidServeTime : 100; } return s;
         }
-        private static GameState Update(GameState s, double dt) => WebUpdateHarness.Update(s, new GestureFrame(), dt);
+        private static GameState Update(GameState s, double dt) => Simulation.Step(s, new GestureFrame(), dt);
         // 元テスト: 配膳したときだけシードを進めて4種類から選び、同じシードで再現する
         [Test]
         public void FoodRandomness()

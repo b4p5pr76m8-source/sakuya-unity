@@ -13,7 +13,7 @@ namespace Sakuya.Tests
         private static GameState Playing(uint seed = 42) => GameState.CreateState(seed, Screen.Play);
         private static readonly GestureFrame Idle = new GestureFrame();
         private static readonly GestureFrame TapClock = new GestureFrame { Taps = new[] { new Point(Layout.Clock.X, Layout.Clock.Y) } };
-        private static GameState Update(GameState s, GestureFrame f, double dt) => WebUpdateHarness.Update(s, f, dt);
+        private static GameState Update(GameState s, GestureFrame f, double dt) => Simulation.Step(s, f, dt);
         private static GameState ActiveSun() => Sun.UpdateSuns(Sun.SpawnSun(Playing()), 1);
         private static GameState ResolveAll(GameState state)
         {

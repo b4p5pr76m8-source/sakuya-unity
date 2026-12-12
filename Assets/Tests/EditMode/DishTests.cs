@@ -99,7 +99,7 @@ namespace Sakuya.Tests
         [Test]
         public void WorldScale()
         {
-            var state = Active(2); var next = WebUpdateHarness.Update(state, new GestureFrame(), 0.1); double dt = 0.1 * NormalScale; var p = D(state).Plates[0];
+            var state = Active(2); var next = Simulation.Step(state, new GestureFrame(), 0.1); double dt = 0.1 * NormalScale; var p = D(state).Plates[0];
             Near(D(next).Plates[0].Y, p.Y + p.Vy * dt + Gravity * dt * dt / 2);
         }
         // 元テスト: 前兆境界の余り時間だけ落下する

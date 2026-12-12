@@ -15,7 +15,7 @@ namespace Sakuya.Tests
         private static GestureFrame Tap(Point p) => new GestureFrame { Taps = new[] { p } };
         private static GameState Result() { var s = GameState.CreateState(42); s.Screen = Screen.Result; s.Result = GameResult.Success; s.ResultShownAt = 10; return s; }
         private static GameState Update(GameState s, GestureFrame f, double dt, double now)
-            => Screens.UpdateScreens(s, f, dt, now, WebUpdateHarness.Update);
+            => Screens.UpdateScreens(s, f, dt, now);
         // 元テスト: タイトルは動かず、はじめるで同じシードの新しい夜を開始する
         [Test]
         public void StartNight()

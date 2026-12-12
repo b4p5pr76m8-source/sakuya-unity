@@ -71,8 +71,8 @@ namespace Sakuya.Tests
         [Test]
         public void UpdateScale()
         {
-            Near(S(WebUpdateHarness.Update(Active(), new GestureFrame(), 0.1)).Progress, 0.1 * NormalScale / SunOpenTime);
-            Equal(S(WebUpdateHarness.Update(Stopped(), new GestureFrame(), 0.1)).Progress, 0d);
+            Near(S(Simulation.Step(Active(), new GestureFrame(), 0.1)).Progress, 0.1 * NormalScale / SunOpenTime);
+            Equal(S(Simulation.Step(Stopped(), new GestureFrame(), 0.1)).Progress, 0d);
         }
     }
 }

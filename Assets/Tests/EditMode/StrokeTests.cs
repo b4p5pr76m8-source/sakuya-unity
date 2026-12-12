@@ -29,7 +29,7 @@ namespace Sakuya.Tests
         private static readonly GestureFrame Clock = new GestureFrame { Taps = new[] { new Point(Layout.Clock.X, Layout.Clock.Y) } };
         private static readonly Point Origin = new Point(300, 470);
         private static GameState Playing() { var s = GameState.CreateState(42); s.Screen = Screen.Play; return s; }
-        private static GameState Update(GameState s, GestureFrame f, double dt) => WebUpdateHarness.Update(s, f, dt);
+        private static GameState Update(GameState s, GestureFrame f, double dt) => Simulation.Step(s, f, dt);
         private static GameState Stopped() => Update(Update(Playing(), Clock, 0), Idle, CutinTime);
         private static Drag D(DragPhase phase, Point position, Point? start = null, int pressId = 1) => new Drag { Phase = phase, Position = position, Start = start ?? Origin, PressId = pressId };
         private static GameState Input(GameState s, params Drag[] drags) => Update(s, new GestureFrame { Drags = drags }, 0);

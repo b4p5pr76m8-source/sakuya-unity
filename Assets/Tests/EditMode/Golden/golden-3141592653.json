@@ -1,0 +1,719 @@
+{
+  "seed": 3141592653,
+  "maxStops": 4,
+  "fixedStep": 0.016666666666666666,
+  "startNow": 1,
+  "note": "createState(seed, \"play\") から始める。各ステップ s で、その step の出来事を順に GestureRecognizer に流し（time = startNow + s * fixedStep）、read(now) を updateScreens(state, input, fixedStep, now) に渡す。screen が play でなくなったら止める。checkpoints は更新後の値。",
+  "events": [
+    {
+      "step": 926,
+      "type": "press",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 927,
+      "type": "release",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 981,
+      "type": "press",
+      "pointerId": 1,
+      "x": 20,
+      "y": 334.32
+    },
+    {
+      "step": 984,
+      "type": "move",
+      "pointerId": 1,
+      "x": 20,
+      "y": 310.32
+    },
+    {
+      "step": 987,
+      "type": "move",
+      "pointerId": 1,
+      "x": 21.65,
+      "y": 312.05
+    },
+    {
+      "step": 988,
+      "type": "release",
+      "pointerId": 1,
+      "x": 21.65,
+      "y": 312.05
+    },
+    {
+      "step": 1719,
+      "type": "press",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 1720,
+      "type": "release",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 1774,
+      "type": "press",
+      "pointerId": 1,
+      "x": 46,
+      "y": 219
+    },
+    {
+      "step": 1777,
+      "type": "move",
+      "pointerId": 1,
+      "x": 70,
+      "y": 195
+    },
+    {
+      "step": 1778,
+      "type": "release",
+      "pointerId": 1,
+      "x": 70,
+      "y": 195
+    },
+    {
+      "step": 1960,
+      "type": "press",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 1961,
+      "type": "release",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 2015,
+      "type": "press",
+      "pointerId": 1,
+      "x": 20,
+      "y": 433.32
+    },
+    {
+      "step": 2018,
+      "type": "move",
+      "pointerId": 1,
+      "x": 20,
+      "y": 409.32
+    },
+    {
+      "step": 2021,
+      "type": "move",
+      "pointerId": 1,
+      "x": 20.11,
+      "y": 410.13
+    },
+    {
+      "step": 2024,
+      "type": "move",
+      "pointerId": 1,
+      "x": 22.52,
+      "y": 411.62
+    },
+    {
+      "step": 2025,
+      "type": "release",
+      "pointerId": 1,
+      "x": 22.52,
+      "y": 411.62
+    },
+    {
+      "step": 2328,
+      "type": "press",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 2329,
+      "type": "release",
+      "pointerId": 1,
+      "x": 302,
+      "y": 574
+    },
+    {
+      "step": 2383,
+      "type": "press",
+      "pointerId": 1,
+      "x": 49.03,
+      "y": 226.59
+    },
+    {
+      "step": 2386,
+      "type": "move",
+      "pointerId": 1,
+      "x": 73.03,
+      "y": 202.59
+    },
+    {
+      "step": 2387,
+      "type": "release",
+      "pointerId": 1,
+      "x": 73.03,
+      "y": 202.59
+    }
+  ],
+  "checkpoints": [
+    {
+      "step": 0,
+      "worldTime": 0.011666666666666665,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 60,
+      "worldTime": 0.7116666666666672,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 120,
+      "worldTime": 1.41166666666667,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 180,
+      "worldTime": 2.1116666666666726,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 240,
+      "worldTime": 2.8116666666666754,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 300,
+      "worldTime": 3.5116666666666783,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 360,
+      "worldTime": 4.211666666666681,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 420,
+      "worldTime": 4.911666666666684,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 480,
+      "worldTime": 5.611666666666687,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 540,
+      "worldTime": 6.31166666666669,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 600,
+      "worldTime": 7.0116666666666925,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 660,
+      "worldTime": 7.711666666666695,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 720,
+      "worldTime": 8.411666666666697,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 780,
+      "worldTime": 9.1116666666667,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 840,
+      "worldTime": 9.811666666666703,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 900,
+      "worldTime": 10.511666666666706,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "normal"
+    },
+    {
+      "step": 960,
+      "worldTime": 10.81500000000004,
+      "score": 0,
+      "mood": 100,
+      "gauge": 60,
+      "mode": "stopped"
+    },
+    {
+      "step": 1020,
+      "worldTime": 10.861666666666707,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1080,
+      "worldTime": 11.56166666666671,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1140,
+      "worldTime": 12.261666666666713,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1200,
+      "worldTime": 12.961666666666716,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1260,
+      "worldTime": 13.661666666666719,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1320,
+      "worldTime": 14.361666666666721,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1380,
+      "worldTime": 15.061666666666724,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1440,
+      "worldTime": 15.761666666666727,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1500,
+      "worldTime": 16.46166666666673,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1560,
+      "worldTime": 17.161666666666733,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1620,
+      "worldTime": 17.861666666666736,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1680,
+      "worldTime": 18.56166666666674,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "normal"
+    },
+    {
+      "step": 1740,
+      "worldTime": 19.01666666666674,
+      "score": 100,
+      "mood": 100,
+      "gauge": 57.360930972311344,
+      "mode": "stopped"
+    },
+    {
+      "step": 1800,
+      "worldTime": 19.01666666666674,
+      "score": 100,
+      "mood": 100,
+      "gauge": 53.966818422615916,
+      "mode": "stopped"
+    },
+    {
+      "step": 1860,
+      "worldTime": 19.646666666666743,
+      "score": 220,
+      "mood": 100,
+      "gauge": 53.966818422615916,
+      "mode": "normal"
+    },
+    {
+      "step": 1920,
+      "worldTime": 20.346666666666746,
+      "score": 220,
+      "mood": 100,
+      "gauge": 53.966818422615916,
+      "mode": "normal"
+    },
+    {
+      "step": 1980,
+      "worldTime": 20.813333333333414,
+      "score": 220,
+      "mood": 100,
+      "gauge": 53.966818422615916,
+      "mode": "stopped"
+    },
+    {
+      "step": 2040,
+      "worldTime": 20.813333333333414,
+      "score": 220,
+      "mood": 100,
+      "gauge": 51.201734137129414,
+      "mode": "stopped"
+    },
+    {
+      "step": 2100,
+      "worldTime": 21.36166666666675,
+      "score": 320,
+      "mood": 100,
+      "gauge": 51.201734137129414,
+      "mode": "normal"
+    },
+    {
+      "step": 2160,
+      "worldTime": 22.061666666666753,
+      "score": 320,
+      "mood": 100,
+      "gauge": 51.201734137129414,
+      "mode": "normal"
+    },
+    {
+      "step": 2220,
+      "worldTime": 22.761666666666756,
+      "score": 320,
+      "mood": 100,
+      "gauge": 51.201734137129414,
+      "mode": "normal"
+    },
+    {
+      "step": 2280,
+      "worldTime": 23.46166666666676,
+      "score": 320,
+      "mood": 100,
+      "gauge": 51.201734137129414,
+      "mode": "normal"
+    },
+    {
+      "step": 2340,
+      "worldTime": 24.02166666666676,
+      "score": 320,
+      "mood": 100,
+      "gauge": 51.201734137129414,
+      "mode": "stopped"
+    },
+    {
+      "step": 2400,
+      "worldTime": 24.02166666666676,
+      "score": 320,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "stopped"
+    },
+    {
+      "step": 2460,
+      "worldTime": 24.546666666666763,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2520,
+      "worldTime": 25.246666666666766,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2580,
+      "worldTime": 25.94666666666677,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2640,
+      "worldTime": 26.64666666666677,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2700,
+      "worldTime": 27.346666666666774,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2760,
+      "worldTime": 28.046666666666777,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2820,
+      "worldTime": 28.74666666666678,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2880,
+      "worldTime": 29.446666666666783,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 2940,
+      "worldTime": 30.146666666666786,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3000,
+      "worldTime": 30.84666666666679,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3060,
+      "worldTime": 31.54666666666679,
+      "score": 470,
+      "mood": 100,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3120,
+      "worldTime": 32.24666666666672,
+      "score": 470,
+      "mood": 59,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3180,
+      "worldTime": 32.94666666666651,
+      "score": 470,
+      "mood": 51,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3240,
+      "worldTime": 33.6466666666663,
+      "score": 470,
+      "mood": 51,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3300,
+      "worldTime": 34.34666666666609,
+      "score": 470,
+      "mood": 51,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3360,
+      "worldTime": 35.04666666666588,
+      "score": 470,
+      "mood": 51,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3420,
+      "worldTime": 35.74666666666567,
+      "score": 470,
+      "mood": 51,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3480,
+      "worldTime": 36.44666666666546,
+      "score": 470,
+      "mood": 51,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3540,
+      "worldTime": 37.14666666666525,
+      "score": 470,
+      "mood": 51,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3600,
+      "worldTime": 37.84666666666504,
+      "score": 470,
+      "mood": 35,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3660,
+      "worldTime": 38.54666666666483,
+      "score": 470,
+      "mood": 11,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3720,
+      "worldTime": 39.246666666664616,
+      "score": 470,
+      "mood": 11,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3780,
+      "worldTime": 39.946666666664406,
+      "score": 470,
+      "mood": 11,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3840,
+      "worldTime": 40.646666666664196,
+      "score": 470,
+      "mood": 11,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    },
+    {
+      "step": 3900,
+      "worldTime": 41.346666666663985,
+      "score": 470,
+      "mood": 11,
+      "gauge": 47.807621587433985,
+      "mode": "normal"
+    }
+  ],
+  "final": {
+    "steps": 3952,
+    "screen": "result",
+    "worldTime": 41.94166666666381,
+    "score": 470,
+    "mood": 0,
+    "gauge": 47.807621587433985,
+    "log": {
+      "judges": {
+        "perfect": 0,
+        "shosha": 0,
+        "normal": 4
+      },
+      "comboCount": 0,
+      "brokenDishes": 8
+    },
+    "result": "failure",
+    "stops": 4
+  }
+}
