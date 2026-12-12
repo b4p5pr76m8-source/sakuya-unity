@@ -112,7 +112,7 @@ namespace Sakuya.Editor
                 velvet = Mat("Red velvet",RoomSettings.Velvet,RoomSettings.MatteSmoothness);
                 gold = Mat("Antique gold",RoomSettings.Gold,RoomSettings.GoldSmoothness,RoomSettings.GoldMetallic,RoomSettings.GoldEmission);
                 flame = Mat("Candle flame",RoomSettings.Candle,RoomSettings.MatteSmoothness,emission:RoomSettings.FlameEmission);
-                Shell(); Table(); Chair(); Cupboard(); Banner(); Lights(); Volume();
+                Shell(); Table(); CandelabraStands(); Chair(); Cupboard(); Banner(); Lights(); Volume();
                 foreach (string guid in AssetDatabase.FindAssets("t:Mesh",new[] {RoomSettings.Meshes}))
                 {
                     string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -230,7 +230,50 @@ namespace Sakuya.Editor
                     Bar("Runner embroidery",top,right,RoomSettings.RunnerMotifStroke,gold); Bar("Runner embroidery",right,bottom,RoomSettings.RunnerMotifStroke,gold);
                     Bar("Runner embroidery",bottom,left,RoomSettings.RunnerMotifStroke,gold); Bar("Runner embroidery",left,top,RoomSettings.RunnerMotifStroke,gold);
                 }
-                Box("Cloth front drop",new Vector3(cx,RoomSettings.TableHeight/2,front),new Vector3(width,RoomSettings.TableHeight,RoomSettings.Thickness),cloth);
+                var drop = Mat("Ivory linen drop",RoomSettings.Cloth,RoomSettings.MatteSmoothness,emission:RoomSettings.ClothEmission);
+                float hem = RoomSettings.TableHeight-RoomSettings.ClothDrop;
+                Box("Cloth front drop",new Vector3(cx,(RoomSettings.TableHeight+hem)/2,front),new Vector3(width,RoomSettings.ClothDrop,RoomSettings.Thickness),drop);
+                Box("Cloth front gold hem",new Vector3(cx,hem+RoomSettings.ClothHemHeight/2,front),new Vector3(width+RoomSettings.Thickness,RoomSettings.ClothHemHeight,RoomSettings.Thickness+RoomSettings.ClothHemHeight),gold);
+                foreach (float x in new[] {a.x,b.x})
+                {
+                    Box("Cloth side drop",new Vector3(x,(RoomSettings.TableHeight+hem)/2,(front+back)/2),new Vector3(RoomSettings.Thickness,RoomSettings.ClothDrop,back-front),drop);
+                    Box("Cloth side gold hem",new Vector3(x,hem+RoomSettings.ClothHemHeight/2,(front+back)/2),new Vector3(RoomSettings.Thickness+RoomSettings.ClothHemHeight,RoomSettings.ClothHemHeight,back-front),gold);
+                }
+                float legTop = RoomSettings.TableHeight-RoomSettings.Thickness;
+                foreach (float x in new[] {a.x+RoomSettings.TableLegInset,b.x-RoomSettings.TableLegInset})
+                    foreach (float z in new[] {front+RoomSettings.TableLegInset,back-RoomSettings.TableLegInset})
+                        Box("Table wood leg",new Vector3(x,(RoomSettings.Inset+legTop)/2,z),new Vector3(RoomSettings.TableLegWidth,legTop-RoomSettings.Inset,RoomSettings.TableLegWidth),wood);
+                // 絨毯のすぐ上。通常の深度判定で天板・脚を透かして影を描かない。
+                string shadowPath = RoomSettings.Materials+"/Table soft shadow.mat";
+                var shadow = AssetDatabase.LoadAssetAtPath<Material>(shadowPath);
+                if (shadow == null) { shadow = new Material(Shader.Find(UnityConfig.ShaderName)); AssetDatabase.CreateAsset(shadow,shadowPath); }
+                shadow.SetColor("_Color",new Color(0,0,0,RoomSettings.TableShadowAlpha));
+                shadow.SetFloat("_SoftDisc",1); shadow.SetFloat("_FxUnlit",1);
+                shadow.SetFloat("_ZTest",(float)CompareFunction.LessEqual);
+                shadow.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                EditorUtility.SetDirty(shadow);
+                float sy = RoomSettings.TableShadowHeight;
+                var shade = Quad("Table soft floor shadow",new Vector3(a.x,sy,front),new Vector3(a.x,sy,back),new Vector3(b.x,sy,back),new Vector3(b.x,sy,front),shadow);
+                shade.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            }
+            private void CandelabraStands()
+            {
+                Vector3 left = space.ToWorld(RoomSettings.TableLeft,Config.TableBackY,RoomSettings.TableDepth(Config.TableBackY));
+                Vector3 right = space.ToWorld(RoomSettings.TableRight,Config.TableBackY,RoomSettings.TableDepth(Config.TableBackY));
+                foreach (var placement in Config.Candelabra.Placements)
+                {
+                    // まず既存の板の足元で、天板上かどうかを判定する。
+                    Vector3 top = space.ToWorld(placement.X,placement.Y,RoomSettings.TableDepth(placement.Y));
+                    if (top.x >= left.x && top.x <= right.x && top.z >= RoomSettings.TableFrontZ && top.z <= left.z) continue;
+                    // 上端を足元の画面点に合わせたまま、床の接地点が見える奥行きへ。
+                    top = space.ToWorld(placement.X,placement.Y,RoomSettings.CandelabraStandDepth(placement.Y));
+                    float floor = RoomSettings.Inset;
+                    float columnBottom = floor+RoomSettings.StandBaseHeight;
+                    float columnTop = top.y-RoomSettings.StandCapHeight;
+                    Box("Candelabra stand base",new Vector3(top.x,floor+RoomSettings.StandBaseHeight/2,top.z),new Vector3(RoomSettings.StandBaseWidth,RoomSettings.StandBaseHeight,RoomSettings.StandBaseWidth),gold);
+                    Box("Candelabra stand column",new Vector3(top.x,(columnTop+columnBottom)/2,top.z),new Vector3(RoomSettings.StandColumnWidth,columnTop-columnBottom,RoomSettings.StandColumnWidth),gold);
+                    Box("Candelabra stand cap",top-Vector3.up*RoomSettings.StandCapHeight/2,new Vector3(RoomSettings.StandCapWidth,RoomSettings.StandCapHeight,RoomSettings.StandCapWidth),gold);
+                }
             }
             private void Chair()
             {

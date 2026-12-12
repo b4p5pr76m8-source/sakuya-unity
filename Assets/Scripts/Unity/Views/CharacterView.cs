@@ -35,7 +35,7 @@ namespace Sakuya.Unity
         }
         public void Hide() => board.SetActive(false);
         public void Show(ViewSpace space, Texture texture, Rect rect, float depth, bool flip = false,
-            double radians = Config.Zero, double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null, bool star = false, int sortingOrder = 0, bool unlit = false, bool outline = true, bool additive = false, bool soft = false)
+            double radians = Config.Zero, double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null, bool star = false, int sortingOrder = 0, bool unlit = false, bool outline = true, bool additive = false, bool soft = false, bool foreground = false)
         {
             Rect visible = rect;
             if (clip.HasValue)
@@ -46,7 +46,7 @@ namespace Sakuya.Unity
             }
             if (visible.width <= Config.Zero || visible.height <= Config.Zero || alpha <= Config.Zero) { Hide(); return; }
             board.SetActive(true); board.name = texture.name; renderer.sortingOrder = sortingOrder;
-            int layer = fixable ? LayerMask.NameToLayer(UnityConfig.FixableLayer) : Config.Zero;
+            int layer = fixable || foreground ? LayerMask.NameToLayer(UnityConfig.FixableLayer) : Config.Zero;
             board.layer = layer < Config.Zero ? Config.Zero : layer;
             Vector2 center = visible.center;
             board.transform.SetPositionAndRotation(space.ToWorld(center.x, center.y, depth),

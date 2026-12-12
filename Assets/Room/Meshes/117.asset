@@ -6,19 +6,19 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Flame
+  m_Name: Shelf wood edge
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 3
+    indexCount: 6
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 3
+    vertexCount: 4
     localAABB:
-      m_Center: {x: 0, y: 0, z: 0}
-      m_Extent: {x: 0.0225, y: 0.065, z: 0}
+      m_Center: {x: 1.4091738, y: 2.7465706, z: 8.239532}
+      m_Extent: {x: 0.67451036, y: 0.053952217, z: 0.1079216}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,7 +35,7 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200y
+  m_IndexBuffer: 000001000200000002000300y
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 4
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: ec51b8bcb81e85bd000000000000000000000000000000bf6ba22e3eee3f7cbf00000000000080bf000000000000000000000000b81e853d000000000000000000000000000080bf6ba22e3eee3f7cbf00000000000080bf000000000000803fec51b83cb81e85bd000000000000000000000000000000bf6ba22e3eee3f7cbf00000000000080bf0000803f0000803fec51b8bcb81e85bd00000000000000000000000000000000000000000000803f000000000000803f0000803f00000000
+    _typelessdata: ac3a3c3fd22e2e40c68e054137c821be1b91a835eac87cbf4bb97c3f28fab3bc39be21be000080bf0000000000000000e9123c3fc43b33402c8f05413ac821be723d2836e9c87cbf36b87c3f7517babc8ebd21be000080bf000000000000803fa43f0540cc3f31402d1c024137c821be1b91a835eac87cbf4bb97c3f28fab3bc39be21be000080bf0000803f0000803f155b0540dc532c40141b024134c821befb51a731eac87cbf56ba7c3f06deadbce0be21be000080bf0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0.0225, y: 0.065, z: 0}
+    m_Center: {x: 1.4091738, y: 2.7465706, z: 8.239532}
+    m_Extent: {x: 0.67451036, y: 0.053952217, z: 0.1079216}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

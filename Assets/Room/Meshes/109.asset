@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Bat hanging banner
+  m_Name: Cupboard wood frame bottom
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 0, y: 3.2288108, z: 8.498667}
-      m_Extent: {x: 0.3549537, y: 0.78261864, z: 0.0004582405}
+      m_Center: {x: 1.4161972, y: 2.099684, z: 8.238409}
+      m_Extent: {x: 0.76953566, y: 0.053516388, z: 0.12312603}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: 7ebcb5be698e1c40a9f8074100000000b87d193afdff7fbf0000803f0000000000000000000080bf000000000000000044cdb2bea15d80406afc074100000000b87d193afdff7fbf0000803f0000000000000000000080bf000000000000803f44cdb23ea15d80406afc074100000000b87d193afdff7fbf0000803f0000000000000000000080bf0000803f0000803f7ebcb53e698e1c40a9f8074100000000b87d193afdff7fbf0000803f0000000000000000000080bf0000803f00000000
+    _typelessdata: ceb4253f23d203406fc8054160c821be4047bab4e8c87cbff1c57c3fb3c51cbc7ac621be000080bf00000000000000009d8b253f09ce0940d9c8054173c821beefb4b936e7c87cbf5ec57c3fc53f2bbc34c621be000080bf000000000000803f4cc10b4076c308408cd9014160c821be4047bab4e8c87cbff1c57c3fb3c51cbc7ac621be000080bf0000803f0000803f0ce30b4069f4024033d801414cc821bed7fdd0b6e8c87cbf78c67c3ffd4e0ebcb9c621be000080bf0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0, y: 3.2288108, z: 8.498667}
-    m_Extent: {x: 0.3549537, y: 0.78261864, z: 0.0004582405}
+    m_Center: {x: 1.4161972, y: 2.099684, z: 8.238409}
+    m_Extent: {x: 0.76953566, y: 0.053516388, z: 0.12312603}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Cupboard wood frame left
+  m_Name: Table soft floor shadow
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 0.68873125, y: 2.8107858, z: 8.354803}
-      m_Extent: {x: 0.05091673, y: 0.6585697, z: 0.008146763}
+      m_Center: {x: -0.006353259, y: 0.028, z: 6.319519}
+      m_Extent: {x: 0.6035577, y: 0, z: 1.4494293}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 192
-    _typelessdata: 9d8b253f09ce0940d9c80541c8c821be6e1501b3e4c87cbf13b87c3f71bcbabc05be21be000080bf0000000000000000d047233feb095e40a5ce054115c821beb3a859b4ebc87cbf99a07c3f339110bd47ae21be000080bf000000000000803f8fc33a3f2ad45d4087920541c8c821be6e1501b3e4c87cbf13b87c3f71bcbabc05be21be000080bf0000803f0000803f92593d3fe8bd0940e88b05417ac921befc1d1934ddc87cbf53c57c3f39442bbc37c721be000080bf0000803f00000000
+    _typelessdata: 20231cbf4260e53cc7d79b40000000000000803f000000000000803f0000000000000000000080bf000000000000000020231cbf4260e53c3a9bf840000000000000803f000000000000803f0000000000000000000080bf000000000000803f64e2183f4260e53c3a9bf840000000000000803f000000000000803f0000000000000000000080bf0000803f0000803f64e2183f4260e53cc7d79b40000000000000803f000000000000803f0000000000000000000080bf0000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0.68873125, y: 2.8107858, z: 8.354803}
-    m_Extent: {x: 0.05091673, y: 0.6585697, z: 0.008146763}
+    m_Center: {x: -0.006353259, y: 0.028, z: 6.319519}
+    m_Extent: {x: 0.6035577, y: 0, z: 1.4494293}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

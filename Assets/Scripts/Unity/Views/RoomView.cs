@@ -23,12 +23,12 @@ namespace Sakuya.Unity
         { actingFx=new FxPrimitives(root,space,shader); this.effects=effects; this.root = root; this.space = space; this.shader = shader; art = textures.ToDictionary(t => t.name); frames=new CharacterFrames(art.Keys); effects.PunishmentDuration=UnityConfig.PunishmentTime; art["solid"] = Texture2D.whiteTexture; art["star"] = Texture2D.whiteTexture; }
         public static Rect Rect(double x, double y, double w, double h) => new Rect((float)x,(float)y,(float)w,(float)h);
         private void Image(string name, Rect rect, float depth, bool flip = false, double angle = Config.Zero,
-            double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null)
+            double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null, bool foreground = false)
         {
             rect.x+=(float)effects.Offset(now);
             if (!art.TryGetValue(name, out var texture)) return;
             if (used == boards.Count) boards.Add(new CharacterView(root, shader));
-            boards[used++].Show(space, texture, rect, depth, flip, angle, alpha, clip, fixable, tint, name == "star", UnityConfig.IllustrationOrder(depth,name == "candelabra"));
+            boards[used++].Show(space, texture, rect, depth, flip, angle, alpha, clip, fixable, tint, name == "star", UnityConfig.IllustrationOrder(depth,name == "candelabra"), foreground:foreground);
         }
         private void Figure(string name, double x, double y, double w, double h, float depth,
             bool flip = false, double angle = Config.Zero, double alpha = Config.One, bool fixable = false, Color? tint = null)
@@ -205,8 +205,10 @@ namespace Sakuya.Unity
                 if(a.Art=="fairy-punished" && exit>0) name=frames.Select(name,exit,true,UnityConfig.WalkFrameTime);
                 if(a.Art=="meiling-punished" && exit>0) name=frames.Select(name,double.MaxValue,false,UnityConfig.MeilingTripFrameTime);
                 if(a.Art=="aya-punished")
+                    // sortingOrder はカメラをまたがない。操作対象のカーテンと同じ
+                    // Overlay に置き、閉じた板・不透明な部屋のどちらよりも後に描く。
                     Image(name,Rect(p.X-a.Width/2,p.Y-a.Height/2,a.Width,a.Height),UnityConfig.PunishedAyaDepth,
-                        clip:Rect(Config.SunDraw.Glass.X,Config.SunDraw.Glass.Y,Config.SunDraw.Glass.Width,Config.SunDraw.Glass.Height));
+                        clip:Rect(Config.SunDraw.Glass.X,Config.SunDraw.Glass.Y,Config.SunDraw.Glass.Width,Config.SunDraw.Glass.Height), foreground:true);
                 else
                 {
                     if(a.MaidIndex.HasValue) Shadow(p.X,Config.Layout.FloorY,new BoardMotion(alpha:ActingSettings.ShadowAlpha),UnityConfig.IllustrationOrder(UnityConfig.MaidDepth,false)-1);

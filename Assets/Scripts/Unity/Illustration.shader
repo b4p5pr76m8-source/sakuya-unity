@@ -2,6 +2,7 @@ Shader "Sakuya/Illustration"
 {
     Properties { _MainTex ("Illustration", 2D) = "white" {} _Color ("Tint", Color) = (1,1,1,1) _FixableOutline ("Fixable outline", Float) = 0 _FxUnlit ("Unlit FX", Float) = 0
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Destination blend", Float) = 10
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth test", Float) = 8
         _SoftFx ("Soft line", Float) = 0 _SoftDisc ("Soft shadow", Float) = 0
         _RoomFit ("Room fit", Float) = 0 _FixableBoard ("Fixable", Float) = 0
         _BoardAmbient ("Board ambient", Color) = (.60,.48,.38,1) }
@@ -13,7 +14,7 @@ Shader "Sakuya/Illustration"
             Blend SrcAlpha [_DstBlend]
             // 板は既存の px クリップと描画順で重ねる。立った板の下半分が
             // 3D の卓上・床に埋まって欠けるのを防ぐ。
-            ZTest Always
+            ZTest [_ZTest]
             ZWrite Off
             Cull Off
             HLSLPROGRAM

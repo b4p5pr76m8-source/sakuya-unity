@@ -9,7 +9,7 @@ namespace Sakuya.Unity
         public const string Root = "Assets/Room", Meshes = Root + "/Meshes", Materials = Root + "/Materials";
         public const string Profile = Root + "/RoomLighting.asset";
         public const float Width = 6, Length = 8.6f, Height = 4.3f, WallSlope = -.16f;
-        // クロスのカメラ側の下端を仮想 y 約465に収め、足元 y476との間に床を残す。
+        // 天板の手前は固定。短い垂れの下に脚と床を見せる。
         public const float TableHeight = .78f, TableFrontY = 369, Thickness = .055f;
         // TableDepth はカメラの前方軸上の距離。ToWorld と同じ回転で world z に直す。
         public static float TableFrontZ
@@ -21,6 +21,11 @@ namespace Sakuya.Unity
                     (Mathf.Cos(pitch) + TableRayY(TableFrontY) * Mathf.Sin(pitch));
             }
         }
+        public const float ClothDrop = .26f, ClothHemHeight = .012f, ClothEmission = .12f;
+        public const float TableLegWidth = .09f, TableLegInset = .13f;
+        public const float TableShadowHeight = .028f, TableShadowAlpha = .18f;
+        public const float StandColumnWidth = .045f, StandBaseWidth = .24f, StandBaseHeight = .045f;
+        public const float StandCapWidth = .12f, StandCapHeight = .025f, StandFloorOffsetPixels = 48;
         public const float PanelHeight = 1.1f, Trim = .045f, Inset = .025f;
         public const float ShelfProjection = .16f, ShelfLipPixels = 3, FramePixels = 4;
         public const float ChairDepth = 8.1f, ChairSeatDepth = .45f, ChairArmHeight = .25f;
@@ -91,6 +96,16 @@ namespace Sakuya.Unity
         {
             float pitch = UnityConfig.CameraPitch * Mathf.Deg2Rad;
             return (UnityConfig.CameraPosition.y - TableHeight) / (Mathf.Sin(pitch) - TableRayY(y) * Mathf.Cos(pitch));
+        }
+        // 台の接地点を足元の48px下に投影。上端は絵と同じ画面点のレイ上に戻す。
+        // 板の TableDepth は変えず、3D の台だけを奥へ置いて床を画面内に見せる。
+        public static float CandelabraStandDepth(double y)
+        {
+            float pitch = UnityConfig.CameraPitch * Mathf.Deg2Rad;
+            float floorRay = TableRayY(y+StandFloorOffsetPixels);
+            float floorDepth = (UnityConfig.CameraPosition.y-Inset)/(Mathf.Sin(pitch)-floorRay*Mathf.Cos(pitch));
+            float z = floorDepth*(Mathf.Cos(pitch)+floorRay*Mathf.Sin(pitch));
+            return z/(Mathf.Cos(pitch)+TableRayY(y)*Mathf.Sin(pitch));
         }
         private static float TableRayY(double y) =>
             (1 - 2 * (float)y / (float)Config.VirtualHeight) * Mathf.Tan(UnityConfig.FieldOfView * Mathf.Deg2Rad / 2);
