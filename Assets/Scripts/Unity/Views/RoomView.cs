@@ -14,12 +14,13 @@ namespace Sakuya.Unity
         private readonly Shader shader;
         private readonly Dictionary<string, Texture2D> art;
         private readonly List<CharacterView> boards = new List<CharacterView>();
+        private readonly CharacterFrames frames;
         private int used;
         private readonly Effects effects;
         private double now;
         private readonly FxPrimitives actingFx;
         public RoomView(Transform root, ViewSpace space, Shader shader, Texture2D[] textures, Effects effects)
-        { actingFx=new FxPrimitives(root,space,shader); this.effects=effects; this.root = root; this.space = space; this.shader = shader; art = textures.ToDictionary(t => t.name); art["solid"] = Texture2D.whiteTexture; art["star"] = Texture2D.whiteTexture; }
+        { actingFx=new FxPrimitives(root,space,shader); this.effects=effects; this.root = root; this.space = space; this.shader = shader; art = textures.ToDictionary(t => t.name); frames=new CharacterFrames(art.Keys); effects.PunishmentDuration=UnityConfig.PunishmentTime; art["solid"] = Texture2D.whiteTexture; art["star"] = Texture2D.whiteTexture; }
         public static Rect Rect(double x, double y, double w, double h) => new Rect((float)x,(float)y,(float)w,(float)h);
         private void Image(string name, Rect rect, float depth, bool flip = false, double angle = Config.Zero,
             double alpha = Config.One, Rect? clip = null, bool fixable = false, Color? tint = null)
@@ -43,12 +44,18 @@ namespace Sakuya.Unity
             actingFx.Dot(new Point(x,y),ActingSettings.ShadowWidth*motion.ScaleX,ActingSettings.ShadowHeight*motion.ScaleY,
                 new Color(0,0,0,(float)motion.Alpha),light:false,fixable:false,order:order,soft:true);
         }
+        private string Frame(string actor,string name,GameState state,double? elapsed=null)
+            => frames.Select(name,elapsed??effects.CharacterClocks.Elapsed(actor,name,state.WorldTime),CharacterFrames.Loops(name),UnityConfig.CharacterFrameTime(name));
+        private bool Retained(string id) => effects.Punishments.Actors.Any(a=>a.Id==id);
         public void Render(GameState state,double now)
         {
             this.now=now; used = Config.Zero; actingFx.Begin();
             if (state.Screen == Sakuya.Game.Screen.Play)
             {
-                Actor("remilia-"+Remilia.RemiliaExpression(state),Rect(Config.Art.Mistress.X,Config.Art.Mistress.Y,Config.Art.Mistress.Width,Config.Art.Mistress.Height),
+                string mistress="remilia-"+Remilia.RemiliaExpression(state);
+                double? bite=state.EatRemaining>0 && (mistress=="remilia-eat" || mistress=="remilia-idle")
+                    ? (Config.RemiliaEatTime-state.EatRemaining)%Config.Remilia.EatInterval : (double?)null;
+                Actor(Frame("remilia",mistress,state,bite),Rect(Config.Art.Mistress.X,Config.Art.Mistress.Y,Config.Art.Mistress.Width,Config.Art.Mistress.Height),
                     UnityConfig.MistressDepth,Acting.Mistress(state),clip:Rect(0,0,Config.VirtualWidth,Config.TableBackY));
                 if(Remilia.RemiliaExpression(state)=="happy")
                     for(int i=0;i<ActingSettings.SparkleCount;i++)
@@ -58,7 +65,7 @@ namespace Sakuya.Unity
                             UnityConfig.MistressDepth,alpha:sparkle.Alpha,tint:ColorFrom(Config.Fx.Gold));
                     }
                 var sun = state.Troubles.OfType<SunTrouble>().FirstOrDefault(t => t.Status == TroubleStatus.Warning || t.Status == TroubleStatus.Active);
-                if (sun != null || state.AyaExit != null)
+                if (sun != null || (state.AyaExit != null && state.AyaExit.Kind!=AyaExitKind.Resolved))
                 {
                     double alpha = sun != null ? sun.Status == TroubleStatus.Warning ? Config.One-sun.WarningRemaining/Config.SunWarning : Config.One
                         : Math.Min(Config.One, state.AyaExit!.Remaining/Config.SunDraw.FadeTime);
@@ -72,9 +79,9 @@ namespace Sakuya.Unity
                 Image("curtain",Rect(Config.Art.Curtain.Right-width+wobble,Config.Art.Curtain.Y,width,Config.Art.Curtain.Height),UnityConfig.CurtainDepth,fixable: sun?.Status == TroubleStatus.Active);
                 for (int i = Config.Zero; i < state.Maids.Count; i++)
                 {
-                    Maid m = state.Maids[i]; if (m.Phase == MaidPhase.Rest) continue;
+                    Maid m = state.Maids[i]; if (m.Phase == MaidPhase.Rest || effects.Punishments.Actors.Any(a=>a.Started && a.MaidIndex==i)) continue;
                     Shadow(m.X,Config.Layout.FloorY, new BoardMotion(alpha:ActingSettings.ShadowAlpha),UnityConfig.IllustrationOrder(UnityConfig.MaidDepth,false)-1);
-                    Actor(Acting.MaidFrame(m),Rect(m.X-Config.Art.FairySize/2,m.Y-Config.Art.FairySize/2,Config.Art.FairySize,Config.Art.FairySize),
+                    Actor(Frame("maid-"+i,CharacterFrames.FairyArt(state,i),state),Rect(m.X-Config.Art.FairySize/2,m.Y-Config.Art.FairySize/2,Config.Art.FairySize,Config.Art.FairySize),
                         UnityConfig.MaidDepth,Acting.Fairy(state,i),m.Direction>0);
                 }
                 foreach (var t in state.Troubles.OfType<DishTrouble>())
@@ -89,12 +96,12 @@ namespace Sakuya.Unity
                             Figure("plate",p.X,p.Y,Config.Art.PlateSize,Config.Art.PlateSize,UnityConfig.DishDepth,angle:Acting.PlateAngle(p,t.SinceTrip),fixable:true);
                         }
                     }
-                    if (t.Source == DishSource.Meiling)
+                    if (t.Source == DishSource.Meiling && !effects.Punishments.Actors.Any(a=>a.Id==t.Id && a.Started))
                     {
                         bool walk = t.Status == TroubleStatus.Warning;
                         double alpha = walk ? Config.One : Math.Max(Config.Zero,Config.One-Math.Max(Config.Zero,t.SinceTrip-Config.Meiling.TripTime)/Config.Meiling.FadeTime);
                         double w = walk ? Config.Meiling.CarryWidth : Config.Meiling.TripSize, h = walk ? Config.Meiling.CarryHeight : Config.Meiling.TripSize;
-                        Figure(walk ? "meiling-carry" : "meiling-trip",Dish.MeilingX(t),Config.Meiling.FeetY-h*Config.Half,w,h,UnityConfig.VisitorDepth,alpha:alpha);
+                        Figure(Frame(t.Id,walk ? "meiling-carry" : "meiling-trip",state),Dish.MeilingX(t),Config.Meiling.FeetY-h*Config.Half,w,h,UnityConfig.VisitorDepth,alpha:alpha);
                     }
                     if (t.Status == TroubleStatus.Warning)
                         Warning((t.Source == DishSource.Meiling ? Dish.MeilingX(t) : state.Maids[t.MaidIndex!.Value].X)+Math.Sin(state.WorldTime*Config.Maid.WobbleSpeed)*Config.SunDraw.Wobble,
@@ -113,6 +120,7 @@ namespace Sakuya.Unity
                     else actingFx.Dot(new Point(pose.X,pose.Y),particle.Size,particle.Size,UnityConfig.SauceColor(pose.Alpha),light:false,fixable:false,order:UnityConfig.IllustrationOrder(UnityConfig.DishDepth,false));
                 }
                 RenderVisitors(state);
+                RenderPunishments();
                 // drawTroubles は dish 以外の warning も文の前兆位置に重ねる。
                 foreach (var t in state.Troubles.Where(t => t.Kind != TroubleKind.Dish && t.Status == TroubleStatus.Warning))
                     Warning(Config.Art.SunWarning.X+Math.Sin(state.WorldTime*Config.Maid.WobbleSpeed)*Config.SunDraw.Wobble,Config.Art.SunWarning.Y);
@@ -145,7 +153,7 @@ namespace Sakuya.Unity
                 Figure("solid",Config.Chandelier.X,(Config.Chandelier.ChainY+endY)*Config.Half,Config.Draw.LineWidth,
                     endY-Config.Chandelier.ChainY,UnityConfig.VisitorDepth,tint:ColorFrom(Config.Fx.Gold));
             }
-            if (latest != null && (latest.Status == TroubleStatus.Warning || latest.FlightElapsed < Config.Flan.ExitTime))
+            if (latest != null && !effects.Punishments.Actors.Any(a=>a.Id==latest.Id && a.Started) && (latest.Status == TroubleStatus.Warning || latest.FlightElapsed < Config.Flan.ExitTime))
             {
                 double x = latest.Status == TroubleStatus.Warning ? Config.Flan.StartX+(Config.Flan.TargetX-Config.Flan.StartX)*(Config.One-latest.WarningRemaining/Config.FlanWarning)
                     : Config.Flan.TargetX+(Config.Flan.EndX-Config.Flan.TargetX)*latest.FlightElapsed/Config.Flan.ExitTime;
@@ -162,6 +170,7 @@ namespace Sakuya.Unity
             }
             foreach (var c in effects.CaughtMarisas)
             {
+                if(Retained(c.Id)) continue;
                 var position=c.Position;
                 Figure("marisa-caught",position.X,position.Y,Config.Marisa.Size,Config.Marisa.Size,UnityConfig.VisitorDepth,true);
             }
@@ -179,6 +188,30 @@ namespace Sakuya.Unity
                     for (double d = Config.Reimu.OfudaGap*Config.Half; d <= length; d += Config.Reimu.OfudaGap)
                         Figure("ofuda",wall.A.X+dx*d/length,wall.A.Y+dy*d/length,Config.Reimu.OfudaWidth,Config.Reimu.OfudaHeight,UnityConfig.WarningDepth,
                             angle:Math.Atan2(dy,dx)-Config.FullCircle*Config.Half*Config.Half,alpha:alpha);
+                }
+            }
+        }
+        private void RenderPunishments()
+        {
+            foreach(var a in effects.Punishments.Actors)
+            {
+                bool marisa=a.Art=="marisa-punished";
+                if(!a.Started && !marisa) continue;
+                double exit=a.ExitElapsed(UnityConfig.PunishmentTime);
+                bool punished=a.IsPunished(UnityConfig.PunishmentTime);
+                string name=punished?a.Art:marisa?"marisa-caught":a.Art=="fairy-punished"?"fairy-walk":a.Art=="flandre-punished"?"flandre-fly":"meiling-trip";
+                var p=a.Position(UnityConfig.PunishmentTime);
+                double alpha=a.Art=="meiling-punished" && exit>0?Math.Max(0,1-exit/Config.Meiling.FadeTime):1;
+                if(a.Art=="fairy-punished" && exit>0) name=frames.Select(name,exit,true,UnityConfig.WalkFrameTime);
+                if(a.Art=="meiling-punished" && exit>0) name=frames.Select(name,double.MaxValue,false,UnityConfig.MeilingTripFrameTime);
+                if(a.Art=="aya-punished")
+                    Image(name,Rect(p.X-a.Width/2,p.Y-a.Height/2,a.Width,a.Height),UnityConfig.PunishedAyaDepth,
+                        clip:Rect(Config.SunDraw.Glass.X,Config.SunDraw.Glass.Y,Config.SunDraw.Glass.Width,Config.SunDraw.Glass.Height));
+                else
+                {
+                    if(a.MaidIndex.HasValue) Shadow(p.X,Config.Layout.FloorY,new BoardMotion(alpha:ActingSettings.ShadowAlpha),UnityConfig.IllustrationOrder(UnityConfig.MaidDepth,false)-1);
+                    bool flip=a.MaidIndex.HasValue && exit>0?a.ExitX>a.X:a.Flip;
+                    Figure(name,p.X,p.Y,a.Width,a.Height,a.MaidIndex.HasValue?UnityConfig.MaidDepth:UnityConfig.VisitorDepth,flip,alpha:alpha);
                 }
             }
         }

@@ -52,6 +52,9 @@ namespace Sakuya.Presentation
         public readonly List<CaughtMarisa> CaughtMarisas=new List<CaughtMarisa>();
         public readonly List<Ribbon> Ribbons=new List<Ribbon>();
         public readonly AccidentParticles Accidents=new AccidentParticles();
+        public readonly CharacterClocks CharacterClocks=new CharacterClocks();
+        public readonly Punishments Punishments=new Punishments();
+        public double PunishmentDuration { get; set; }
         public BarrierFade? ReimuFade;
         public double Shake,ClockShake,Hot,Happy,Combo,Monochrome,Ring,PerfectMessage,Flash,Gain,GainRemaining,DisplayedScore;
         public bool PerfectRing;
@@ -62,6 +65,12 @@ namespace Sakuya.Presentation
         public void Observe(GameState before,GameState after,GestureFrame input,double dt)
         {
             Accidents.Observe(before,after);
+            Punishments.Observe(before,after,PunishmentDuration);
+            if(before.Screen!=after.Screen || after.WorldTime<before.WorldTime) CharacterClocks.Clear();
+            CharacterClocks.Elapsed("remilia","remilia-"+Remilia.RemiliaExpression(after),after.WorldTime);
+            for(int i=0;i<after.Maids.Count;i++) CharacterClocks.Elapsed("maid-"+i,CharacterFrames.FairyArt(after,i),after.WorldTime);
+            foreach(var t in after.Troubles.OfType<DishTrouble>())
+                if(t.Source==DishSource.Meiling) CharacterClocks.Elapsed(t.Id,t.Status==TroubleStatus.Warning?"meiling-carry":"meiling-trip",after.WorldTime);
             Age(ChandelierReturns,dt); Age(ChandelierBroken,dt); Age(BarrierSparks,dt);
             if(ReimuFade!=null) { ReimuFade.Remaining-=dt; if(ReimuFade.Remaining<=0) ReimuFade=null; }
             if(before.ReimuRemaining>0 && after.ReimuRemaining==0) ReimuFade=new BarrierFade { Barriers=new List<Barrier>(before.Barriers),Remaining=Config.Reimu.FadeTime };

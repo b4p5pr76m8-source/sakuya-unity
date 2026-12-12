@@ -5,6 +5,29 @@ namespace Sakuya.Unity
     // Unity の表示・生成設定だけ。ゲームの px・秒は Game.Config を参照する。
     public static partial class UnityConfig
     {
+        // Seconds per illustration frame, advanced exclusively by world time.
+        public const double WalkFrameTime=.12, CarryFrameTime=.14, SpillFrameTime=.12;
+        public const double StumbleFrameTime=.12, FallFrameTime=.10, MeilingTripFrameTime=.12;
+        public const double RemiliaIdleFrameTime=.24, RemiliaGrumpyFrameTime=.18, RemiliaHappyFrameTime=.16;
+        public const double RemiliaEatFrameTime=Sakuya.Game.Config.Remilia.EatInterval/3;
+        public const double PunishmentTime=1.0;
+        public const float PunishedAyaDepth=7.84f;
+        public static double CharacterFrameTime(string name)
+        {
+            switch(name)
+            {
+                case "fairy-walk": return WalkFrameTime;
+                case "fairy-carry": case "meiling-carry": return CarryFrameTime;
+                case "fairy-spill": return SpillFrameTime;
+                case "fairy-stumble": return StumbleFrameTime;
+                case "fairy-fall": return FallFrameTime;
+                case "meiling-trip": return MeilingTripFrameTime;
+                case "remilia-eat": return RemiliaEatFrameTime;
+                case "remilia-grumpy": return RemiliaGrumpyFrameTime;
+                case "remilia-happy": return RemiliaHappyFrameTime;
+                default: return RemiliaIdleFrameTime;
+            }
+        }
         public const bool ShowPerformanceInEditor = false;
         public const double PerformanceWindowSeconds = 1, MillisecondsPerSecond = 1000;
         // Virtual px: lower-left corner of the room, immediately above the control panel.
@@ -25,6 +48,7 @@ namespace Sakuya.Unity
             if (depth == DishDepth) return 70;
             if (depth == ShelfDepth) return 60;
             if (depth == MaidDepth) return 50;
+            if (depth == PunishedAyaDepth) return 41;
             if (depth == CurtainDepth) return 40;
             if (depth == FoodDepth) return 25;
             if (depth == MistressDepth) return 20;
