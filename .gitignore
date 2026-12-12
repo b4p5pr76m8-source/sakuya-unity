@@ -1,0 +1,22 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Ll]ogs/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+!/logic-tests/*.csproj
+.vs/
+.idea/
+.DS_Store
+
+# ブラウザ版の見本（Git に入れない）
+/reference/
+
+# ロジックのテスト（dotnet）
+/logic-tests/bin/
+/logic-tests/obj/
+/TestResults.xml
