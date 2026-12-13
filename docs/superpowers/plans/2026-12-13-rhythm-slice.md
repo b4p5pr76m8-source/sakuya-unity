@@ -2,7 +2,7 @@
 
 > **For agentic workers:** この計画は `codex-dev` の流れで進める。Claude が各タスクの指示文（自己完結した task.md）を書いて Codex に渡し、Claude が差分とテストを確かめる。直しの往復は 2 回まで。コミットは齋藤さんの承認のあと。Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 横長の晩餐室で、仮の BGM に合わせて妖精メイドの皿（タップ）とチルノ（ホールド）の印を叩き、フィーバーの時止めまで遊べる 1 曲を、Mac とスマホで動かす。
+**Goal:** 横長の晩餐室で、第 1 章の 1 曲目「咲夜のテーマ」（AI で作った本物の曲）に合わせて妖精メイドの皿（タップ）とチルノ（ホールド）の印を叩き、フィーバーの時止めまで遊べる 1 曲を、Mac とスマホで動かす。
 
 **Architecture:** 遊びのロジックは新しい純粋な C# のアセンブリ `Sakuya.Rhythm`（UnityEngine を使わない）に置き、`dotnet test` で確かめる。Unity 側（`Sakuya.Unity` に新しいフォルダ `Rhythm/`）は、音の時刻（`AudioSettings.dspTime`）から曲の時刻を作ってロジックに渡し、返ってきた状態を描くだけにする。今の遊び（`Sakuya.Game` と `Main.unity`）は、このブランチでは触らずに残す（片付けは縦切りのあと）。
 
@@ -48,7 +48,8 @@
 
 | 名前 | 値 |
 |---|---|
-| 仮の BGM | 120 BPM、拍子 4/4、イントロ 8 拍＋本編 96 拍（約 52 秒） |
+| 曲 | `Assets/Rhythm/Music/sakuya-theme.wav`（咲夜のテーマ、44.1kHz ステレオ、169.75 秒）。**146 BPM でテンポは一定、1 拍目は 0.403 秒**（Claude が波形から測った。全体でずれ 3ms 以内）。拍子 4/4、全部で約 412 拍 |
+| 曲の区間（コース） | 音の大きさから見た仮の区切り。齋藤さんの耳で確かめて直す：前菜 0〜127 拍（静かに始まる）、スープ 128〜223 拍、メイン 224〜399 拍（224 と 288 の手前に短い休み）、デザート 400 拍〜終わり |
 | 印の的の半径 / 当たりの半径 / 接近の輪の最大半径 | 72 / 130 / 270 px |
 | 皿のトラブル | 妖精メイドが判定の 6 拍前に画面の端から歩いて入り、2 拍前につまずいて皿が飛ぶ。皿は放物線で、判定の時刻に印の位置に来る。成功で皿は上へ飛んで消える。外すと床（y 960）に落ちて割れる：ごきげん −8 |
 | チルノのトラブル | 判定の 4 拍前に、左の窓（中心 (175, 460)）の**外**にチルノが飛んできて、窓ガラスを凍らせ始める（窓の格子とガラスの手前の色で、外にいるとわかるように描く）。印は窓わきのカーテンのタッセル（中心 (344, 735)）にホールド。判定の時刻から 2 拍押し続けるとカーテンが閉じて追い返す。外すとガラスが白く凍る：ごきげん −25 |
@@ -132,7 +133,7 @@
 **Files:**
 - Create: `Assets/Scripts/Unity/Rhythm/SongClock.cs`、`RhythmAudio.cs`、`PointerSource.cs`、`RhythmBootstrap.cs`、`NoteView.cs`、`RhythmHud.cs`、`RhythmUnityConfig.cs`
 - Create: `Assets/Scripts/Editor/SetupRhythmSceneMenu.cs`（`Tools/Sakuya/Setup Rhythm Scene` → `Assets/Scenes/Rhythm.unity` を作る）
-- Create: `Assets/Rhythm/Charts/appetizer.json`（皿とチルノを交ぜた 96 拍の試しの譜面）
+- Create: `Assets/Rhythm/Charts/sakuya-theme.json`（曲の頭から終わりまで。皿とチルノだけを使い、前菜は 2 拍に 1 つくらい、メインは 1 拍に 1 つくらいに密度を上げる。チルノは区間の変わり目のあたりに 1 回ずつ。曲の休みの部分は印を置かない）
 - Create: `Assets/Art/Rhythm/hall-background.png`（`ArtReview/reference/hall-background.png` のコピー）
 - Modify: `Assets/Scripts/Editor/PlayerSettingsMenu.cs`（横向き：`LandscapeLeft`、自動回転は左右の横向きだけ）、`Assets/Scripts/Unity/Sakuya.Unity.asmdef`（`Sakuya.Rhythm` を参照に足す）
 - Test: `Assets/Tests/Rhythm/SongClockTests.cs`（`SongClock` の計算部分だけを純粋な関数にして、ここで確かめる）
@@ -142,7 +143,7 @@
 - Produces:
   - `static class SongTimeMath { double SongTime(double dspNow, double dspStart, double pausedTotal, double offsetMs); }`（純粋。`Sakuya.Rhythm` に置く）
   - `SongClock`（MonoBehaviour）：`AudioSettings.dspTime` から `SongTimeMath` で曲の時刻を作る。アプリが裏に回ったら止めて、戻ったら続きから。
-  - `RhythmAudio`：仮の BGM を `SoundSynth` で 120 BPM の打楽器のループとして作り（キック 1 拍ごと、ハイハット半拍ごと、4 拍ごとにアクセント）、`PlayScheduled` で拍に合わせて鳴らす。フィーバー中は `AudioLowPassFilter` でこもらせ、音量を少し下げ、1 拍ごとに秒針の音。
+  - `RhythmAudio`：`sakuya-theme.wav`（読み込みの設定は Decompress On Load、圧縮は PCM か Vorbis。設定はエディタのメニューのコードで変える）を `PlayScheduled` で、少し先の `dspTime` に予約して鳴らす。その予約の時刻を `SongClock` の開始にする。曲が終わったら結果へ。フィーバー中は `AudioLowPassFilter` でこもらせ、音量を少し下げ、1 拍ごとに秒針の音。
   - `PointerSource`：Input System のタッチ（複数）、マウス、Z・X（マウスの位置で Down/Up）を、論理画面 1920×1080 の座標と、押した瞬間の曲の時刻つきの `PointerEvent` にする。
   - 遠近のないカメラ（Orthographic）で論理画面 1920×1080 を映す。16:9 より横長なら左右に背景を伸ばす。
   - `NoteView`：的の輪、接近の輪、ホールドの進み、判定の文字、はじける輪。ずれの補正（`RhythmUnityConfig.OffsetMs`、`PlayerPrefs` に保存）を、結果の画面に −/＋ のボタンで変えられるようにする。
