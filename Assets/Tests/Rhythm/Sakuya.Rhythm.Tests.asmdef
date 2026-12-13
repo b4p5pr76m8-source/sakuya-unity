@@ -1,0 +1,18 @@
+{
+  "name": "Sakuya.Rhythm.Tests",
+  "rootNamespace": "Sakuya.Rhythm.Tests",
+  "references": [
+    "Sakuya.Rhythm"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "noEngineReferences": true
+}

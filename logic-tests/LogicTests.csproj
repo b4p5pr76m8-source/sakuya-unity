@@ -17,6 +17,8 @@
   <ItemGroup>
     <Compile Include="../Assets/Scripts/Game/**/*.cs" Link="Game/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Assets/Scripts/Presentation/**/*.cs" Link="Presentation/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Assets/Scripts/Rhythm/**/*.cs" Link="Rhythm/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Assets/Tests/Rhythm/**/*.cs" Link="RhythmTests/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Assets/Tests/EditMode/**/*.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
