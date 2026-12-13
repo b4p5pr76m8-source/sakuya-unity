@@ -3,7 +3,7 @@ using System;
 
 namespace Sakuya.Rhythm
 {
-    public enum TroubleState { Pending, Resolved, Failed }
+    public enum TroubleState { Pending, Resolved, Failed, Removed }
 
     public sealed class Trouble
     {

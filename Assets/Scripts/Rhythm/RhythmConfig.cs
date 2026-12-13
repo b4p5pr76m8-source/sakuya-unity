@@ -3,6 +3,12 @@ namespace Sakuya.Rhythm
 {
     public static class RhythmConfig
     {
+        public const int FeverGaugeMax = 16;
+        public const double FeverCutInBeats = 1, FeverFrozenBeats = 8;
+        public const double FeverSectionBeats = FeverCutInBeats + FeverFrozenBeats;
+        public const double WatchX = 960, WatchY = 480, WatchTargetRadius = 110, WatchHitRadius = 170;
+        public const double WatchLeadBeats = 4, BonusLeadBeats = 2, BonusHitRadius = 130;
+        public const int BonusScore = 50, BonusPerfectMultiplier = 3, BonusGoodMultiplier = 2;
         public const double SecondsPerMinute = 60;
         public const double ScreenWidth = 1920, ScreenHeight = 1080;
         public const double NoteLeadBeats = 4, ApproachRadius = 270, TargetRadius = 72, HitRadius = 130;

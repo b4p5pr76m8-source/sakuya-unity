@@ -16,7 +16,7 @@
 - 画面は横長 16:9、論理画面 1920×1080、原点は左上、y は下向き。16:9 より横長の画面では、左右に背景を伸ばし、論理画面は中央に置く。
 - 判定：完璧 ±0.07 秒、瀟洒 ±0.15 秒、ミス ±0.25 秒以内（実時間）。空打ちに罰はない。
 - 印は判定の時刻の 4 拍前に現れ、なめらかに縮み、判定の時刻に的の輪に重なる。判定の時刻は拍か半拍の上。
-- フィーバー：完璧・瀟洒で 1 ずつたまり上限 16。満タンで次の 8 拍の区切りに懐中時計の印。叩くと 1 拍のカットイン＋8 拍の時止め。止まる長さは拍の整数倍。BGM は止めずにこもった音にする。
+- フィーバー：譜面で決めた見せ場（`fevers`）でだけ起きる。印は時止めで後ろにずれない。細かいきまりは `docs/RHYTHM-SPEC.md` の 7 章。BGM は止めずにこもった音にする。
 - 操作：タッチは同時に 2 本以上。PC はマウスでクリック、またはマウスで狙って Z・X。
 - 純粋な C# のロジックは `noEngineReferences: true`、`#nullable enable`、C# 9 まで。数値は設定（`RhythmConfig`）に置く。乱数を使うならシード付き。
 - `.unity` `.prefab` `.asset` `.mat` `.meta` `ProjectSettings/` を手で書き換えない。シーンと設定は `Tools/Sakuya/...` のメニューで作る。
@@ -100,27 +100,21 @@
 
 ---
 
-### Task 3: フィーバー（時止め）と、止まった時間の数え方
+### Task 3: フィーバー（譜面で決めた見せ場の時止め）と評価
 
 **Files:**
-- Create: `Assets/Scripts/Rhythm/Fever.cs`、`Assets/Scripts/Rhythm/PlayClock.cs`
-- Modify: `RhythmSession.cs`
+- Modify: `ChartData.cs`（`FeverSection[] fevers`、`kind` に `"bonus"`）、`Notes.cs`（`NoteStatus.Removed`）、`RhythmConfig.cs`、`RhythmSession.cs`
+- Create: `Assets/Scripts/Rhythm/Rank.cs`
 - Test: `Assets/Tests/Rhythm/FeverTests.cs`
 
 **Interfaces:**
-- Consumes: タスク 2 の `RhythmSession`、`Note`、`BeatMath`。
+- Consumes: タスク 2 の `RhythmSession`、`Note`、`Trouble`、`BeatMath`、`Judge`。
 - Produces:
-  - `sealed class PlayClock { double PlayTime(double songTime); void Freeze(double songTime, int beats, double beatSeconds); bool IsFrozen(double songTime); }`（止まっている間 `PlayTime` は進まない。止まる長さはちょうど `beats × beatSeconds`）
-  - `RhythmSession.Step` の引数を曲の時刻 `songTime` に変え、中で `PlayClock` を通してトラブルの時刻（play time）を作る。ボーナスの印と懐中時計の印は曲の時刻で動く。
-  - `RhythmSession.FeverGauge`（0〜16）、`RhythmSession.FeverActive`、`RhythmSession.FeverEndsAt`（曲の時刻）
+  - `[Serializable] class FeverSection { public double beat; }`、`ChartData.fevers`（既定は空の配列）
+  - `RhythmSession.FeverGauge`（0〜16）、`bool IsFrozen(double songTime)`、`double WorldTime(double songTime)`（止まっている間は止まった瞬間の時刻を返し、それ以外は曲の時刻をそのまま返す。描く側がトラブルの動きに使う）、`FeverSection? ActiveFeverAt(double songTime)`
+  - `double Accuracy`、`enum Rank { S, A, B, C }`、`Rank? FinalRank`（失敗なら null）
 
-- [ ] **Step 1: 失敗するテストを書く**
-  - `Gauge_fills_by_perfect_and_good_and_caps_at_16`
-  - `Watch_note_appears_on_next_8_beat_boundary_when_full`
-  - `Hitting_watch_freezes_play_time_for_exactly_9_beats`（カットイン 1 拍＋8 拍）
-  - `After_fever_next_trouble_note_is_still_on_beat`（曲の時刻で見て、次の印の判定の時刻が拍の上）
-  - `Missing_watch_keeps_gauge_full_and_retries_next_boundary`
-  - `Bonus_notes_one_per_beat_and_misses_do_not_break_combo`
+- [ ] **Step 1: 失敗するテストを書く**（名前と中身はタスク 3 の指示文）
 - [ ] **Step 2:** 失敗を確かめる。
 - [ ] **Step 3:** 実装する。
 - [ ] **Step 4:** `dotnet test logic-tests --no-restore` が全部通る。

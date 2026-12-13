@@ -9,7 +9,14 @@ namespace Sakuya.Rhythm
         public TempoPoint[] tempos = Array.Empty<TempoPoint>();
         public double offsetSeconds;
         public int lengthBeats;
+        public FeverSection[] fevers = Array.Empty<FeverSection>();
         public ChartEvent[] events = Array.Empty<ChartEvent>();
+    }
+
+    [Serializable]
+    public class FeverSection
+    {
+        public double beat;
     }
 
     [Serializable]

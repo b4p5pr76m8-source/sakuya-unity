@@ -2,7 +2,7 @@
 namespace Sakuya.Rhythm
 {
     public enum NoteKind { Tap, Hold, Watch, Bonus }
-    public enum NoteStatus { Pending, Holding, Hit, Missed }
+    public enum NoteStatus { Pending, Holding, Hit, Missed, Waiting, Removed }
 
     public sealed class Note
     {
@@ -16,5 +16,6 @@ namespace Sakuya.Rhythm
         public int TroubleId;
         public double AppearTime;
         internal int HoldingPointerId;
+        internal int FeverIndex = -1;
     }
 }
