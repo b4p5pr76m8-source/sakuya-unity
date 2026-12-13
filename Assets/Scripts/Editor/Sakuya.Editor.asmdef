@@ -9,7 +9,8 @@
     "Unity.RenderPipelines.Universal.Runtime",
     "Unity.RenderPipelines.Core.Runtime",
     "UnityEngine.UI",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Sakuya.Rhythm"
   ],
   "includePlatforms": [
     "Editor"

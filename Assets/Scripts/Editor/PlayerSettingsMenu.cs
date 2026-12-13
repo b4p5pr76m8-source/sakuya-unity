@@ -11,13 +11,13 @@ namespace Sakuya.Editor
         public static void Apply()
         {
             PlayerSettings.productName=PlayerSettingsConfig.AppName;
-            PlayerSettings.defaultInterfaceOrientation=UIOrientation.Portrait;
-            PlayerSettings.allowedAutorotateToPortrait=true;
+            PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait=false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
-            PlayerSettings.allowedAutorotateToLandscapeLeft=false;
-            PlayerSettings.allowedAutorotateToLandscapeRight=false;
-            PlayerSettings.defaultScreenWidth=PlayerSettingsConfig.WindowWidth;
-            PlayerSettings.defaultScreenHeight=PlayerSettingsConfig.WindowHeight;
+            PlayerSettings.allowedAutorotateToLandscapeLeft=true;
+            PlayerSettings.allowedAutorotateToLandscapeRight=true;
+            PlayerSettings.defaultScreenWidth=PlayerSettingsConfig.WindowHeight;
+            PlayerSettings.defaultScreenHeight=PlayerSettingsConfig.WindowWidth;
             PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
             PlayerSettings.resizableWindow=true;
             QualitySettings.vSyncCount=PlayerSettingsConfig.VSyncCount;

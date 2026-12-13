@@ -10,6 +10,10 @@ namespace Sakuya.Rhythm
         public const double WatchLeadBeats = 4, BonusLeadBeats = 2, BonusHitRadius = 130;
         public const int BonusScore = 50, BonusPerfectMultiplier = 3, BonusGoodMultiplier = 2;
         public const double SecondsPerMinute = 60;
+        public const double MillisecondsPerSecond = 1000;
+        public const double SongTimeMaxDrift = 0.05, SongTimeCorrectionRatio = 0.1;
+        public const double TableWidth = 420, TableHeight = 260;
+        public const double HalfBeat = 0.5, BeatTolerance = 0.000001, FeverRecoveryBeats = 6;
         public const double ScreenWidth = 1920, ScreenHeight = 1080;
         public const double NoteLeadBeats = 4, ApproachRadius = 270, TargetRadius = 72, HitRadius = 130;
         public const double PerfectWindow = 0.07, GoodWindow = 0.15, MissWindow = 0.25;

@@ -1,0 +1,88 @@
+{
+  "entries": [
+    {
+      "key": "perfect",
+      "value": "完璧"
+    },
+    {
+      "key": "good",
+      "value": "瀟洒"
+    },
+    {
+      "key": "miss",
+      "value": "ミス"
+    },
+    {
+      "key": "mood",
+      "value": "ごきげん"
+    },
+    {
+      "key": "score",
+      "value": "点数"
+    },
+    {
+      "key": "combo",
+      "value": "コンボ"
+    },
+    {
+      "key": "fever",
+      "value": "フィーバー"
+    },
+    {
+      "key": "result",
+      "value": "演奏結果"
+    },
+    {
+      "key": "failed",
+      "value": "失敗"
+    },
+    {
+      "key": "maxCombo",
+      "value": "最大コンボ"
+    },
+    {
+      "key": "rank",
+      "value": "評価"
+    },
+    {
+      "key": "offset",
+      "value": "ずれの補正"
+    },
+    {
+      "key": "offsetValue",
+      "value": "{0} ms"
+    },
+    {
+      "key": "retry",
+      "value": "もう一度"
+    },
+    {
+      "key": "minus",
+      "value": "−"
+    },
+    {
+      "key": "plus",
+      "value": "＋"
+    },
+    {
+      "key": "stat",
+      "value": "{0}  {1}"
+    },
+    {
+      "key": "rankS",
+      "value": "S"
+    },
+    {
+      "key": "rankA",
+      "value": "A"
+    },
+    {
+      "key": "rankB",
+      "value": "B"
+    },
+    {
+      "key": "rankC",
+      "value": "C"
+    }
+  ]
+}

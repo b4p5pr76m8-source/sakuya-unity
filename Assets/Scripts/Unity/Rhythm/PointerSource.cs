@@ -1,0 +1,65 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Sakuya.Rhythm;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+namespace Sakuya.Unity.Rhythm
+{
+    public sealed class PointerSource : IDisposable
+    {
+        private readonly RhythmScreenSpace space;
+        private readonly SongClock clock;
+        private readonly List<PointerEvent> pending = new List<PointerEvent>();
+        private readonly Dictionary<int,Vector2> held = new Dictionary<int,Vector2>();
+        private readonly InputAction mouse = new InputAction(type:InputActionType.Button,binding:"<Mouse>/leftButton");
+        private readonly InputAction z = new InputAction(type:InputActionType.Button,binding:"<Keyboard>/z");
+        private readonly InputAction x = new InputAction(type:InputActionType.Button,binding:"<Keyboard>/x");
+        public PointerSource(RhythmScreenSpace space, SongClock clock)
+        {
+            this.space = space; this.clock = clock;
+            Bind(mouse,RhythmUnityConfig.MouseId); Bind(z,RhythmUnityConfig.ZId); Bind(x,RhythmUnityConfig.XId);
+            EnhancedTouchSupport.Enable(); Touch.onFingerDown += Down; Touch.onFingerUp += Up;
+        }
+        private void Bind(InputAction action, int id)
+        {
+            action.started += c => MouseEvent(c,id,PointerPhase.Down);
+            action.canceled += c => MouseEvent(c,id,PointerPhase.Up); action.Enable();
+        }
+        private void MouseEvent(InputAction.CallbackContext context, int id, PointerPhase phase)
+        { if (Mouse.current != null) Add(id,phase,Mouse.current.position.ReadValue(),context.time); }
+        private void Down(Finger finger) => Add(finger.index,PointerPhase.Down,finger.currentTouch.screenPosition,finger.currentTouch.time);
+        private void Up(Finger finger) => Add(finger.index,PointerPhase.Up,finger.currentTouch.screenPosition,finger.currentTouch.time);
+        private void Add(int id, PointerPhase phase, Vector2 position, double eventTime)
+        {
+            if (clock.IsPaused) return;
+            if (phase == PointerPhase.Down) held[id] = position;
+            else if (!held.Remove(id)) return;
+            Vector2 logical = space.ToLogical(position);
+            double now = clock.Sample();
+            pending.Add(new PointerEvent(id,phase,logical.x,logical.y,
+                SongTimeMath.InputTime(now,Time.realtimeSinceStartupAsDouble,eventTime)));
+        }
+        public IReadOnlyList<PointerEvent> Take()
+        { var result = pending.ToArray(); pending.Clear(); return result; }
+        public void Reset() { pending.Clear(); held.Clear(); }
+        // OS focus loss may swallow releases. End those holds at the frozen song time on resume.
+        public void Resume()
+        {
+            pending.Clear();
+            foreach (var pair in held)
+            {
+                Vector2 p = space.ToLogical(pair.Value);
+                pending.Add(new PointerEvent(pair.Key,PointerPhase.Up,p.x,p.y,clock.Current));
+            }
+            held.Clear();
+        }
+        public void Dispose()
+        {
+            Touch.onFingerDown -= Down; Touch.onFingerUp -= Up;
+            mouse.Dispose(); z.Dispose(); x.Dispose(); EnhancedTouchSupport.Disable(); Reset();
+        }
+    }
+}

@@ -13,7 +13,8 @@ namespace Sakuya.Editor
         { if (assetPath.StartsWith(UnityConfig.ArtRoot,StringComparison.Ordinal)) Apply((TextureImporter)assetImporter); }
         private static void Apply(TextureImporter importer)
         {
-            importer.textureType = importer.assetPath.StartsWith(UnityConfig.ArtRoot+"UI/",StringComparison.Ordinal)
+            importer.textureType = (importer.assetPath.StartsWith(UnityConfig.ArtRoot+"UI/",StringComparison.Ordinal)
+                || importer.assetPath.StartsWith(UnityConfig.ArtRoot+"Rhythm/",StringComparison.Ordinal))
                 ? TextureImporterType.Sprite : TextureImporterType.Default;
             importer.alphaSource = TextureImporterAlphaSource.FromInput;
             importer.alphaIsTransparency = true; importer.mipmapEnabled = false;
