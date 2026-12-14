@@ -24,14 +24,11 @@ namespace Sakuya.Rhythm.Tests
         }
         private static RhythmSession Play(ChartData chart, int stops = 0, double delta = 0, bool missFirst = false)
         {
-            var session = new RhythmSession(chart,42);
-            int watchIndex = 0;
+            var session = new RhythmSession(chart,42,1000);
             foreach (var note in session.Notes.OrderBy(n => n.CloseTime))
             {
-                if (note.Kind == NoteKind.Bonus || (missFirst && note.Id == 0)) continue;
-                if (note.Kind == NoteKind.Watch)
-                { if (watchIndex++ < stops) Hit(session,note); }
-                else if (note.CloseTime < BeatMath.BeatToSeconds(chart,80)) Hit(session,note,delta);
+                if (missFirst && note.Id == 0) continue;
+                if (note.CloseTime < BeatMath.BeatToSeconds(chart,80)) Hit(session,note,delta);
             }
             // Failure is checked before the track's end, as in the runtime bootstrap.
             double endBeat = chart.events.Any(e => e.beat >= 80) ? 100 : chart.lengthBeats;
@@ -59,26 +56,25 @@ namespace Sakuya.Rhythm.Tests
             Assert.That(RhythmAchievements.Evaluate(good) & NightAchievement.RankS,Is.EqualTo(NightAchievement.None));
         }
         [TestCase(0,false)] [TestCase(1,false)] [TestCase(2,true)]
-        public void Time_stop_achievement_counts_activations_not_available_watches(int stops, bool earned)
+        public void Time_stop_achievement_counts_small_activations(int stops, bool earned)
         {
-            var session = Play(Chart(),stops);
+            var chart = new ChartData
+            {
+                tempos = new[] { new TempoPoint { beat = 0,bpm = 120 } },lengthBeats = 100,
+                events = new[] { Dish(1),Dish(30),Dish(90) }
+            };
+            var session = new RhythmSession(chart,42,1);
+            for (int i=0;i<stops;i++) Hit(session,session.Notes[i]);
+            session.Step(BeatMath.BeatToSeconds(chart,100),Array.Empty<PointerEvent>());
             Assert.That(session.TimeStopCount,Is.EqualTo(stops));
             Assert.That((RhythmAchievements.Evaluate(session) & NightAchievement.TwoTimeStops) != 0,Is.EqualTo(earned));
             session.Step(1000,Array.Empty<PointerEvent>());
             Assert.That(session.TimeStopCount,Is.EqualTo(stops));
         }
-        [Test] public void Failed_song_can_only_earn_two_time_stops()
+        [Test] public void Unused_bonus_and_absence_of_watch_do_not_break_full_combo_or_S()
         {
-            var session = Play(Chart(true),2);
-            Assert.That(session.Failed,Is.True); Assert.That(session.Finished,Is.False);
-            Assert.That(session.TimeStopCount,Is.EqualTo(2));
-            Assert.That(RhythmAchievements.Evaluate(session),Is.EqualTo(NightAchievement.TwoTimeStops));
-        }
-        [Test] public void Unused_bonus_and_missed_watch_do_not_break_full_combo_or_S()
-        {
-            var session = Play(Chart(),1);
-            Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Bonus),Is.False);
-            Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Watch && n.Status == NoteStatus.Missed),Is.True);
+            var session = Play(Chart());
+            Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Bonus || n.Kind == NoteKind.Watch),Is.False);
             Assert.That(session.MissCount,Is.EqualTo(0));
             Assert.That(RhythmAchievements.Evaluate(session),Is.EqualTo(NightAchievement.Clear | NightAchievement.FullCombo | NightAchievement.RankS));
         }

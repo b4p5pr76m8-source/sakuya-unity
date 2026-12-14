@@ -19,7 +19,7 @@ namespace Sakuya.Rhythm.Tests
         }
 
         [Test]
-        public void Short_chart_meets_beginner_plan_and_first_watch_can_appear()
+        public void Short_chart_meets_beginner_plan_and_repeated_stops_keep_chart_times()
         {
             var chart = JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),
                 "Assets/Rhythm/Charts/sakuya-theme-game.json")),new JsonSerializerOptions { IncludeFields = true })!;
@@ -37,8 +37,8 @@ namespace Sakuya.Rhythm.Tests
             foreach (var fever in chart.fevers)
                 Assert.That(chart.events.Count(e => e.kind == "bonus" && e.beat >= fever.beat && e.beat < fever.beat+9), Is.EqualTo(10));
             ChartDrafterTests.AssertGeometry(chart);
-            double gaugeBeat = chart.fevers[0].beat - RhythmConfig.WatchLeadBeats;
-            Assert.That(normals.Count(e => e.beat < gaugeBeat), Is.EqualTo(20));
+            double gaugeBeat = chart.fevers[0].beat - RhythmConfig.AnticipationBeats;
+            Assert.That(normals.Count(e => e.beat < gaugeBeat), Is.GreaterThanOrEqualTo(RhythmConfig.DefaultChargeCombo));
             var session = new RhythmSession(chart,42);
             int pointer = 0;
             foreach (var note in normals.Where(e => e.beat < gaugeBeat))
@@ -47,8 +47,10 @@ namespace Sakuya.Rhythm.Tests
                 session.Step(time,new[] { new PointerEvent(pointer++,PointerPhase.Down,note.x,note.y,time) });
             }
             session.Step(BeatMath.BeatToSeconds(chart,gaugeBeat),System.Array.Empty<PointerEvent>());
-            Assert.That(session.HasTimeStopRight, Is.True);
-            Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Watch && n.Status == NoteStatus.Pending), Is.True);
+            Assert.That(session.TimeStopCount,Is.GreaterThanOrEqualTo(1));
+            Assert.That(session.TimeStops.Any(f => f.Kind == TimeStopKind.Small),Is.True);
+            Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Watch),Is.False);
+            Assert.That(session.Notes.Select(n => n.CloseTime),Is.EqualTo(normals.Select(n => BeatMath.BeatToSeconds(chart,n.beat))));
         }
 
         [Test]

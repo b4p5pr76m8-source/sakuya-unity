@@ -50,16 +50,9 @@ namespace Sakuya.Unity.Rhythm
             foreach (var n in session.Notes)
             {
                 if ((n.Status != NoteStatus.Pending && n.Status != NoteStatus.Holding) || songTime < n.AppearTime) continue;
-                float target = n.Kind == NoteKind.Watch ? (float)RhythmConfig.WatchTargetRadius : (float)RhythmConfig.TargetRadius;
+                float target = (float)RhythmConfig.TargetRadius;
                 Color c = RhythmUnityConfig.Gold;
                 Vector2 p = new Vector2((float)n.X,-(float)n.Y);
-                if (n.Kind == NoteKind.Watch)
-                {
-                    float glow = (float)NoteVisualMath.Progress(songTime,n.AppearTime,n.CloseTime);
-                    Color halo = RhythmUnityConfig.Gold; halo.a = glow*RhythmUnityConfig.WatchGlowAlpha;
-                    Ring(vh,p,target+RhythmUnityConfig.WatchGlowWidth/2,RhythmUnityConfig.WatchGlowWidth,halo);
-                    c = Color.Lerp(c,Color.white,glow);
-                }
                 Ring(vh,p,target,RhythmUnityConfig.RingWidth,RhythmUnityConfig.White);
                 Ring(vh,p,(float)NoteVisualMath.Radius(n,songTime,target),RhythmUnityConfig.RingWidth,c);
                 if (n.Kind == NoteKind.Hold)
@@ -68,12 +61,7 @@ namespace Sakuya.Unity.Rhythm
                     if (n.Status == NoteStatus.Holding)
                         Ring(vh,p,target+RhythmUnityConfig.HoldGap,RhythmUnityConfig.HoldWidth,c,(float)NoteVisualMath.HoldProgress(n,songTime));
                 }
-                if (n.Kind == NoteKind.Watch)
-                {
-                    Line(vh,p,p+Vector2.up*RhythmUnityConfig.WatchHandLength,RhythmUnityConfig.RingWidth,c);
-                    Line(vh,p,p+Vector2.right*RhythmUnityConfig.WatchHandLength/2,RhythmUnityConfig.RingWidth,c);
-                    Ring(vh,p+Vector2.up*(target+RhythmUnityConfig.HoldGap),RhythmUnityConfig.HoldGap,RhythmUnityConfig.RingWidth,c);
-                }
+
             }
             foreach (var f in feedback)
             {
@@ -92,8 +80,6 @@ namespace Sakuya.Unity.Rhythm
                 Quad(vh,center+u*(radius-width/2),center+u*(radius+width/2),center+v*(radius+width/2),center+v*(radius-width/2),c);
             }
         }
-        private static void Line(VertexHelper vh, Vector2 a, Vector2 b, float width, Color c)
-        { Vector2 n = new Vector2(-(b-a).y,(b-a).x).normalized*width/2; Quad(vh,a-n,a+n,b+n,b-n,c); }
         private static void Quad(VertexHelper vh, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color color)
         {
             int i = vh.currentVertCount;

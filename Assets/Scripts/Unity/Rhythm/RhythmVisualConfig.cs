@@ -4,6 +4,10 @@ namespace Sakuya.Unity.Rhythm
 {
     public static partial class RhythmUnityConfig
     {
+        public static readonly Rect NowPromptRect = new Rect(710,230,500,540);
+        public static readonly Rect NowWatchRect = new Rect(80,0,340,340), NowTextRect = new Rect(0,350,500,130);
+        public static readonly Vector2 NowPromptCenter = new Vector2(960,-500);
+        public const float NowPulseScale = 0.08f;
         public const float ChargeMessageSeconds = 1, PinchSpeechSeconds = 1.5f, RecoveryMessageSeconds = 1;
         public const float ChargeDotRadius = 13, ChargeDotY = 90, ChargeDotPadding = 32;
         public const float ChargeFlashSeconds = 0.3f, WatchGlowWidth = 24, WatchGlowAlpha = 0.65f;

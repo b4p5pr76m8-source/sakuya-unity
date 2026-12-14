@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using Sakuya.Rhythm;
+using Motion = Sakuya.Rhythm.Motion;
 using UnityEngine;
 using UnityEngine.UI;
 namespace Sakuya.Unity.Rhythm
@@ -11,12 +12,15 @@ namespace Sakuya.Unity.Rhythm
         public float FrozenAmount => Mathf.SmoothStep(0,1,strength);
         private readonly CanvasGroup overlay, cutin;
         private readonly RectTransform portrait, band;
+        private readonly RectTransform nowPrompt = null!;
+        private readonly ChartData chart;
         private readonly RhythmDisc ripple;
         private int previousCount;
         private double start, lastTime;
         private float strength;
         public FeverView(Transform roomRoot, RhythmArt art, ChartData chart)
         {
+            this.chart = chart;
             RoomMaterial = new Material(art.FrozenShader);
             RoomMaterial.SetColor("_FrozenTint",RhythmUnityConfig.FrozenTint);
             var layer = RhythmVisualUi.Layer(roomRoot,"FrozenWorld");
@@ -51,6 +55,15 @@ namespace Sakuya.Unity.Rhythm
             var label = ui.Text(layer,"TimeStop",RhythmUnityConfig.CutinTextRect,text.Get("timeStop"),RhythmUnityConfig.CutinTitleSize,RhythmUnityConfig.White);
             label.outlineWidth = RhythmUnityConfig.JudgeOutline; label.outlineColor = RhythmUnityConfig.Ink;
             cutin.alpha = 0;
+            nowPrompt = RhythmUiFactory.Rect(cutinRoot,"NowPrompt",RhythmUnityConfig.NowPromptRect);
+            nowPrompt.pivot = RhythmUnityConfig.Center;
+            nowPrompt.anchoredPosition = RhythmUnityConfig.NowPromptCenter;
+            var group = nowPrompt.gameObject.AddComponent<CanvasGroup>(); group.blocksRaycasts = false;
+            var watch = RhythmVisualUi.RawRect(nowPrompt,"Watch",art.HowToWatch,RhythmUnityConfig.NowWatchRect);
+            watch.raycastTarget = false;
+            var now = ui.Text(nowPrompt,"Now",RhythmUnityConfig.NowTextRect,text.Get("timeStopNow"),RhythmUnityConfig.CutinTitleSize,RhythmUnityConfig.Gold);
+            now.outlineWidth = RhythmUnityConfig.JudgeOutline; now.outlineColor = RhythmUnityConfig.Ink;
+            nowPrompt.gameObject.SetActive(false);
         }
         public void PlaceOverlayBefore(Transform notes)
         {
@@ -63,9 +76,13 @@ namespace Sakuya.Unity.Rhythm
             strength = 0; previousCount = 0; lastTime = 0; start = double.NegativeInfinity;
             Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); overlay.alpha = 0;
             if (cutin != null) cutin.alpha = 0;
+            if (nowPrompt != null) nowPrompt.gameObject.SetActive(false);
         }
         public void Present(RhythmSession session, double time)
         {
+            nowPrompt.gameObject.SetActive(session.IsNowWindow(time));
+            float pulse = (float)Motion.Pulse(BeatMath.SecondsToBeat(chart,time) % 1);
+            nowPrompt.localScale = Vector3.one * (1 + pulse * RhythmUnityConfig.NowPulseScale);
             if (session.TimeStopCount != previousCount) start = session.LastTimeStopTime;
             previousCount = session.TimeStopCount;
             float delta = (float)Math.Max(0,time-lastTime); lastTime = time;

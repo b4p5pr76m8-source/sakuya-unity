@@ -5,6 +5,28 @@ using System.Linq;
 
 namespace Sakuya.Rhythm
 {
+    public enum TimeStopKind { Small, Large }
+
+    public sealed class TimeStop
+    {
+        public TimeStopKind Kind { get; }
+        public double TargetBeat { get; }
+        public int ShowcaseIndex { get; }
+        public double StartTime { get; internal set; } = double.PositiveInfinity;
+        public double StartBeat { get; internal set; }
+        public double CutInEndTime { get; internal set; }
+        public double EndTime { get; internal set; }
+        public double RemovalEndTime { get; internal set; }
+        public double FrozenBeats => Kind == TimeStopKind.Small ? RhythmConfig.SmallFrozenBeats : RhythmConfig.FeverFrozenBeats;
+        public int MaxKnives => Kind == TimeStopKind.Small ? RhythmConfig.SmallMaxKnives : RhythmConfig.MaxKnives;
+        public int MoodRecovery => Kind == TimeStopKind.Small ? RhythmConfig.SmallTimeStopMoodRecovery : RhythmConfig.TimeStopMoodRecovery;
+        internal int KnifeCount, AutoBeat, AutoPosition;
+        internal double LastPlayerKnifeTime = double.NegativeInfinity;
+        internal bool Recovered;
+        internal TimeStop(TimeStopKind kind, double targetBeat, int showcaseIndex = -1)
+        { Kind = kind; TargetBeat = targetBeat; ShowcaseIndex = showcaseIndex; }
+    }
+
     public sealed class RhythmSession
     {
         private readonly List<Note> notes = new List<Note>();
@@ -12,23 +34,25 @@ namespace Sakuya.Rhythm
         private readonly List<JudgeEvent> events = new List<JudgeEvent>();
         private readonly double finishTime;
         private readonly FeverSection[] fevers;
-        private readonly double[] feverStarts, feverEnds;
-        private readonly bool[] frozen, recovered;
+        private readonly bool[] showcaseChecked;
         private readonly ChartData chart;
         private readonly int finaleIndex, previousFinaleIndex;
+        private readonly double lastNoteBeat;
+        private readonly List<TimeStop> timeStops = new List<TimeStop>();
+        public IReadOnlyList<TimeStop> TimeStops { get; }
+        public TimeStop? PendingTimeStop { get; private set; }
         private readonly List<FinaleKnife> knives = new List<FinaleKnife>();
         private readonly List<KnifeRelease> knifeReleases = new List<KnifeRelease>();
-        private readonly int[] knifeCounts, autoBeats, autoPositions;
-        private readonly double[] lastPlayerKnifeTimes;
         public IReadOnlyList<FinaleKnife> Knives { get; }
         public IReadOnlyList<KnifeRelease> KnifeReleases { get; }
-        public int FinaleKnifeCount => finaleIndex < 0 ? 0 : knifeCounts[finaleIndex];
+        private TimeStop? Finale => timeStops.Find(f => f.ShowcaseIndex == finaleIndex && f.Kind == TimeStopKind.Large);
+        public int FinaleKnifeCount => Finale?.KnifeCount ?? 0;
         public int FinaleBonus { get; private set; }
         public bool FinaleReleased { get; private set; }
-        public bool FinaleDoubled => previousFinaleIndex >= 0 && frozen[previousFinaleIndex];
-        public double FinaleReleaseTime => finaleIndex < 0 ? double.PositiveInfinity : feverEnds[finaleIndex];
-        public bool IsFinaleFrozen(double time) => finaleIndex >= 0 && frozen[finaleIndex] &&
-            time >= CutInEndTime && time >= feverStarts[finaleIndex] && time < FinaleReleaseTime;
+        public bool FinaleDoubled => previousFinaleIndex >= 0 && timeStops.Any(f => f.Kind == TimeStopKind.Large && f.ShowcaseIndex == previousFinaleIndex);
+        public double FinaleReleaseTime => Finale?.EndTime ?? double.PositiveInfinity;
+        public bool IsFinaleFrozen(double time) => Finale != null && time >= Finale.CutInEndTime && time < Finale.EndTime;
+        public int LastRecoveryAmount { get; private set; }
         public int ChargeCombo { get; }
         public int ChargeStreak { get; private set; }
         public bool HasTimeStopRight { get; private set; }
@@ -43,23 +67,22 @@ namespace Sakuya.Rhythm
         public bool IsRecoverySmile(double time) => time >= LastRecoveryTime && time < RecoverySmileEndTime;
         public double LastTimeStopTime { get; private set; } = double.NegativeInfinity;
         public double CutInEndTime { get; private set; } = double.NegativeInfinity;
-        public bool IsCutIn(double time) => time >= LastTimeStopTime && time < CutInEndTime;
+        public bool IsCutIn(double time)
+        {
+            var stop = ActiveFeverAt(time);
+            return stop != null && time < stop.CutInEndTime;
+        }
+        public bool IsNowWindow(double time) => PendingTimeStop != null &&
+            time >= BeatMath.BeatToSeconds(chart,PendingTimeStop.TargetBeat) - RhythmConfig.MissWindow &&
+            time <= BeatMath.BeatToSeconds(chart,PendingTimeStop.TargetBeat + RhythmConfig.NowWindowBeats);
         public double AnticipationProgress(double time)
         {
-            if (!HasTimeStopRight) return 0;
-            double beat = BeatMath.SecondsToBeat(chart,time);
-            double progress = 0;
-            for (int i = 0; i < fevers.Length; i++)
-                if (!frozen[i] && beat >= fevers[i].beat - RhythmConfig.AnticipationBeats && beat <= fevers[i].beat)
-                    progress = Math.Max(progress,(beat - fevers[i].beat + RhythmConfig.AnticipationBeats) / RhythmConfig.AnticipationBeats);
-            return progress;
+            var pending = PendingTimeStop;
+            if (pending == null || pending.Kind != TimeStopKind.Large) return 0;
+            return Motion.Clamp((BeatMath.SecondsToBeat(chart,time) - pending.TargetBeat + RhythmConfig.AnticipationBeats) / RhythmConfig.AnticipationBeats);
         }
-        public bool IsAnticipating(double time)
-        {
-            if (!HasTimeStopRight) return false;
-            double beat = BeatMath.SecondsToBeat(chart,time);
-            return fevers.Any(f => beat >= f.beat - RhythmConfig.AnticipationBeats && beat <= f.beat);
-        }
+        public bool IsAnticipating(double time) => HasTimeStopRight && time >= LastChargeTime &&
+            (PendingTimeStop == null || time <= BeatMath.BeatToSeconds(chart,PendingTimeStop.TargetBeat));
         public int TimeStopCount { get; private set; }
         public double Accuracy => PerfectCount + GoodCount + MissCount == 0 ? 0 :
             (PerfectCount + GoodCount * RhythmConfig.GoodAccuracyWeight) / (PerfectCount + GoodCount + MissCount);
@@ -67,21 +90,19 @@ namespace Sakuya.Rhythm
             Accuracy >= RhythmConfig.RankS ? Rank.S : Accuracy >= RhythmConfig.RankA ? Rank.A :
             Accuracy >= RhythmConfig.RankB ? Rank.B : Rank.C;
 
-        public FeverSection? ActiveFeverAt(double songTime)
-        {
-            for (int i = 0; i < fevers.Length; i++)
-                if (frozen[i] && songTime >= feverStarts[i] && songTime < feverEnds[i]) return fevers[i];
-            return null;
-        }
-
+        public TimeStop? ActiveFeverAt(double songTime) =>
+            timeStops.Find(f => songTime >= f.StartTime && songTime < f.EndTime);
         public bool IsFrozen(double songTime) => ActiveFeverAt(songTime) != null;
 
+        // Monotonic presentation clock for tails and reactions. New troubles still use song time.
         public double WorldTime(double songTime)
         {
-            for (int i = 0; i < fevers.Length; i++)
-                if (frozen[i] && songTime >= feverStarts[i] && songTime < feverEnds[i]) return feverStarts[i];
-            return songTime;
+            double result = songTime;
+            foreach (var stop in timeStops)
+                result -= Math.Max(0,Math.Min(songTime,stop.EndTime) - stop.StartTime);
+            return result;
         }
+        public double TroubleTime(double songTime) => ActiveFeverAt(songTime)?.StartTime ?? songTime;
         public int Seed { get; }
         public IReadOnlyList<Note> Notes { get; }
         public IReadOnlyList<Trouble> Troubles { get; }
@@ -109,12 +130,10 @@ namespace Sakuya.Rhythm
             Troubles = troubles.AsReadOnly();
             finishTime = BeatMath.BeatToSeconds(chart, chart.lengthBeats);
             fevers = chart.fevers;
-            feverStarts = fevers.Select(f => BeatMath.BeatToSeconds(chart, f.beat)).ToArray();
-            feverEnds = fevers.Select(f => BeatMath.BeatToSeconds(chart, f.beat + RhythmConfig.FeverSectionBeats)).ToArray();
-            frozen = new bool[fevers.Length]; recovered = new bool[fevers.Length];
-            knifeCounts = new int[fevers.Length]; autoBeats = new int[fevers.Length];
-            autoPositions = new int[fevers.Length];
-            lastPlayerKnifeTimes = Enumerable.Repeat(double.NegativeInfinity,fevers.Length).ToArray();
+            showcaseChecked = new bool[fevers.Length];
+            TimeStops = timeStops.AsReadOnly();
+            lastNoteBeat = chart.events.Where(e => e.kind == "dish" || e.kind == "cirno")
+                .Select(e => e.beat).DefaultIfEmpty(double.NegativeInfinity).Max();
             foreach (ChartEvent item in chart.events)
             {
                 if (item.kind != "dish" && item.kind != "cirno" && item.kind != "bonus")
@@ -148,14 +167,6 @@ namespace Sakuya.Rhythm
                     FrostEndTime = BeatMath.BeatToSeconds(chart, item.beat + RhythmConfig.FrostBeats)
                 });
             }
-            for (int i = 0; i < fevers.Length; i++)
-                notes.Add(new Note
-                {
-                    Id = notes.Count, TroubleId = -1, Kind = NoteKind.Watch, Status = NoteStatus.Waiting,
-                    FeverIndex = i, X = RhythmConfig.WatchX, Y = RhythmConfig.WatchY,
-                    CloseTime = feverStarts[i],
-                    AppearTime = BeatMath.BeatToSeconds(chart, fevers[i].beat - RhythmConfig.WatchLeadBeats)
-                });
         }
 
         // Input batches must arrive in successive song-time order; ties preserve caller order.
@@ -177,6 +188,12 @@ namespace Sakuya.Rhythm
                     }
                     continue;
                 }
+                if (IsNowWindow(input.Time))
+                {
+                    StartFever(input.Time);
+                    continue;
+                }
+                if (IsCutIn(input.Time)) continue;
                 int knifeSection = FrozenWorldSection(input.Time);
                 if (knifeSection >= 0)
                 {
@@ -186,7 +203,7 @@ namespace Sakuya.Rhythm
                 Note? target = null;
                 foreach (Note note in notes)
                 {
-                    double radius = note.Kind == NoteKind.Watch ? RhythmConfig.WatchHitRadius : RhythmConfig.HitRadius;
+                    double radius = RhythmConfig.HitRadius;
                     double dx = input.X - note.X, dy = input.Y - note.Y;
                     if (note.Status != NoteStatus.Pending ||
                         dx * dx + dy * dy > radius * radius ||
@@ -211,8 +228,8 @@ namespace Sakuya.Rhythm
 
         private void Advance(double time)
         {
-            // Merge automatic outcomes and appearances. A timeout is strictly after its
-            // deadline, so at a tie it follows an appearance; hold completion precedes it.
+            // Merge automatic outcomes with the stop timeline. Timeouts are strictly
+            // after their deadline; holding completions at a tie run first.
             while (!Failed)
             {
                 Note? next = null;
@@ -227,11 +244,6 @@ namespace Sakuya.Rhythm
                         due = note.CloseTime + note.HoldSeconds;
                         priority = 0;
                     }
-                    else if (note.Kind == NoteKind.Watch && note.Status == NoteStatus.Waiting)
-                    {
-                        due = note.AppearTime;
-                        priority = 1;
-                    }
                     else if (note.Status == NoteStatus.Pending)
                     {
                         due = note.CloseTime + RhythmConfig.MissWindow;
@@ -245,47 +257,60 @@ namespace Sakuya.Rhythm
                         next = note; nextTime = due; nextPriority = priority;
                     }
                 }
-                // Recovery participates in the same timeline as holds, timeouts and appearances.
-                int recovery = -1;
-                double recoveryTime = double.PositiveInfinity;
+                // Showcase eligibility and automatic starts are part of this same timeline.
+                int showcase = -1;
+                double showcaseTime = double.PositiveInfinity;
                 for (int i = 0; i < fevers.Length; i++)
-                    if (frozen[i] && !recovered[i] && feverEnds[i] <= time && feverEnds[i] < recoveryTime)
-                    { recovery = i; recoveryTime = feverEnds[i]; }
-                if (recovery >= 0 && recoveryTime <= nextTime)
                 {
-                    // Earlier automatic throws must be processed before releasing the section.
-                    if (AdvanceAutoKnife(time,Math.Min(nextTime,recoveryTime))) continue;
-                    recovered[recovery] = true;
-                    if (recovery == finaleIndex)
+                    double due = BeatMath.BeatToSeconds(chart,fevers[i].beat - RhythmConfig.AnticipationBeats);
+                    if (!showcaseChecked[i] && due <= time && due < showcaseTime)
+                    { showcase = i; showcaseTime = due; }
+                }
+                double automaticTime = PendingTimeStop == null ? double.PositiveInfinity :
+                    BeatMath.BeatToSeconds(chart,PendingTimeStop.TargetBeat + RhythmConfig.NowWindowBeats);
+                int recovery = timeStops.FindIndex(f => !f.Recovered && f.EndTime <= time);
+                double recoveryTime = recovery < 0 ? double.PositiveInfinity : timeStops[recovery].EndTime;
+                double boundary = Math.Min(nextTime,Math.Min(showcaseTime,Math.Min(automaticTime,recoveryTime)));
+                if (AdvanceAutoKnife(time,boundary)) continue;
+                // Holds completing exactly at an eligibility boundary earn the right first.
+                if (next != null && nextPriority == 0 && nextTime == boundary)
+                { Complete(next,next.Result!.Value,nextTime); continue; }
+                if (showcase >= 0 && showcaseTime == boundary)
+                {
+                    showcaseChecked[showcase] = true;
+                    if (HasTimeStopRight && PendingTimeStop == null && fevers[showcase].beat + RhythmConfig.NowWindowBeats <= lastNoteBeat)
+                        PendingTimeStop = new TimeStop(TimeStopKind.Large,fevers[showcase].beat,showcase);
+                    continue;
+                }
+                if (PendingTimeStop != null && automaticTime <= time && automaticTime == boundary)
+                { StartFever(automaticTime); continue; }
+                if (recovery >= 0 && recoveryTime == boundary)
+                {
+                    var stop = timeStops[recovery]; stop.Recovered = true;
+                    bool finale = stop.Kind == TimeStopKind.Large && stop.ShowcaseIndex == finaleIndex;
+                    if (finale)
                     {
                         FinaleReleased = true;
-                        FinaleBonus = FinaleKnifeCount * RhythmConfig.FinaleKnifeBonus *
+                        FinaleBonus = stop.KnifeCount * RhythmConfig.FinaleKnifeBonus *
                             (FinaleDoubled ? RhythmConfig.FinaleBonusMultiplier : 1);
                         Score += FinaleBonus;
                     }
-                    knifeReleases.Add(new KnifeRelease(recovery,recoveryTime,knifeCounts[recovery],
-                        recovery == finaleIndex ? FinaleBonus : 0,recovery == finaleIndex));
-                    Mood = Math.Min(RhythmConfig.InitialMood,Mood + RhythmConfig.TimeStopMoodRecovery);
+                    knifeReleases.Add(new KnifeRelease(recovery,recoveryTime,stop.KnifeCount,finale ? FinaleBonus : 0,finale));
+                    LastRecoveryAmount = stop.MoodRecovery;
+                    Mood = Math.Min(RhythmConfig.InitialMood,Mood + LastRecoveryAmount);
                     MoodRecoveryCount++; LastRecoveryTime = recoveryTime;
-                    RecoverySmileEndTime = BeatMath.BeatToSeconds(chart,fevers[recovery].beat +
-                        RhythmConfig.FeverSectionBeats + RhythmConfig.RecoverySmileBeats);
+                    RecoverySmileEndTime = BeatMath.BeatToSeconds(chart,BeatMath.SecondsToBeat(chart,recoveryTime) + RhythmConfig.RecoverySmileBeats);
                     continue;
                 }
-                if (AdvanceAutoKnife(time,nextTime)) continue;
                 if (next == null) return;
-                if (next.Status == NoteStatus.Waiting)
-                {
-                    next.Status = HasTimeStopRight ? NoteStatus.Pending : NoteStatus.Removed;
-                }
-                else Complete(next, next.Status == NoteStatus.Holding ? next.Result!.Value : Judgement.Miss, nextTime);
+                Complete(next, next.Status == NoteStatus.Holding ? next.Result!.Value : Judgement.Miss, nextTime);
             }
         }
 
         private int FrozenWorldSection(double time)
         {
-            for (int i = 0; i < fevers.Length; i++)
-                if (frozen[i] && time >= BeatMath.BeatToSeconds(chart,fevers[i].beat + RhythmConfig.FeverCutInBeats) &&
-                    time < feverEnds[i]) return i;
+            for (int i = 0; i < timeStops.Count; i++)
+                if (time >= timeStops[i].CutInEndTime && time < timeStops[i].EndTime) return i;
             return -1;
         }
 
@@ -294,49 +319,75 @@ namespace Sakuya.Rhythm
         {
             int section = -1;
             double due = double.PositiveInfinity;
-            for (int i = 0; i < fevers.Length; i++)
+            for (int i = 0; i < timeStops.Count; i++)
             {
-                if (!frozen[i] || autoBeats[i] >= RhythmConfig.FeverFrozenBeats) continue;
-                double candidate = BeatMath.BeatToSeconds(chart,fevers[i].beat +
-                    RhythmConfig.FeverCutInBeats + autoBeats[i]);
+                var stop = timeStops[i];
+                if (stop.AutoBeat >= stop.FrozenBeats) continue;
+                double candidate = BeatMath.BeatToSeconds(chart,stop.StartBeat +
+                    RhythmConfig.FeverCutInBeats + stop.AutoBeat);
                 if (candidate <= time && candidate <= before && candidate < due)
                 { section = i; due = candidate; }
             }
             if (section < 0) return false;
-            double previousBeat = BeatMath.BeatToSeconds(chart,fevers[section].beat +
-                RhythmConfig.FeverCutInBeats + autoBeats[section] - 1);
-            autoBeats[section]++;
-            if (lastPlayerKnifeTimes[section] < previousBeat)
+            var active = timeStops[section];
+            double previousBeat = BeatMath.BeatToSeconds(chart,active.StartBeat +
+                RhythmConfig.FeverCutInBeats + active.AutoBeat - 1);
+            active.AutoBeat++;
+            if (active.LastPlayerKnifeTime < previousBeat)
             {
-                var position = RhythmConfig.AutoKnifePositions[autoPositions[section] % RhythmConfig.AutoKnifePositions.Count];
-                if (AddKnife(section,position.x,position.y,due,true)) autoPositions[section]++;
+                var position = RhythmConfig.AutoKnifePositions[active.AutoPosition % RhythmConfig.AutoKnifePositions.Count];
+                if (AddKnife(section,position.x,position.y,due,true)) active.AutoPosition++;
             }
             return true;
         }
 
         private bool AddKnife(int section, double x, double y, double time, bool automatic)
         {
-            if (knifeCounts[section] >= RhythmConfig.MaxKnives) return false;
-            knives.Add(FinaleKnife.At(x,y,time,section,feverEnds[section],automatic,
-                section == finaleIndex && FinaleDoubled));
-            knifeCounts[section]++;
-            if (!automatic) lastPlayerKnifeTimes[section] = time;
+            var stop = timeStops[section];
+            if (stop.KnifeCount >= stop.MaxKnives) return false;
+            knives.Add(FinaleKnife.At(x,y,time,section,stop.EndTime,automatic,
+                stop.Kind == TimeStopKind.Large && stop.ShowcaseIndex == finaleIndex && FinaleDoubled));
+            stop.KnifeCount++;
+            if (!automatic) stop.LastPlayerKnifeTime = time;
             Score += RhythmConfig.KnifeScore;
             return true;
         }
 
-        private void StartFever(int section, double time)
+        private void ScheduleSmall(double time)
         {
-            frozen[section] = true;
+            double beat = BeatMath.SecondsToBeat(chart,time);
+            double earliest = beat + RhythmConfig.NowLeadBeats;
+            foreach (var stop in timeStops)
+                if (time < stop.EndTime)
+                    earliest = Math.Max(earliest,BeatMath.SecondsToBeat(chart,stop.EndTime + RhythmConfig.MissWindow));
+            double target = Math.Ceiling(earliest / RhythmConfig.BeatsPerBar) * RhythmConfig.BeatsPerBar;
+            for (int i = 0; i < fevers.Length; i++)
+                if (Math.Abs(beat - (fevers[i].beat - RhythmConfig.AnticipationBeats)) <= RhythmConfig.BeatTolerance &&
+                    fevers[i].beat + RhythmConfig.NowWindowBeats <= lastNoteBeat)
+                { PendingTimeStop = new TimeStop(TimeStopKind.Large,fevers[i].beat,i); return; }
+            if (target + RhythmConfig.NowWindowBeats > lastNoteBeat) return;
+            double nextShowcase = fevers.Where(f => f.beat > beat).Select(f => f.beat).DefaultIfEmpty(double.PositiveInfinity).Min();
+            // Reserve enough space even when the player waits for the automatic start.
+            if (target + RhythmConfig.NowWindowBeats + RhythmConfig.FeverCutInBeats + RhythmConfig.SmallFrozenBeats +
+                RhythmConfig.FeverRecoveryBeats > nextShowcase - RhythmConfig.AnticipationBeats) return;
+            PendingTimeStop = new TimeStop(TimeStopKind.Small,target);
+        }
+
+        private void StartFever(double time)
+        {
+            var stop = PendingTimeStop!;
+            PendingTimeStop = null;
+            stop.StartTime = time; stop.StartBeat = BeatMath.SecondsToBeat(chart,time);
+            stop.CutInEndTime = BeatMath.BeatToSeconds(chart,stop.StartBeat + RhythmConfig.FeverCutInBeats);
+            stop.EndTime = BeatMath.BeatToSeconds(chart,stop.StartBeat + RhythmConfig.FeverCutInBeats + stop.FrozenBeats);
+            stop.RemovalEndTime = BeatMath.BeatToSeconds(chart,stop.StartBeat + RhythmConfig.FeverCutInBeats + stop.FrozenBeats + RhythmConfig.FeverRecoveryBeats);
+            timeStops.Add(stop);
             TimeStopCount++;
             HasTimeStopRight = false; ChargeStreak = 0;
-            LastTimeStopTime = time;
-            CutInEndTime = BeatMath.BeatToSeconds(chart,fevers[section].beat + RhythmConfig.FeverCutInBeats);
+            LastTimeStopTime = time; CutInEndTime = stop.CutInEndTime;
             foreach (Note note in notes)
             {
-                if ((note.Kind == NoteKind.Tap || note.Kind == NoteKind.Hold) &&
-                    note.Status == NoteStatus.Pending && note.CloseTime >= feverStarts[section] &&
-                    note.CloseTime < feverEnds[section])
+                if (note.Status == NoteStatus.Pending && note.CloseTime >= time && note.CloseTime <= stop.RemovalEndTime)
                 {
                     note.Status = NoteStatus.Removed;
                     troubles[note.TroubleId].State = TroubleState.Removed;
@@ -350,11 +401,6 @@ namespace Sakuya.Rhythm
             note.Status = miss ? NoteStatus.Missed : NoteStatus.Hit;
             note.Result = result;
             events.Add(new JudgeEvent(note.Id, result, note.X, note.Y));
-            if (note.Kind == NoteKind.Watch)
-            {
-                if (!miss) StartFever(note.FeverIndex, time);
-                return;
-            }
             Trouble trouble = troubles[note.TroubleId];
             trouble.State = miss ? TroubleState.Failed : TroubleState.Resolved;
             trouble.IsHolding = false;
@@ -371,7 +417,7 @@ namespace Sakuya.Rhythm
             {
                 ChargeStreak = Math.Min(ChargeCombo, ChargeStreak + 1);
                 if (!HasTimeStopRight && ChargeStreak == ChargeCombo)
-                { HasTimeStopRight = true; ChargeEarnedCount++; LastChargeTime = time; }
+                { HasTimeStopRight = true; ChargeEarnedCount++; LastChargeTime = time; ScheduleSmall(time); }
                 Combo++;
                 MaxCombo = Math.Max(MaxCombo, Combo);
                 Score += result == Judgement.Perfect ? RhythmConfig.PerfectScore : RhythmConfig.GoodScore;

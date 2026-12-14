@@ -16,6 +16,5 @@ namespace Sakuya.Rhythm
         public int TroubleId;
         public double AppearTime;
         internal int HoldingPointerId;
-        internal int FeverIndex = -1;
     }
 }

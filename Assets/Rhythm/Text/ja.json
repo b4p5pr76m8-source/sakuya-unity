@@ -1,5 +1,6 @@
 {
   "entries": [
+    { "key": "timeStopNow", "value": "今だ！" },
     { "key": "finaleBonus", "value": "フィナーレ ＋{0}" },
     {
       "key": "perfect",
@@ -191,7 +192,7 @@
     },
     {
       "key": "howToWatchBody",
-      "value": "6 回続けてうまく叩くと、懐中時計がチャージ完了。サビで懐中時計が出たらタップ。時が止まったら、どこでも叩いてナイフを投げよう"
+      "value": "6 回続けてうまく叩くとチャージ。『今だ！』が出たら、どこでもタップで時が止まる。止まったら、どこでも叩いてナイフを投げよう"
     },
     {
       "key": "howToCalibrationHint",

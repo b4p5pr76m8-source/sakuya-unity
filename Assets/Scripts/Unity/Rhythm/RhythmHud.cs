@@ -88,6 +88,7 @@ namespace Sakuya.Unity.Rhythm
             for (int i = 0; i < dots.Length; i++)
                 dots[i].color = i < session.ChargeStreak ? (flash ? Color.white : RhythmUnityConfig.Gold) : RhythmUnityConfig.BarBack;
             pinchSpeech.gameObject.SetActive(songTime >= session.LastPinchTime && songTime-session.LastPinchTime < RhythmUnityConfig.PinchSpeechSeconds);
+            recovery.text = string.Format(text.Get("moodRecovery"),session.LastRecoveryAmount);
             recovery.gameObject.SetActive(songTime >= session.LastRecoveryTime && songTime-session.LastRecoveryTime < RhythmUnityConfig.RecoveryMessageSeconds);
             var red = RhythmUnityConfig.PinchTint;
             red.a = session.IsPinch ? Mathf.Lerp(RhythmUnityConfig.PinchAlphaMin,RhythmUnityConfig.PinchAlphaMax,

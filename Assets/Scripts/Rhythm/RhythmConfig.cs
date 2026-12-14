@@ -3,6 +3,8 @@ namespace Sakuya.Rhythm
 {
     public static class RhythmConfig
     {
+        public const double NowWindowBeats = 2, NowLeadBeats = 2, BeatsPerBar = 4, SmallFrozenBeats = 4;
+        public const int SmallTimeStopMoodRecovery = 15, SmallMaxKnives = 8;
         public const int FinaleKnifeBonus = 100;
         public const int MaxKnives = 16, KnifeScore = 150, FinaleBonusMultiplier = 2;
         public const double KnifeOriginX = 960, KnifeOriginY = 540, KnifeThrowSeconds = 0.1;

@@ -76,7 +76,7 @@ namespace Sakuya.Unity.Rhythm
             Trouble t = session.Troubles[n.TroubleId];
             if (!items.TryGetValue(t.Id,out var item)) item = Create(t,chart);
             double world = session.WorldTime(songTime);
-            item.End = world; item.EndPlate = t.PlateAt(world); item.EndFairyX = t.FairyAt(world).x;
+            item.End = world; item.EndPlate = t.PlateAt(session.TroubleTime(songTime)); item.EndFairyX = t.FairyAt(session.TroubleTime(songTime)).x;
             if (t.Kind == "dish" && e.Result != Judgement.Miss)
             {
                 item.Destination = RhythmUnityConfig.DeliveryPlaces[deliveryIndex];
@@ -133,22 +133,25 @@ namespace Sakuya.Unity.Rhythm
                 remilia.rectTransform.pivot = RhythmUnityConfig.Center;
                 RhythmVisualUi.Place(remilia,remiliaPose,(float)center.x,(float)center.y-bounce,RhythmUnityConfig.RemiliaHeight);
             }
+            double troubleTime = session.TroubleTime(songTime);
+            double troubleBeat = BeatMath.SecondsToBeat(chart,troubleTime);
             foreach (Trouble t in session.Troubles)
             {
-                if (world < t.StartTime) continue;
+                if (troubleTime < t.StartTime) continue;
                 if (!items.TryGetValue(t.Id,out var item))
                 {
                     if (t.State == TroubleState.Removed) continue;
                     item = Create(t,chart);
                 }
                 bool removed = t.State == TroubleState.Removed;
-                bool visible = !removed || session.IsFrozen(songTime);
+                var active = session.ActiveFeverAt(songTime);
+                bool visible = !removed || (active != null && t.CloseTime >= active.StartTime && t.CloseTime <= active.RemovalEndTime);
                 double elapsed = double.IsNaN(item.End) ? 0 : Math.Max(0,world-item.End);
                 double tail = t.Kind == "dish" && t.State == TroubleState.Resolved ?
                     RhythmUnityConfig.PlateDeliverySeconds + t.BeatSeconds*RhythmUnityConfig.PlateStayBeats + RhythmUnityConfig.PlateFadeSeconds : RhythmUnityConfig.TroubleTail;
                 visible &= double.IsNaN(item.End) || elapsed < tail;
-                if (t.Kind == "dish") PresentDish(item,world,beat,elapsed,visible);
-                else PresentCirno(item,world,elapsed,visible,removed);
+                if (t.Kind == "dish") PresentDish(item,troubleTime,troubleBeat,elapsed,visible);
+                else PresentCirno(item,troubleTime,elapsed,visible,removed);
             }
         }
         private void PresentDish(Item item, double world, double beat, double elapsed, bool visible)

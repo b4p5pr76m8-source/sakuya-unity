@@ -14,7 +14,7 @@ namespace Sakuya.Rhythm.Tests
             tempos = new[] { new TempoPoint { beat = 0, bpm = 120 } }, offsetSeconds = 0.403, lengthBeats = 80,
             fevers = reverse ? new[] { new FeverSection { beat = 48 }, new FeverSection { beat = 24 } } :
                 new[] { new FeverSection { beat = 24 }, new FeverSection { beat = 48 } },
-            events = new[] { Item(1), Item(39), Item(26,"bonus"), Item(50,"bonus") }
+            events = new[] { Item(14), Item(39.5), Item(70), Item(26,"bonus"), Item(50,"bonus") }
         };
         private static double T(ChartData c, double beat) => BeatMath.BeatToSeconds(c,beat);
         private static void Advance(RhythmSession s, double time) => s.Step(time,Array.Empty<PointerEvent>());
@@ -24,9 +24,11 @@ namespace Sakuya.Rhythm.Tests
             s.Step(n.CloseTime + delta,new[] { Down(n.CloseTime + delta,n.X,n.Y) });
         private static Note At(RhythmSession s, NoteKind kind, int index = 0) =>
             s.Notes.Where(n => n.Kind == kind).OrderBy(n => n.CloseTime).ElementAt(index);
+        private static void Trigger(RhythmSession s, ChartData c, double beat, double delta = 0) =>
+            s.Step(T(c,beat)+delta,new[] { Down(T(c,beat)+delta) });
         private static RhythmSession Frozen(ChartData c, double delta = 0)
         {
-            var s = new RhythmSession(c,42,1); Hit(s,At(s,NoteKind.Tap)); Hit(s,At(s,NoteKind.Watch),delta); return s;
+            var s = new RhythmSession(c,42,1); Hit(s,At(s,NoteKind.Tap)); Trigger(s,c,24,delta); return s;
         }
         [TestCase(0,0)] [TestCase(1920,1080)] [TestCase(960,540)] [TestCase(700,420)]
         public void Every_frozen_world_down_throws_at_its_position_without_judgement(double x, double y)
@@ -44,25 +46,24 @@ namespace Sakuya.Rhythm.Tests
             Assert.That(s.PerfectCount,Is.EqualTo(1)); Assert.That(s.GoodCount,Is.EqualTo(0)); Assert.That(s.MissCount,Is.EqualTo(0));
         }
         [TestCase(-0.1)] [TestCase(0.1)]
-        public void Cutin_and_outside_world_do_not_throw_even_for_early_or_late_watch(double delta)
+        public void Cutin_and_outside_world_do_not_throw_even_for_early_or_late_window_press(double delta)
         {
             var c = Chart(); var s = Frozen(c,delta);
-            foreach (double beat in new[] { 24.4,24.999 })
+            foreach (double beat in new[] { 24.4,24.7 })
                 s.Step(T(c,beat),new[] { Down(T(c,beat)) });
             Assert.That(s.Knives,Is.Empty);
-            Advance(s,T(c,25)+0.001);
+            Advance(s,s.CutInEndTime+0.001);
             int count = s.Knives.Count;
-            s.Step(T(c,25.1),new[] { new PointerEvent(99,PointerPhase.Up,0,0,T(c,25.1)) });
+            s.Step(T(c,25.3),new[] { new PointerEvent(99,PointerPhase.Up,0,0,T(c,25.3)) });
             Assert.That(s.Knives.Count,Is.EqualTo(count));
-            Advance(s,T(c,33)+0.001); count = s.Knives.Count;
-            s.Step(T(c,33.1),new[] { Down(T(c,33.1)) });
+            Advance(s,T(c,34)); count = s.Knives.Count;
+            s.Step(T(c,34.1),new[] { Down(T(c,34.1)) });
             Assert.That(s.Knives.Count,Is.EqualTo(count));
         }
         [Test]
         public void Without_activation_there_are_no_knives_or_release_and_bonus_never_exists()
         {
-            var c = Chart(); var s = new RhythmSession(c,42,1);
-            Hit(s,At(s,NoteKind.Tap));
+            var c = Chart(); var s = new RhythmSession(c,42);
             s.Step(T(c,27),new[] { Down(T(c,26)) }); Advance(s,T(c,60));
             Assert.That(s.Knives,Is.Empty); Assert.That(s.KnifeReleases,Is.Empty);
             Assert.That(s.Notes.Any(n => n.Kind == NoteKind.Bonus),Is.False);
@@ -108,9 +109,9 @@ namespace Sakuya.Rhythm.Tests
         [TestCase(false,false)] [TestCase(true,false)] [TestCase(true,true)]
         public void Every_stop_releases_once_and_finale_doubles_bonus_instead_of_knives(bool previous, bool reverse)
         {
-            var c = Chart(reverse); var s = new RhythmSession(c,42,1); Hit(s,At(s,NoteKind.Tap));
-            if (previous) Hit(s,At(s,NoteKind.Watch));
-            Hit(s,At(s,NoteKind.Tap,1)); Hit(s,At(s,NoteKind.Watch,1));
+            var c = Chart(reverse); var s = new RhythmSession(c,42,1); if (previous) Hit(s,At(s,NoteKind.Tap));
+            if (previous) Trigger(s,c,24);
+            Hit(s,At(s,NoteKind.Tap,1)); Trigger(s,c,48);
             int before = s.Knives.Count;
             s.Step(T(c,49.2),new[] { Down(T(c,49.2)) });
             Assert.That(s.Knives.Count,Is.EqualTo(before + 2)); // One automatic + one tap, even when doubled.
@@ -135,8 +136,8 @@ namespace Sakuya.Rhythm.Tests
             var c = Chart(true);
             c.tempos = new[] { new TempoPoint { beat = 0,bpm = 120 },new TempoPoint { beat = 26,bpm = 180 },new TempoPoint { beat = 51,bpm = 90 } };
             var batch = new RhythmSession(c,42,1); var live = new RhythmSession(c,42,1);
-            var hits = batch.Notes.Select(n => Down(n.CloseTime,n.X,n.Y))
-                .Concat(new[] { Down(T(c,25)), Down(T(c,26.5)), Down(T(c,28)), Down(T(c,32.99)), Down(T(c,49.4)), Down(T(c,50)), Down(T(c,56.99)) })
+            var hits = batch.Notes.Where(n => n.CloseTime < T(c,60)).Select(n => Down(n.CloseTime,n.X,n.Y))
+                .Concat(new[] { Down(T(c,24)), Down(T(c,48)), Down(T(c,25)), Down(T(c,26.5)), Down(T(c,28)), Down(T(c,32.99)), Down(T(c,49.4)), Down(T(c,50)), Down(T(c,56.99)) })
                 .OrderBy(i => i.Time).ToArray();
             batch.Step(T(c,60),hits.Reverse().ToArray());
             foreach (var input in hits) live.Step(input.Time,new[] { input });
@@ -163,7 +164,7 @@ namespace Sakuya.Rhythm.Tests
         {
             var c = Chart(); var s = Frozen(c);
             s.Step(T(c,32.9),Enumerable.Range(0,30).Select(i => Down(T(c,25.1+i*0.01))).ToArray());
-            Hit(s,At(s,NoteKind.Tap,1)); Hit(s,At(s,NoteKind.Watch,1));
+            Hit(s,At(s,NoteKind.Tap,1)); Trigger(s,c,48);
             s.Step(T(c,56.9),Enumerable.Range(0,30).Select(i => Down(T(c,49.1+i*0.01))).ToArray());
             Assert.That(s.Knives.Count,Is.EqualTo(2 * RhythmConfig.MaxKnives));
             Assert.That(s.Knives[RhythmConfig.MaxKnives].X,Is.EqualTo(RhythmConfig.AutoKnifePositions[0].x));
@@ -174,8 +175,9 @@ namespace Sakuya.Rhythm.Tests
         {
             var c = Chart();
             c.fevers = new[] { new FeverSection { beat = 24 }, new FeverSection { beat = 48 },new FeverSection { beat = 64 } };
+            c.events[1].beat = 54;
             var s = Frozen(c); Hit(s,At(s,NoteKind.Tap,1));
-            Hit(s,At(s,NoteKind.Watch,2)); Advance(s,T(c,73.1));
+            Trigger(s,c,64); Advance(s,T(c,73.1));
             Assert.That(s.FinaleDoubled,Is.False);
             Assert.That(s.Knives.Last().Golden,Is.False);
             Assert.That(s.FinaleBonus,Is.EqualTo(s.FinaleKnifeCount * RhythmConfig.FinaleKnifeBonus));
@@ -184,7 +186,7 @@ namespace Sakuya.Rhythm.Tests
         public void Single_section_is_finale_and_chart_without_sections_is_safe()
         {
             var c = Chart(); c.fevers = c.fevers.Take(1).ToArray();
-            c.events = c.events.Where(e => e.beat < 30).ToArray();
+            c.events = c.events.Where(e => e.kind != "bonus" || e.beat < 30).ToArray();
             var s = Frozen(c); Advance(s,T(c,33.1));
             Assert.That(s.FinaleDoubled,Is.False); Assert.That(s.FinaleReleased,Is.True);
             Assert.That(s.FinaleBonus,Is.EqualTo(s.FinaleKnifeCount * RhythmConfig.FinaleKnifeBonus));
