@@ -60,22 +60,29 @@ namespace Sakuya.Rhythm.Tests
             }
         }
 
-        [Test]
-        public void Dish_note_close_time_is_on_beat_and_plate_reaches_note_position()
+        [TestCase(700)]
+        [TestCase(1400)]
+        [TestCase(300)]
+        [TestCase(1620)]
+        public void Dish_note_close_time_is_on_beat_and_plate_reaches_note_position(double x)
         {
-            RhythmSession s = Session(Dish()); Note n = s.Notes[0]; Trouble t = s.Troubles[0];
+            RhythmSession s = Session(Dish(x: x)); Note n = s.Notes[0]; Trouble t = s.Troubles[0];
             Assert.That(n.CloseTime, Is.EqualTo(4.403).Within(1e-10));
             Assert.That(t.PlateAt(n.CloseTime).x, Is.EqualTo(n.X).Within(1));
             Assert.That(t.PlateAt(n.CloseTime).y, Is.EqualTo(n.Y).Within(1));
             Assert.That(t.PlateAt(n.CloseTime + 10).x, Is.EqualTo(t.PlateAt(n.CloseTime).x).Within(1e-6));
             Assert.That(t.PlateAt(n.CloseTime + 10).y, Is.EqualTo(t.PlateAt(n.CloseTime).y).Within(1e-6));
-            Assert.That(t.PlateAt(t.StartTime - 10).x, Is.EqualTo(t.PlateAt(n.CloseTime - 1).x).Within(1e-6));
+            Assert.That(t.PlateAt(t.StartTime - 10).x, Is.EqualTo(t.PlateAt(t.StartTime).x).Within(1e-6));
             Assert.That(t.PlateAt(t.StartTime - 10).y, Is.EqualTo(t.PlateAt(n.CloseTime - 1).y).Within(1e-6));
         }
 
-        [TestCase(700, true)]
-        [TestCase(1400, false)]
-        public void Dish_fairy_walks_then_stumbles_two_beats_before(double x, bool left)
+        [TestCase(700, true, 440)]
+        [TestCase(1400, false, 1660)]
+        [TestCase(300, true, 120)]
+        [TestCase(1620, false, 1800)]
+        [TestCase(960, true, 700)]
+        [TestCase(961, false, 1221)]
+        public void Dish_fairy_walks_then_stumbles_two_beats_before(double x, bool left, double stumbleX)
         {
             RhythmSession s = Session(Dish(x: x)); Trouble t = s.Troubles[0];
             double stumble = BeatMath.BeatToSeconds(Chart(), 6);
@@ -83,6 +90,9 @@ namespace Sakuya.Rhythm.Tests
             Assert.That(t.FairyAt(t.StartTime).x, left ? Is.LessThan(0) : Is.GreaterThan(1920));
             Assert.That(t.FairyAt(stumble - 0.01).pose, Is.EqualTo("walk"));
             Assert.That(t.FairyAt(stumble).pose, Is.EqualTo("stumble"));
+            Assert.That(t.FairyAt(stumble).x, Is.EqualTo(stumbleX).Within(1e-10));
+            Assert.That(t.PlateAt(stumble).x,
+                Is.EqualTo(stumbleX + (left ? 1 : -1) * RhythmConfig.FairyHandForward).Within(1e-10));
             Assert.That(t.FairyAt(stumble + 5).x, Is.EqualTo(t.FairyAt(stumble).x));
             Assert.That(t.FairyAt(t.StartTime + 1).x, Is.Not.EqualTo(t.FairyAt(t.StartTime).x));
         }

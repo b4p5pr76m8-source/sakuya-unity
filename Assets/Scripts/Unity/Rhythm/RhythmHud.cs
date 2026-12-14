@@ -12,6 +12,7 @@ namespace Sakuya.Unity.Rhythm
         private RectTransform root = null!;
         private TextMeshProUGUI score = null!, combo = null!, offsetNumber = null!;
         private RectTransform mood = null!, fever = null!;
+        private TextMeshProUGUI ready = null!;
         private GameObject? result;
         internal void Initialize(RectTransform root, RhythmUiFactory ui, RhythmText text)
         {
@@ -22,6 +23,9 @@ namespace Sakuya.Unity.Rhythm
             var f = ui.Panel(root,"Fever",RhythmUnityConfig.FeverPanel);
             ui.Text(f,"Label",RhythmUnityConfig.PanelLabel,text.Get("fever"),RhythmUnityConfig.CaptionSize);
             fever = Bar(f,RhythmUnityConfig.FeverBar,RhythmUnityConfig.Gold);
+            ready = ui.Text(f,"Ready",RhythmUnityConfig.GaugeReadyRect,text.Get("feverReady"),RhythmUnityConfig.CaptionSize,RhythmUnityConfig.Gold);
+            ready.outlineWidth = RhythmUnityConfig.JudgeOutline; ready.outlineColor = RhythmUnityConfig.Ink;
+            ready.gameObject.SetActive(false);
             score = Value("Score","score",RhythmUnityConfig.ScorePanel);
             combo = Value("Combo","combo",RhythmUnityConfig.ComboPanel);
         }
@@ -39,17 +43,21 @@ namespace Sakuya.Unity.Rhythm
             var value = RhythmUnityConfig.PanelValue; value.width = label.width;
             return ui.Text(p,"Value",value,"",RhythmUnityConfig.ValueSize);
         }
-        public void Present(RhythmSession session)
+        public void Present(RhythmSession session, double beat = 0, double songTime = 0)
         {
+            bool full = session.FeverGauge == RhythmConfig.FeverGaugeMax;
+            ready.gameObject.SetActive(full && !session.IsFrozen(songTime));
+            float glow = RhythmUnityConfig.GaugeGlowMinimum+(1-RhythmUnityConfig.GaugeGlowMinimum)*(1+Mathf.Sin((float)beat*Mathf.PI*2/RhythmUnityConfig.GaugeGlowBeats))/2;
+            fever.GetComponent<UnityEngine.UI.Image>().color = full ? Color.Lerp(RhythmUnityConfig.Gold,Color.white,glow) : RhythmUnityConfig.Gold;
             score.text = session.Score.ToString(); combo.text = session.Combo.ToString();
             mood.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,RhythmUnityConfig.MoodBar.width*session.Mood/RhythmConfig.InitialMood);
             fever.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,RhythmUnityConfig.FeverBar.width*session.FeverGauge/RhythmConfig.FeverGaugeMax);
         }
         public void HideResult() { if (result != null) Destroy(result); result = null; }
-        public void ShowResult(RhythmSession s, int offset, Action<int> changeOffset, Action retry)
+        public void ShowResult(RhythmSession s, int offset, Action<int> changeOffset, Action retry, Action title)
         {
             HideResult();
-            var layer = RhythmUiFactory.Rect(root,"Result",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize)); result = layer.gameObject;
+            var layer = RhythmUiFactory.Rect(root.parent,"Result",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize)); result = layer.gameObject;
             var dim = ui.Image(layer,"Dim",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize),RhythmUnityConfig.Dim); dim.raycastTarget = true;
             var panel = ui.Panel(layer,"ResultPanel",RhythmUnityConfig.ResultPanel);
             ui.Text(panel,"Title",RhythmUnityConfig.ResultTitle,text.Get(s.Failed ? "failed" : "result"),RhythmUnityConfig.HeadingSize);
@@ -61,7 +69,8 @@ namespace Sakuya.Unity.Rhythm
             offsetNumber = ui.Text(panel,"Offset",RhythmUnityConfig.OffsetNumber,"",RhythmUnityConfig.ValueSize); SetOffset(offset);
             ui.Button(panel,"Minus",RhythmUnityConfig.MinusButton,text.Get("minus"),() => changeOffset(-RhythmConfig.CalibrationStepMs));
             ui.Button(panel,"Plus",RhythmUnityConfig.PlusButton,text.Get("plus"),() => changeOffset(RhythmConfig.CalibrationStepMs));
-            ui.Button(panel,"Retry",RhythmUnityConfig.RetryButton,text.Get("retry"),retry);
+            ui.Button(panel,"Retry",RhythmUnityConfig.ResultRetryRect,text.Get("retry"),retry);
+            ui.Button(panel,"Title",RhythmUnityConfig.ResultTitleButtonRect,text.Get("toTitle"),title);
         }
         public void SetOffset(int value) => offsetNumber.text = string.Format(text.Get("offsetValue"),value);
     }

@@ -22,7 +22,10 @@ namespace Sakuya.Unity.Rhythm
         {
             // UVs beyond the image clamp to its edge. The middle 16:9 stays aligned
             // with the logical room; only the outside background is stretched.
-            var size = image.rectTransform.rect.size;
+            var size = ((RectTransform)root.parent).rect.size;
+            image.rectTransform.pivot = RhythmUnityConfig.TopLeft;
+            image.rectTransform.anchoredPosition = new Vector2(-(size.x-RhythmUnityConfig.ScreenSize.x)/2,(size.y-RhythmUnityConfig.ScreenSize.y)/2);
+            image.rectTransform.sizeDelta = size;
             float width = size.x / RhythmUnityConfig.ScreenSize.x;
             float height = size.y / RhythmUnityConfig.ScreenSize.y;
             image.uvRect = new Rect((1-width)/2,(1-height)/2,width,height);

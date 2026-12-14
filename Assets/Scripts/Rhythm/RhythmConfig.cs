@@ -23,9 +23,21 @@ namespace Sakuya.Rhythm
         public const double FloorY = 960, WindowX = 175, WindowY = 460, TasselX = 344, TasselY = 735;
         public const double DishMinX = 300, DishMaxX = 1620, DishMinY = 250, DishMaxY = 800;
         public const double TableX = 960, TableY = 640;
+        // Chart drafting only: these do not change judgment or gameplay rules.
+        public const int DraftSamplesPerBeat = 4, DraftBonusCount = 10, DraftBonusMinCount = 8;
+        public const int DraftFlowMinNotes = 3, DraftFlowSteps = 4;
+        public const double DraftStrongAccent = 0.6, DraftMinTravel = 300, DraftMaxTravel = 700;
+        public const double DraftFlowRadius = 250, DraftLeftCircleX = 550, DraftRightCircleX = 1370, DraftCircleY = 500;
+        public const double DraftBonusRadius = 240;
         // Provisional motion values, in logical screen pixels (origin at upper left).
         public const double FairyOffscreenMargin = 120, FairyWalkY = FloorY;
-        public const double FairyStumbleDistance = 240, FairyHandHeight = 180, FairyHandForward = 60;
+        public const double FairyStumbleOffset = 260, FairyStumbleMinX = 120, FairyStumbleMaxX = 1800;
+        // Walk art: canvas 1024, foot line y=960, palm (700,520), rendered height 300.
+        // Relative to the centered foot anchor: (700-512)*300/1024, (960-520)*300/1024.
+        public const double FairyHandHeight = 128.90625, FairyHandForward = 55.078125;
+        public const double WalkHopsPerBeat = 2, WalkFramesPerBeat = 2;
+        public const int WalkFrameCount = 2;
+        public const double AppetizerStartBeat = 16, SoupStartBeat = 64, MainStartBeat = 128, DessertStartBeat = 400;
         public const double PlateArcHeight = 240, ParabolaScale = 4;
         public const double CirnoStartX = -120, CirnoStartY = -120;
         public const double CirnoWindowOffsetX = 0, CirnoWindowOffsetY = 0, FrostBeats = 2;

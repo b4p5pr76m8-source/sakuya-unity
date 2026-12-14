@@ -2,14 +2,55 @@
 using UnityEngine;
 namespace Sakuya.Unity.Rhythm
 {
-    public static class RhythmUnityConfig
+    public static partial class RhythmUnityConfig
     {
         public const string ScenePath = "Assets/Scenes/Rhythm.unity";
         public const string ChartFolder = "Assets/Rhythm/Charts";
         public const string ChartPath = ChartFolder + "/sakuya-theme.json";
         public const string MusicFolder = "Assets/Rhythm/Music/";
         public const string MusicPath = MusicFolder + "sakuya-theme.wav";
-        public const string BackgroundPath = "Assets/Art/Rhythm/hall-background.png";
+        public const string Chapter1ArtFolder = "Assets/Art/Rhythm/Ch1/";
+        public const string SkyPath = Chapter1ArtFolder + "bg/bg-0-sky.png";
+        public const string SkyStoppedPath = Chapter1ArtFolder + "bg/bg-0-sky-stopped.png";
+        public const string WallPath = Chapter1ArtFolder + "bg/bg-1-wall.png";
+        public const string CurtainLeftPath = Chapter1ArtFolder + "bg/bg-2-curtain-l.png";
+        public const string CurtainRightPath = Chapter1ArtFolder + "bg/bg-2-curtain-r.png";
+        public const string CurtainLeftClosedPath = Chapter1ArtFolder + "bg/bg-2-curtain-l-closed.png";
+        public const string ChandelierPath = Chapter1ArtFolder + "bg/bg-3-chandelier.png";
+        public const string CandelabraPath = Chapter1ArtFolder + "bg/bg-3-candelabra-r.png";
+        public const string FloorPath = Chapter1ArtFolder + "bg/bg-4-floor.png";
+        public const string TablePath = Chapter1ArtFolder + "bg/bg-5-table.png";
+        public const string ChairPath = Chapter1ArtFolder + "bg/bg-5-chair.png";
+        public const string RemiliaSitPath = Chapter1ArtFolder + "chars/remilia/pose-sit.png";
+        public const string RemiliaEatPath = Chapter1ArtFolder + "chars/remilia/pose-sit-eat.png";
+        public const string RemiliaGrumpyPath = Chapter1ArtFolder + "chars/remilia/pose-stand-armscross.png";
+        public const string FairyWalk1Path = Chapter1ArtFolder + "chars/fairy/pose-walk-1.png";
+        public const string FairyWalk2Path = Chapter1ArtFolder + "chars/fairy/pose-walk-2.png";
+        public const string FoodSaladPath = Chapter1ArtFolder + "props/food-salad.png";
+        public const string FoodSoupPath = Chapter1ArtFolder + "props/food-soup.png";
+        public const string FoodSteakPath = Chapter1ArtFolder + "props/food-steak.png";
+        public const string FoodPuddingPath = Chapter1ArtFolder + "props/food-pudding.png";
+        public const string SpillSaladPath = Chapter1ArtFolder + "props/spill-salad.png";
+        public const string SpillSoupPath = Chapter1ArtFolder + "props/spill-soup.png";
+        public const string SpillSteakPath = Chapter1ArtFolder + "props/spill-steak.png";
+        public const string SpillPuddingPath = Chapter1ArtFolder + "props/spill-pudding.png";
+        public const string SakuyaServePath = Chapter1ArtFolder + "chars/sakuya/pose-serve.png";
+        public const string RemiliaYummyPath = Chapter1ArtFolder + "chars/remilia/pose-sit-yummy.png";
+        public const string FairyStumblePath = Chapter1ArtFolder + "chars/fairy/pose-stumble.png";
+        public const string FairyFallPath = Chapter1ArtFolder + "chars/fairy/pose-fall.png";
+        public const string CirnoBlowPath = Chapter1ArtFolder + "chars/cirno/pose-fly-blow.png";
+        public const string CirnoProudPath = Chapter1ArtFolder + "chars/cirno/pose-fly-proud.png";
+        public const string CirnoShiverPath = Chapter1ArtFolder + "chars/cirno/pose-shiver.png";
+        public const string DaiyouseiWorryPath = Chapter1ArtFolder + "chars/daiyousei/pose-fly-worry.png";
+        public const string DaiyouseiBowPath = Chapter1ArtFolder + "chars/daiyousei/pose-fly-bow.png";
+        public const string SakuyaDashPath = Chapter1ArtFolder + "chars/sakuya/pose-dash.png";
+        public const string SakuyaCatchPath = Chapter1ArtFolder + "chars/sakuya/pose-catch.png";
+        public const string FrostPath = Chapter1ArtFolder + "props/frost-window.png";
+        public const string PunishedCirnoPath = Chapter1ArtFolder + "punish/cirno.png";
+        public const string CutinPath = Chapter1ArtFolder + "cutin/sakuya-cutin.png";
+        public const string BandPath = Chapter1ArtFolder + "cutin/sakuya-cutin-band.png";
+        public const string KeyVisualPath = Chapter1ArtFolder + "keyvisual/keyvisual.png";
+
         public const string FontPath = "Assets/Fonts/ZenKakuGothicNew-Bold SDF.asset";
         public const string TextPath = "Assets/Rhythm/Text/ja.json";
         public const string CalibrationKey = "Sakuya.Rhythm.CalibrationMs";

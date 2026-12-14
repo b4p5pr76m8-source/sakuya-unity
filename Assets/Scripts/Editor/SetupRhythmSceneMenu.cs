@@ -21,15 +21,57 @@ namespace Sakuya.Editor
         }
         private static T Load<T>(string path) where T : UnityEngine.Object =>
             AssetDatabase.LoadAssetAtPath<T>(path) ?? throw new InvalidOperationException("Missing rhythm asset: "+path);
+        private static RhythmArt LoadArt() => new RhythmArt
+        {
+            Sky = Load<Texture2D>(RhythmUnityConfig.SkyPath),
+            SkyStopped = Load<Texture2D>(RhythmUnityConfig.SkyStoppedPath),
+            Wall = Load<Texture2D>(RhythmUnityConfig.WallPath),
+            CurtainLeft = Load<Texture2D>(RhythmUnityConfig.CurtainLeftPath),
+            CurtainRight = Load<Texture2D>(RhythmUnityConfig.CurtainRightPath),
+            CurtainLeftClosed = Load<Texture2D>(RhythmUnityConfig.CurtainLeftClosedPath),
+            Chandelier = Load<Texture2D>(RhythmUnityConfig.ChandelierPath),
+            Candelabra = Load<Texture2D>(RhythmUnityConfig.CandelabraPath),
+            Floor = Load<Texture2D>(RhythmUnityConfig.FloorPath),
+            Table = Load<Texture2D>(RhythmUnityConfig.TablePath),
+            Chair = Load<Texture2D>(RhythmUnityConfig.ChairPath),
+            RemiliaSit = Load<Texture2D>(RhythmUnityConfig.RemiliaSitPath),
+            RemiliaEat = Load<Texture2D>(RhythmUnityConfig.RemiliaEatPath),
+            RemiliaGrumpy = Load<Texture2D>(RhythmUnityConfig.RemiliaGrumpyPath),
+            FairyWalk1 = Load<Texture2D>(RhythmUnityConfig.FairyWalk1Path),
+            FairyWalk2 = Load<Texture2D>(RhythmUnityConfig.FairyWalk2Path),
+            FoodSalad = Load<Texture2D>(RhythmUnityConfig.FoodSaladPath),
+            FoodSoup = Load<Texture2D>(RhythmUnityConfig.FoodSoupPath),
+            FoodSteak = Load<Texture2D>(RhythmUnityConfig.FoodSteakPath),
+            FoodPudding = Load<Texture2D>(RhythmUnityConfig.FoodPuddingPath),
+            SpillSalad = Load<Texture2D>(RhythmUnityConfig.SpillSaladPath),
+            SpillSoup = Load<Texture2D>(RhythmUnityConfig.SpillSoupPath),
+            SpillSteak = Load<Texture2D>(RhythmUnityConfig.SpillSteakPath),
+            SpillPudding = Load<Texture2D>(RhythmUnityConfig.SpillPuddingPath),
+            SakuyaServe = Load<Texture2D>(RhythmUnityConfig.SakuyaServePath),
+            RemiliaYummy = Load<Texture2D>(RhythmUnityConfig.RemiliaYummyPath),
+            FairyStumble = Load<Texture2D>(RhythmUnityConfig.FairyStumblePath),
+            FairyFall = Load<Texture2D>(RhythmUnityConfig.FairyFallPath),
+            CirnoBlow = Load<Texture2D>(RhythmUnityConfig.CirnoBlowPath),
+            CirnoProud = Load<Texture2D>(RhythmUnityConfig.CirnoProudPath),
+            CirnoShiver = Load<Texture2D>(RhythmUnityConfig.CirnoShiverPath),
+            DaiyouseiWorry = Load<Texture2D>(RhythmUnityConfig.DaiyouseiWorryPath),
+            DaiyouseiBow = Load<Texture2D>(RhythmUnityConfig.DaiyouseiBowPath),
+            SakuyaDash = Load<Texture2D>(RhythmUnityConfig.SakuyaDashPath),
+            SakuyaCatch = Load<Texture2D>(RhythmUnityConfig.SakuyaCatchPath),
+            Frost = Load<Texture2D>(RhythmUnityConfig.FrostPath),
+            PunishedCirno = Load<Texture2D>(RhythmUnityConfig.PunishedCirnoPath),
+            Cutin = Load<Texture2D>(RhythmUnityConfig.CutinPath),
+            Band = Load<Texture2D>(RhythmUnityConfig.BandPath),
+            KeyVisual = Load<Texture2D>(RhythmUnityConfig.KeyVisualPath),
+            FrozenShader = Load<Shader>(RhythmUnityConfig.FrozenShaderPath)
+        };
         private static void Build()
         {
-            // Reimport only rhythm assets; the existing game's settings and references stay intact.
-            AssetDatabase.ImportAsset(RhythmUnityConfig.BackgroundPath,ImportAssetOptions.ForceUpdate);
+            ImportChapter1ArtMenu.Import();
             RhythmMusicImportSettings.ApplyAll();
             var music = Load<AudioClip>(RhythmUnityConfig.MusicPath);
             var chart = Load<TextAsset>(RhythmUnityConfig.ChartPath);
             var text = Load<TextAsset>(RhythmUnityConfig.TextPath);
-            var background = Load<Sprite>(RhythmUnityConfig.BackgroundPath);
             var font = Load<TMP_FontAsset>(RhythmUnityConfig.FontPath);
             var errors = Sakuya.Rhythm.ChartValidator.Validate(JsonUtility.FromJson<Sakuya.Rhythm.ChartData>(chart.text));
             if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n",errors));
@@ -44,10 +86,10 @@ namespace Sakuya.Editor
             var module = new GameObject("EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule)).GetComponent<InputSystemUIInputModule>();
             module.AssignDefaultActions();
             var bootstrap = new GameObject("RhythmBootstrap",typeof(SongClock),typeof(RhythmAudio),typeof(RhythmBootstrap)).GetComponent<RhythmBootstrap>();
-            bootstrap.Configure(camera,music,chart,text,background,font);
+            bootstrap.Configure(camera,music,chart,text,font,LoadArt());
             EditorSceneManager.SaveScene(scene,RhythmUnityConfig.ScenePath); AssetDatabase.SaveAssets();
             Selection.activeGameObject = bootstrap.gameObject;
-            Debug.Log("Rhythm.unity を作成しました。Play で曲が始まります。");
+            Debug.Log("Rhythm.unity を作成しました。Play でタイトルが表示されます。");
         }
     }
 }

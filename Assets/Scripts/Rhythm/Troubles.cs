@@ -16,12 +16,12 @@ namespace Sakuya.Rhythm
 
         private static double Progress(double t, double start, double end) =>
             Math.Max(0, Math.Min(1, (t - start) / (end - start)));
-        private bool FromLeft => TargetX <= RhythmConfig.ScreenWidth / 2;
-        private double Direction => FromLeft ? 1 : -1;
-        private double EntryX => FromLeft ? -RhythmConfig.FairyOffscreenMargin :
+        public bool FacesRight => TargetX <= RhythmConfig.ScreenWidth / 2;
+        private double Direction => FacesRight ? 1 : -1;
+        private double EntryX => FacesRight ? -RhythmConfig.FairyOffscreenMargin :
             RhythmConfig.ScreenWidth + RhythmConfig.FairyOffscreenMargin;
-        private double StumbleX => FromLeft ? RhythmConfig.FairyStumbleDistance :
-            RhythmConfig.ScreenWidth - RhythmConfig.FairyStumbleDistance;
+        private double StumbleX => Math.Max(RhythmConfig.FairyStumbleMinX,
+            Math.Min(RhythmConfig.FairyStumbleMaxX, TargetX - Direction * RhythmConfig.FairyStumbleOffset));
 
         public (double x, string pose) FairyAt(double t)
         {
@@ -35,7 +35,7 @@ namespace Sakuya.Rhythm
             if (progress >= 1) return (TargetX, TargetY);
             double handX = StumbleX + Direction * RhythmConfig.FairyHandForward;
             double handY = RhythmConfig.FairyWalkY - RhythmConfig.FairyHandHeight;
-            if (progress <= 0) return (handX, handY);
+            if (progress <= 0) return (FairyAt(t).x + Direction * RhythmConfig.FairyHandForward, handY);
             return (handX + (TargetX - handX) * progress,
                 handY + (TargetY - handY) * progress -
                 RhythmConfig.ParabolaScale * RhythmConfig.PlateArcHeight * progress * (1 - progress));

@@ -83,6 +83,38 @@
     {
       "key": "rankC",
       "value": "C"
+    },
+    {
+      "key": "cirno",
+      "value": "チルノ"
+    },
+    {
+      "key": "timeStop",
+      "value": "時よ、止まれ！"
+    },
+    {
+      "key": "feverReady",
+      "value": "次のサビで時止め！"
+    },
+    {
+      "key": "title",
+      "value": "時を止めろ！咲夜ちゃん！"
+    },
+    {
+      "key": "subtitle",
+      "value": "〜 紅魔館のドタバタ晩餐会 〜"
+    },
+    {
+      "key": "start",
+      "value": "はじめる"
+    },
+    {
+      "key": "toTitle",
+      "value": "タイトルへ"
+    },
+    {
+      "key": "disclaimer",
+      "value": "東方Projectの二次創作です"
     }
   ]
 }

@@ -119,7 +119,21 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!114 &83028755
+--- !u!114 &372760788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: UI/ScrollWheel
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: 0489e84a-4833-4c40-bfae-cea84b696689
+--- !u!114 &578793191
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -131,127 +145,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
   m_Name: UI/TrackedDeviceOrientation
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
+  m_Asset: {fileID: 1394219260}
   m_ActionId: 9caa3d8a-6b2f-4e8e-8bad-6ede561bd9be
---- !u!114 &220646469
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/Click
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: 3c7022bf-7922-4f7c-a998-c437916075ad
---- !u!1 &391044838
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 391044842}
-  - component: {fileID: 391044841}
-  - component: {fileID: 391044840}
-  - component: {fileID: 391044839}
-  m_Layer: 0
-  m_Name: RhythmBootstrap
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &391044839
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391044838}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9d5e9012ea25e48089f9f7a3cdbda349, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Sakuya.Unity::Sakuya.Unity.Rhythm.RhythmBootstrap
-  stageCamera: {fileID: 2018515495}
-  music: {fileID: 8300000, guid: d23c10515df0c4b57888102aa07594b7, type: 3}
-  chartJson: {fileID: 4900000, guid: 82f53c20b4310424986b7754b44b1bca, type: 3}
-  textJson: {fileID: 4900000, guid: 08916d97d35864b48b88daa45f7ff8d3, type: 3}
-  background: {fileID: 8337919712287210837, guid: b073d533b747944f693c975ce2d15792, type: 3}
-  font: {fileID: 11400000, guid: 768f653de23e847d6a89e7bba608a12a, type: 2}
---- !u!114 &391044840
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391044838}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 521ed686a1b3d45d1b667689f5afc47e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Sakuya.Unity::Sakuya.Unity.Rhythm.RhythmAudio
---- !u!114 &391044841
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391044838}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f0ef5b361ae464f2e86adc46df3b7c96, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Sakuya.Unity::Sakuya.Unity.Rhythm.SongClock
---- !u!4 &391044842
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 391044838}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &483077617
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/Cancel
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: 15cef263-9014-4fd5-94d9-4e4a6234a6ef
---- !u!114 &786521427
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/RightClick
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: 44b200b1-1557-4083-816c-b22cbdf77ddf
---- !u!114 &946139390
+--- !u!114 &654299928
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -263,9 +159,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
   m_Name: UI/Submit
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
+  m_Asset: {fileID: 1394219260}
   m_ActionId: 7607c7b6-cd76-4816-beef-bd0341cfe950
---- !u!114 &1037603311
+--- !u!114 &821389308
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -275,11 +171,39 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/MiddleClick
+  m_Name: UI/Point
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: dad70c86-b58c-4b17-88ad-f5e53adf419e
---- !u!114 &1070919534
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: 32b35790-4ed0-4e9a-aa41-69ac6d629449
+--- !u!114 &938045886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: UI/RightClick
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: 44b200b1-1557-4083-816c-b22cbdf77ddf
+--- !u!114 &966248860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: UI/Navigate
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: c95b2375-e6d9-4b88-9c4c-c5e76515df4b
+--- !u!114 &1394219260
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -294,7 +218,7 @@ MonoBehaviour:
   m_ActionMaps:
   - m_Name: Player
     m_Id: df70fa95-8a34-4494-b137-73ab6b9c7d37
-    m_Asset: {fileID: 1070919534}
+    m_Asset: {fileID: 1394219260}
     m_Actions:
     - m_Name: Move
       m_Type: 0
@@ -486,7 +410,7 @@ MonoBehaviour:
       m_Flags: 0
   - m_Name: UI
     m_Id: 272f6d14-89ba-496f-b7ff-215263d3219f
-    m_Asset: {fileID: 1070919534}
+    m_Asset: {fileID: 1394219260}
     m_Actions:
     - m_Name: Navigate
       m_Type: 2
@@ -912,7 +836,7 @@ MonoBehaviour:
     - m_ControlPath: <XRController>
       m_Flags: 0
   m_IsProjectWide: 0
---- !u!114 &1103776244
+--- !u!114 &1516711275
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -922,11 +846,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/Navigate
+  m_Name: UI/Cancel
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: c95b2375-e6d9-4b88-9c4c-c5e76515df4b
---- !u!114 &1452866700
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: 15cef263-9014-4fd5-94d9-4e4a6234a6ef
+--- !u!114 &1757346098
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -936,25 +860,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/ScrollWheel
+  m_Name: UI/MiddleClick
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: 0489e84a-4833-4c40-bfae-cea84b696689
---- !u!114 &1697299589
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/TrackedDevicePosition
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: 24908448-c609-4bc3-a128-ea258674378a
---- !u!1 &1705690465
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: dad70c86-b58c-4b17-88ad-f5e53adf419e
+--- !u!1 &1811314100
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -962,69 +872,107 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1705690468}
-  - component: {fileID: 1705690467}
-  - component: {fileID: 1705690466}
+  - component: {fileID: 1811314104}
+  - component: {fileID: 1811314103}
+  - component: {fileID: 1811314102}
+  - component: {fileID: 1811314101}
   m_Layer: 0
-  m_Name: EventSystem
+  m_Name: RhythmBootstrap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1705690466
+--- !u!114 &1811314101
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1705690465}
+  m_GameObject: {fileID: 1811314100}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Script: {fileID: 11500000, guid: 9d5e9012ea25e48089f9f7a3cdbda349, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
-  m_SendPointerHoverToParent: 1
-  m_MoveRepeatDelay: 0.5
-  m_MoveRepeatRate: 0.1
-  m_XRTrackingOrigin: {fileID: 0}
-  m_ActionsAsset: {fileID: 1070919534}
-  m_PointAction: {fileID: 2058744172}
-  m_MoveAction: {fileID: 1103776244}
-  m_SubmitAction: {fileID: 946139390}
-  m_CancelAction: {fileID: 483077617}
-  m_LeftClickAction: {fileID: 220646469}
-  m_MiddleClickAction: {fileID: 1037603311}
-  m_RightClickAction: {fileID: 786521427}
-  m_ScrollWheelAction: {fileID: 1452866700}
-  m_TrackedDevicePositionAction: {fileID: 1697299589}
-  m_TrackedDeviceOrientationAction: {fileID: 83028755}
-  m_DeselectOnBackgroundClick: 1
-  m_PointerBehavior: 0
-  m_CursorLockBehavior: 0
-  m_ScrollDeltaPerTick: 6
---- !u!114 &1705690467
+  m_EditorClassIdentifier: Sakuya.Unity::Sakuya.Unity.Rhythm.RhythmBootstrap
+  stageCamera: {fileID: 1847196881}
+  music: {fileID: 8300000, guid: d23c10515df0c4b57888102aa07594b7, type: 3}
+  chartJson: {fileID: 4900000, guid: 82f53c20b4310424986b7754b44b1bca, type: 3}
+  textJson: {fileID: 4900000, guid: 08916d97d35864b48b88daa45f7ff8d3, type: 3}
+  font: {fileID: 11400000, guid: 768f653de23e847d6a89e7bba608a12a, type: 2}
+  art:
+    Sky: {fileID: 2800000, guid: ee82351d8ae7c4cfa99fac304ed99c82, type: 3}
+    SkyStopped: {fileID: 2800000, guid: 4e60e3251cfbf4dc8809e1709f4bec15, type: 3}
+    Wall: {fileID: 2800000, guid: 56a16447c8bb34502985514d36386639, type: 3}
+    CurtainLeft: {fileID: 2800000, guid: f2f1420b71cf44fe98d10a5dee89d7fe, type: 3}
+    CurtainRight: {fileID: 2800000, guid: 9557ad8a88766461aab968b67a8f8959, type: 3}
+    CurtainLeftClosed: {fileID: 2800000, guid: d34742b70f7024fe8b93ba5904e3b65e, type: 3}
+    Chandelier: {fileID: 2800000, guid: fbe7902196cf940bd8a7e97d845c3fb5, type: 3}
+    Candelabra: {fileID: 2800000, guid: e9e3cce230c1b48f4bb679c7a996a30b, type: 3}
+    Floor: {fileID: 2800000, guid: cbbe2de138e6542a0b66dbdb304e6c7e, type: 3}
+    Table: {fileID: 2800000, guid: 926c223b46651468a9837b1fd141ccb0, type: 3}
+    Chair: {fileID: 2800000, guid: f0f7ae20a55d345549d2827a68c41ae2, type: 3}
+    RemiliaSit: {fileID: 2800000, guid: 0400527716ae5415f87c9eb03881bfee, type: 3}
+    RemiliaEat: {fileID: 2800000, guid: c1d294e258e1140548e2921663a213c6, type: 3}
+    RemiliaGrumpy: {fileID: 2800000, guid: 8e0b8d94e7a244dc286e7d3605fa1646, type: 3}
+    FairyWalk1: {fileID: 2800000, guid: b738e343663cc4ac393762cbc763a72c, type: 3}
+    FairyWalk2: {fileID: 2800000, guid: 741b891d96dd542d4b20b0fc0abe659a, type: 3}
+    FoodSalad: {fileID: 2800000, guid: 55e0ab395de714aef9baecf78c125ed6, type: 3}
+    FoodSoup: {fileID: 2800000, guid: 34650ace3aabc4849aeda9d6605b7dd1, type: 3}
+    FoodSteak: {fileID: 2800000, guid: 6a998d8b285ca40e5bad461c6e461907, type: 3}
+    FoodPudding: {fileID: 2800000, guid: 0bba9e1630241477e9228728ddb5bef6, type: 3}
+    SpillSalad: {fileID: 2800000, guid: 38fa344d694924a03a92c5f3e332d066, type: 3}
+    SpillSoup: {fileID: 2800000, guid: ce42e0c7dc49143169563c9e966a149e, type: 3}
+    SpillSteak: {fileID: 2800000, guid: 94d3f5b6b46fa4c47b68ca0e24544cc1, type: 3}
+    SpillPudding: {fileID: 2800000, guid: c6dfd8bbd4dee4393938a30b03501891, type: 3}
+    SakuyaServe: {fileID: 2800000, guid: bb5f92550b1c14d4fad2934c79302d24, type: 3}
+    RemiliaYummy: {fileID: 2800000, guid: 18dd8537b1b3c41ecb3faa161ecacbf4, type: 3}
+    FairyStumble: {fileID: 2800000, guid: 36850dbd33be44b2daf1c8a45b6b2cfa, type: 3}
+    FairyFall: {fileID: 2800000, guid: 2659759287a10471b954ddf408ad9248, type: 3}
+    CirnoBlow: {fileID: 2800000, guid: e905f85ab2a514647b81091308eccc25, type: 3}
+    CirnoProud: {fileID: 2800000, guid: 6c2efd7f503fb4dccaeb68e39cdfa386, type: 3}
+    CirnoShiver: {fileID: 2800000, guid: dd771b7060aba4d33a670da807deec22, type: 3}
+    DaiyouseiWorry: {fileID: 2800000, guid: 06d2f9f2ced9c400da46941458465db4, type: 3}
+    DaiyouseiBow: {fileID: 2800000, guid: 7f27ab7dcdb47416d89cf0e3ca999e72, type: 3}
+    SakuyaDash: {fileID: 2800000, guid: 414b30255948f44688cc7ae77bfe3878, type: 3}
+    SakuyaCatch: {fileID: 2800000, guid: c26664328291a4f6a9628df2d6325961, type: 3}
+    Frost: {fileID: 2800000, guid: c63d217add3d44a23ab16b7021d09e43, type: 3}
+    PunishedCirno: {fileID: 2800000, guid: a286915300e744fc09409857d24c73b1, type: 3}
+    Cutin: {fileID: 2800000, guid: c712f04f8f44042bd8542d635fdfeb1a, type: 3}
+    Band: {fileID: 2800000, guid: 1e4fa55c3a33745cda1df170ba256429, type: 3}
+    KeyVisual: {fileID: 2800000, guid: 23f61b324c2d74124b578c06ed26524e, type: 3}
+    FrozenShader: {fileID: 4800000, guid: 7e213a6abc62749098e8fb8cf8ae61cb, type: 3}
+--- !u!114 &1811314102
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1705690465}
+  m_GameObject: {fileID: 1811314100}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Script: {fileID: 11500000, guid: 521ed686a1b3d45d1b667689f5afc47e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
-  m_FirstSelected: {fileID: 0}
-  m_sendNavigationEvents: 1
-  m_DragThreshold: 10
---- !u!4 &1705690468
+  m_EditorClassIdentifier: Sakuya.Unity::Sakuya.Unity.Rhythm.RhythmAudio
+--- !u!114 &1811314103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811314100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0ef5b361ae464f2e86adc46df3b7c96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Sakuya.Unity::Sakuya.Unity.Rhythm.SongClock
+--- !u!4 &1811314104
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1705690465}
+  m_GameObject: {fileID: 1811314100}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1033,7 +981,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2018515494
+--- !u!1 &1847196880
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1041,9 +989,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2018515497}
-  - component: {fileID: 2018515495}
-  - component: {fileID: 2018515496}
+  - component: {fileID: 1847196883}
+  - component: {fileID: 1847196881}
+  - component: {fileID: 1847196882}
   m_Layer: 0
   m_Name: RhythmCamera
   m_TagString: MainCamera
@@ -1051,13 +999,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &2018515495
+--- !u!20 &1847196881
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2018515494}
+  m_GameObject: {fileID: 1847196880}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -1102,21 +1050,21 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &2018515496
+--- !u!81 &1847196882
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2018515494}
+  m_GameObject: {fileID: 1847196880}
   m_Enabled: 1
---- !u!4 &2018515497
+--- !u!4 &1847196883
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2018515494}
+  m_GameObject: {fileID: 1847196880}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
@@ -1125,7 +1073,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2058744172
+--- !u!114 &1937719952
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1135,14 +1083,107 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: UI/Point
+  m_Name: UI/Click
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: 1070919534}
-  m_ActionId: 32b35790-4ed0-4e9a-aa41-69ac6d629449
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: 3c7022bf-7922-4f7c-a998-c437916075ad
+--- !u!114 &2054960329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: UI/TrackedDevicePosition
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: 1394219260}
+  m_ActionId: 24908448-c609-4bc3-a128-ea258674378a
+--- !u!1 &2093096126
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2093096129}
+  - component: {fileID: 2093096128}
+  - component: {fileID: 2093096127}
+  m_Layer: 0
+  m_Name: EventSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2093096127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093096126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: 1394219260}
+  m_PointAction: {fileID: 821389308}
+  m_MoveAction: {fileID: 966248860}
+  m_SubmitAction: {fileID: 654299928}
+  m_CancelAction: {fileID: 1516711275}
+  m_LeftClickAction: {fileID: 1937719952}
+  m_MiddleClickAction: {fileID: 1757346098}
+  m_RightClickAction: {fileID: 938045886}
+  m_ScrollWheelAction: {fileID: 372760788}
+  m_TrackedDevicePositionAction: {fileID: 2054960329}
+  m_TrackedDeviceOrientationAction: {fileID: 578793191}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
+--- !u!114 &2093096128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093096126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+--- !u!4 &2093096129
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093096126}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 2018515497}
-  - {fileID: 1705690468}
-  - {fileID: 391044842}
+  - {fileID: 1847196883}
+  - {fileID: 2093096129}
+  - {fileID: 1811314104}
