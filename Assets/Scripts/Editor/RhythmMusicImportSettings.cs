@@ -14,7 +14,8 @@ namespace Sakuya.Editor
         private static void Apply(AudioImporter importer)
         {
             var settings = importer.defaultSampleSettings;
-            settings.loadType = AudioClipLoadType.DecompressOnLoad;
+            settings.loadType = string.Equals(importer.assetPath,RhythmUnityConfig.TitleMusicPath,StringComparison.Ordinal)
+                ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
             settings.compressionFormat = AudioCompressionFormat.Vorbis; settings.quality = 1;
             settings.preloadAudioData = true;
             importer.defaultSampleSettings = settings;

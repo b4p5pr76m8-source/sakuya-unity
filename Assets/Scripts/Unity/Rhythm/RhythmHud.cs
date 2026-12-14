@@ -54,7 +54,7 @@ namespace Sakuya.Unity.Rhythm
             fever.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,RhythmUnityConfig.FeverBar.width*session.FeverGauge/RhythmConfig.FeverGaugeMax);
         }
         public void HideResult() { if (result != null) Destroy(result); result = null; }
-        public void ShowResult(RhythmSession s, int offset, Action<int> changeOffset, Action retry, Action title)
+        public void ShowResult(RhythmSession s, int offset, Action<int> changeOffset, Action retry, Action selectNight, NightAchievement newlyEarned)
         {
             HideResult();
             var layer = RhythmUiFactory.Rect(root.parent,"Result",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize)); result = layer.gameObject;
@@ -65,12 +65,26 @@ namespace Sakuya.Unity.Rhythm
             string[] rows = { text.Stat("score",s.Score),text.Stat("perfect",s.PerfectCount),text.Stat("good",s.GoodCount),text.Stat("miss",s.MissCount),text.Stat("maxCombo",s.MaxCombo),text.Stat("rank",rank) };
             for (int i = 0; i < rows.Length; i++)
                 ui.Text(panel,"Stat"+i,new Rect(RhythmUnityConfig.ResultPadding,RhythmUnityConfig.ResultRowY+i*RhythmUnityConfig.ResultRowStep,RhythmUnityConfig.ResultRowWidth,RhythmUnityConfig.ResultRowStep),rows[i],RhythmUnityConfig.ValueSize);
+            if (newlyEarned != NightAchievement.None)
+            {
+                var achievementPanel = ui.Panel(layer,"NewAchievements",RhythmUnityConfig.ResultAchievementsPanel);
+                int row = 0;
+                foreach (var definition in RhythmAchievements.All)
+                {
+                    if ((newlyEarned & definition.Flag) == 0) continue;
+                    var rect = RhythmUnityConfig.ResultAchievementCell;
+                    rect.y += row++*RhythmUnityConfig.ResultAchievementStep;
+                    var label = ui.Text(achievementPanel,"Achievement"+row,rect,
+                        string.Format(text.Get("achievementNew"),text.Get(definition.TextKey)),RhythmUnityConfig.CaptionSize);
+                    label.textWrappingMode = TextWrappingModes.Normal;
+                }
+            }
             ui.Text(panel,"OffsetLabel",RhythmUnityConfig.OffsetLabel,text.Get("offset"),RhythmUnityConfig.CaptionSize);
             offsetNumber = ui.Text(panel,"Offset",RhythmUnityConfig.OffsetNumber,"",RhythmUnityConfig.ValueSize); SetOffset(offset);
             ui.Button(panel,"Minus",RhythmUnityConfig.MinusButton,text.Get("minus"),() => changeOffset(-RhythmConfig.CalibrationStepMs));
             ui.Button(panel,"Plus",RhythmUnityConfig.PlusButton,text.Get("plus"),() => changeOffset(RhythmConfig.CalibrationStepMs));
             ui.Button(panel,"Retry",RhythmUnityConfig.ResultRetryRect,text.Get("retry"),retry);
-            ui.Button(panel,"Title",RhythmUnityConfig.ResultTitleButtonRect,text.Get("toTitle"),title);
+            ui.Button(panel,"Title",RhythmUnityConfig.ResultTitleButtonRect,text.Get("selectNight"),selectNight);
         }
         public void SetOffset(int value) => offsetNumber.text = string.Format(text.Get("offsetValue"),value);
     }

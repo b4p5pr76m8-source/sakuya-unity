@@ -4,11 +4,16 @@ namespace Sakuya.Unity.Rhythm
 {
     public static partial class RhythmUnityConfig
     {
+        public const string AchievementKeyPrefix = "Sakuya.Rhythm.Achievements.";
+        public const string FirstNightId = "ch1-n1";
         public const string ScenePath = "Assets/Scenes/Rhythm.unity";
+        public const int TargetFrameRate = 60, VSyncCount = 0;
         public const string ChartFolder = "Assets/Rhythm/Charts";
         public const string ChartPath = ChartFolder + "/sakuya-theme.json";
         public const string MusicFolder = "Assets/Rhythm/Music/";
         public const string MusicPath = MusicFolder + "sakuya-theme.wav";
+        public const string TitleMusicPath = MusicFolder + "title-theme.wav";
+        public const float TitleMusicVolume = 0.6f, TitleMusicFadeOutSeconds = 0.5f, TitleMusicFadeInSeconds = 1f;
         public const string Chapter1ArtFolder = "Assets/Art/Rhythm/Ch1/";
         public const string SkyPath = Chapter1ArtFolder + "bg/bg-0-sky.png";
         public const string SkyStoppedPath = Chapter1ArtFolder + "bg/bg-0-sky-stopped.png";
@@ -51,6 +56,15 @@ namespace Sakuya.Unity.Rhythm
         public const string BandPath = Chapter1ArtFolder + "cutin/sakuya-cutin-band.png";
         public const string KeyVisualPath = Chapter1ArtFolder + "keyvisual/keyvisual.png";
 
+        public const string SakuyaStandPath = Chapter1ArtFolder + "card/sakuya-stand.png";
+        public const string RemiliaFaceNormalPath = Chapter1ArtFolder + "card/remilia-face-normal.png";
+        public const string PlaqueMainPath = Chapter1ArtFolder + "card/plaque-main.png";
+        public const string PlaqueTagPath = Chapter1ArtFolder + "card/plaque-tag.png";
+        public const string FingerTapPath = Chapter1ArtFolder + "card/finger-tap.png";
+        public const string FingerHoldPath = Chapter1ArtFolder + "card/finger-hold.png";
+        public const string HowToWatchPath = "Assets/Art/UI/watch.png";
+        public const string HowToSeenKey = "Sakuya.Rhythm.HowToSeen";
+
         public const string FontPath = "Assets/Fonts/ZenKakuGothicNew-Bold SDF.asset";
         public const string TextPath = "Assets/Rhythm/Text/ja.json";
         public const string CalibrationKey = "Sakuya.Rhythm.CalibrationMs";
@@ -58,7 +72,23 @@ namespace Sakuya.Unity.Rhythm
         public const double ScheduleLead = 0.5;
         public const float FrozenCutoff = 800, NormalCutoff = 22000, FrozenVolume = 0.7f;
         public const int SampleRate = 44100;
-        public const float TickSeconds = 0.025f, TapSeconds = 0.045f, TickFrequency = 2200, TapFrequency = 1200, SoundVolume = 0.22f;
+        public const float TickSeconds = 0.025f, TickFrequency = 2200, SoundVolume = 0.22f;
+        public const int IosDspBufferSize = 256;
+        public const double MaxOutputLatencySeconds = 0.5;
+        public const float TapSeconds = 0.075f, TapFrequency = 1700, TapVolume = 0.75f;
+        public const float TapDecay = 70, TapNoiseDecay = 300, TapNoiseMix = 0.55f, TapToneMix = 0.45f;
+        public const uint TapNoiseSeed = 42;
+        public const float PerfectSeconds = 0.125f, PerfectFrequency = 2800, PerfectVolume = 0.7f, PerfectDecay = 38;
+        public const float PerfectHarmonic2 = 2, PerfectHarmonic3 = 3, PerfectMix2 = 0.3f, PerfectMix3 = 0.15f;
+        public const float ClickSeconds = 0.03f, ClickFrequency = 850, ClickVolume = 0.75f;
+        public const float CalibrationFlashSeconds = 0.12f, CalibrationRingRadius = 100;
+        public static readonly Rect CalibrationTitleButton = new Rect(710,780,500,80);
+        public static readonly Rect CalibrationPanel = new Rect(260,200,1400,680);
+        public static readonly Rect CalibrationHeading = new Rect(40,30,1320,90);
+        public static readonly Rect CalibrationPrompt = new Rect(40,160,1320,90);
+        public static readonly Rect CalibrationRing = new Rect(600,260,200,200);
+        public static readonly Rect CalibrationRetry = new Rect(250,530,420,90);
+        public static readonly Rect CalibrationBack = new Rect(730,530,420,90);
         public const float JudgeOutline = 0.2f;
         public const float RingWidth = 6, HoldWidth = 10, HoldGap = 16, BonusRadius = 52, WatchHandLength = 65;
         public const int CircleSegments = 96;

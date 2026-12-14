@@ -7,24 +7,25 @@ namespace Sakuya.Unity.Rhythm
     public sealed class SongClock : MonoBehaviour
     {
         private readonly SongTimeSmoother smoother = new SongTimeSmoother();
-        private double start, pausedTotal, pauseStart, offset;
+        private double start, pausedTotal, pauseStart, offset, automaticLatency;
         private bool started, appPaused, focused = true;
         public bool IsPaused { get; private set; }
         public double Current { get; private set; }
         public event Action<bool>? PauseChanged;
-        public void Begin(double dspStart, int offsetMs)
+        public void Begin(double dspStart, int offsetMs, double automaticLatencySeconds)
         {
+            automaticLatency = automaticLatencySeconds;
             start = dspStart; offset = offsetMs; pausedTotal = 0; started = true;
             IsPaused = appPaused || !focused;
             pauseStart = UnityEngine.AudioSettings.dspTime;
             smoother.Reset();
-            Current = SongTimeMath.SongTime(pauseStart,start,0,offset); Sample();
+            Current = SongTimeMath.SongTime(pauseStart,start,0,offset,automaticLatency); Sample();
         }
         public double Sample()
         {
             if (!started) return Current;
             double dsp = IsPaused ? pauseStart : UnityEngine.AudioSettings.dspTime;
-            double raw = SongTimeMath.SongTime(dsp, start, pausedTotal, offset);
+            double raw = SongTimeMath.SongTime(dsp, start, pausedTotal, offset, automaticLatency);
             if (IsPaused) return Current;
             return Current = smoother.Update(raw, Time.realtimeSinceStartupAsDouble);
         }

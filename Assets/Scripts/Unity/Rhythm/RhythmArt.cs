@@ -46,8 +46,15 @@ namespace Sakuya.Unity.Rhythm
         public Texture2D Cutin = null!;
         public Texture2D Band = null!;
         public Texture2D KeyVisual = null!;
+        public Texture2D SakuyaStand = null!;
+        public Texture2D RemiliaFaceNormal = null!;
+        public Texture2D PlaqueMain = null!;
+        public Texture2D PlaqueTag = null!;
+        public Texture2D FingerTap = null!;
+        public Texture2D FingerHold = null!;
+        public Texture2D HowToWatch = null!;
         public Shader FrozenShader = null!;
-        public bool IsComplete => FrozenShader != null &&
+        public bool IsComplete => HowToWatch != null && SakuyaStand != null && RemiliaFaceNormal != null && PlaqueMain != null && PlaqueTag != null && FingerTap != null && FingerHold != null && FrozenShader != null &&
             Sky != null && SkyStopped != null && Wall != null && CurtainLeft != null && CurtainRight != null && CurtainLeftClosed != null && Chandelier != null && Candelabra != null && Floor != null && Table != null && Chair != null && RemiliaSit != null && RemiliaEat != null && RemiliaGrumpy != null && FairyWalk1 != null && FairyWalk2 != null && FoodSalad != null && FoodSoup != null && FoodSteak != null && FoodPudding != null && SpillSalad != null && SpillSoup != null && SpillSteak != null && SpillPudding != null && SakuyaServe != null && RemiliaYummy != null && FairyStumble != null && FairyFall != null && CirnoBlow != null && CirnoProud != null && CirnoShiver != null && DaiyouseiWorry != null && DaiyouseiBow != null && SakuyaDash != null && SakuyaCatch != null && Frost != null && PunishedCirno != null && Cutin != null && Band != null && KeyVisual != null;
     }
 }

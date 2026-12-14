@@ -51,7 +51,7 @@ namespace Sakuya.Rhythm.Tests
         [Test]
         public void Judge_boundaries()
         {
-            double[] deltas = { 0.07, 0.0701, 0.15, 0.1501, 0.25, 0.2501 };
+            double[] deltas = { 0.08, 0.0801, 0.18, 0.1801, 0.25, 0.2501 };
             Judgement?[] expected = { Judgement.Perfect, Judgement.Good, Judgement.Good, Judgement.Miss, Judgement.Miss, null };
             for (int i = 0; i < deltas.Length; i++)
             {
@@ -123,7 +123,7 @@ namespace Sakuya.Rhythm.Tests
         }
 
         [Test]
-        public void Missed_tap_breaks_plate_and_reduces_mood_by_8()
+        public void Missed_tap_breaks_plate_and_reduces_mood_by_5()
         {
             RhythmSession s = Session(Dish(4), Dish(8));
             Note first = s.Notes[0], second = s.Notes[1];
@@ -131,7 +131,7 @@ namespace Sakuya.Rhythm.Tests
             Advance(s, second.CloseTime + 0.251);
             Assert.That(second.Status, Is.EqualTo(NoteStatus.Missed));
             Assert.That(s.Troubles[1].State, Is.EqualTo(TroubleState.Failed));
-            Assert.That(s.Mood, Is.EqualTo(92)); Assert.That(s.Combo, Is.EqualTo(0));
+            Assert.That(s.Mood, Is.EqualTo(95)); Assert.That(s.Combo, Is.EqualTo(0));
             Assert.That(s.MaxCombo, Is.EqualTo(1)); Assert.That(s.MissCount, Is.EqualTo(1));
         }
 
@@ -163,12 +163,12 @@ namespace Sakuya.Rhythm.Tests
         }
 
         [Test]
-        public void Hold_released_early_is_miss_and_mood_minus_25()
+        public void Hold_released_early_is_miss_and_mood_minus_15()
         {
             RhythmSession s = Session(Cirno()); Note n = s.Notes[0];
             s.Step(n.CloseTime + 0.5, new[] { Input(n, n.CloseTime), Input(n, n.CloseTime + 0.5, phase: PointerPhase.Up) });
             Assert.That(n.Status, Is.EqualTo(NoteStatus.Missed)); Assert.That(n.Result, Is.EqualTo(Judgement.Miss));
-            Assert.That(s.Mood, Is.EqualTo(75)); Assert.That(s.Score, Is.EqualTo(0));
+            Assert.That(s.Mood, Is.EqualTo(85)); Assert.That(s.Score, Is.EqualTo(0));
             Assert.That(s.Troubles[0].CurtainProgress(n.CloseTime + 0.5), Is.EqualTo(0));
         }
 
@@ -178,10 +178,18 @@ namespace Sakuya.Rhythm.Tests
         {
             RhythmSession s = Session(Cirno()); Note n = s.Notes[0];
             s.Step(n.CloseTime + downDelay, new[] { Input(n, n.CloseTime + downDelay) });
-            Assert.That(n.Status, Is.EqualTo(NoteStatus.Holding)); Assert.That(s.TakeEvents().Count, Is.EqualTo(0));
+            Assert.That(n.Status, Is.EqualTo(NoteStatus.Holding));
+            var started = s.TakeEvents(); Assert.That(started.Count, Is.EqualTo(1));
+            Assert.That(started[0].Kind, Is.EqualTo(JudgeEventKind.HoldStarted));
+            Assert.That(started[0].NoteId, Is.EqualTo(n.Id));
+            Assert.That(s.Score, Is.EqualTo(0)); Assert.That(s.Combo, Is.EqualTo(0));
+            Assert.That(started[0].Result, Is.EqualTo(downDelay == 0 ? Judgement.Perfect : Judgement.Good));
             Assert.That(s.Troubles[0].CurtainProgress(n.CloseTime + 0.5), Is.EqualTo(0.5).Within(1e-10));
             s.Step(n.CloseTime + n.HoldSeconds, new[] { Input(n, n.CloseTime + n.HoldSeconds, phase: PointerPhase.Up) });
             Assert.That(n.Status, Is.EqualTo(NoteStatus.Hit));
+            var completed = s.TakeEvents(); Assert.That(completed.Count, Is.EqualTo(1));
+            Assert.That(completed[0].Kind, Is.EqualTo(JudgeEventKind.Completed));
+            Assert.That(completed[0].Result, Is.EqualTo(downDelay == 0 ? Judgement.Perfect : Judgement.Good));
             Assert.That(s.Score, Is.EqualTo(downDelay == 0 ? 300 : 200));
             Assert.That(s.GoodCount, Is.EqualTo(downDelay == 0 ? 0 : 1));
             Assert.That(s.Troubles[0].CurtainProgress(n.CloseTime + n.HoldSeconds), Is.EqualTo(1));
@@ -210,12 +218,12 @@ namespace Sakuya.Rhythm.Tests
         [Test]
         public void Mood_zero_fails_song()
         {
-            RhythmSession s = Session(Cirno(4), Cirno(8), Cirno(12), Cirno(16), Dish(20));
-            Advance(s, s.Notes[3].CloseTime + 0.3);
-            Assert.That(s.Mood, Is.EqualTo(0)); Assert.That(s.Failed, Is.True); Assert.That(s.MissCount, Is.EqualTo(4));
-            Note n = s.Notes[4]; s.Step(n.CloseTime + 5, new[] { Input(n, n.CloseTime) });
+            RhythmSession s = Session(Cirno(4), Cirno(8), Cirno(12), Cirno(16), Cirno(20), Cirno(24), Cirno(28), Dish(32));
+            Advance(s, s.Notes[6].CloseTime + 0.3);
+            Assert.That(s.Mood, Is.EqualTo(0)); Assert.That(s.Failed, Is.True); Assert.That(s.MissCount, Is.EqualTo(7));
+            Note n = s.Notes[7]; s.Step(n.CloseTime + 5, new[] { Input(n, n.CloseTime) });
             Assert.That(n.Status, Is.EqualTo(NoteStatus.Pending)); Assert.That(s.Score, Is.EqualTo(0));
-            Assert.That(s.TakeEvents().Count, Is.EqualTo(4));
+            Assert.That(s.TakeEvents().Count, Is.EqualTo(7));
         }
 
         [Test]
@@ -284,7 +292,7 @@ namespace Sakuya.Rhythm.Tests
             RhythmSession s = Session(Dish()); Note n = s.Notes[0];
             Advance(s, n.CloseTime + 0.25); Assert.That(n.Status, Is.EqualTo(NoteStatus.Pending));
             s.Step(n.CloseTime + 0.25, new[] { new PointerEvent(1, PointerPhase.Down, n.X + 130, n.Y, n.CloseTime + 0.25) });
-            Assert.That(n.Result, Is.EqualTo(Judgement.Miss)); Assert.That(s.Mood, Is.EqualTo(92));
+            Assert.That(n.Result, Is.EqualTo(Judgement.Miss)); Assert.That(s.Mood, Is.EqualTo(95));
         }
 
         [Test]
@@ -292,7 +300,10 @@ namespace Sakuya.Rhythm.Tests
         {
             RhythmSession s = Session(Cirno()); Note n = s.Notes[0];
             s.Step(n.CloseTime + 0.2, new[] { Input(n, n.CloseTime + 0.2) });
-            Assert.That(n.Status, Is.EqualTo(NoteStatus.Missed)); Assert.That(s.Mood, Is.EqualTo(75));
+            Assert.That(n.Status, Is.EqualTo(NoteStatus.Missed)); Assert.That(s.Mood, Is.EqualTo(85));
+            var events = s.TakeEvents(); Assert.That(events.Count, Is.EqualTo(1));
+            Assert.That(events[0].Kind, Is.EqualTo(JudgeEventKind.Completed));
+            Assert.That(events[0].Result, Is.EqualTo(Judgement.Miss));
         }
 
         [Test]

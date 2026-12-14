@@ -202,7 +202,10 @@ namespace Sakuya.Rhythm.Tests
         [Test]
         public void Failed_song_has_no_rank()
         {
-            ChartData c = Chart(); c.events = Enumerable.Range(1, 4).Select(i => Item(i * 4, "cirno")).ToArray();
+            int missCount = (int)Math.Ceiling((double)RhythmConfig.InitialMood / RhythmConfig.CirnoMissPenalty);
+            ChartData c = Chart();
+            c.events = Enumerable.Range(1, missCount).Select(i => Item(i * 4, "cirno")).ToArray();
+            c.lengthBeats = Math.Max(c.lengthBeats, missCount * 4 + 4);
             var s = new RhythmSession(c, 42); Advance(s, Time(c, c.lengthBeats));
             Assert.That(s.Finished, Is.True); Assert.That(s.Failed, Is.True); Assert.That(s.FinalRank, Is.Null);
         }
@@ -237,15 +240,24 @@ namespace Sakuya.Rhythm.Tests
         [Test]
         public void Earlier_misses_are_processed_before_watch_appearance_even_in_late_step()
         {
+            int missCount = (int)Math.Ceiling((double)RhythmConfig.InitialMood / RhythmConfig.CirnoMissPenalty);
             ChartData c = Chart();
-            c.events = c.events.Concat(Enumerable.Range(0, 4).Select(i => Item(17 + i * 0.5, "cirno"))).ToArray();
+            c.events = c.events.Concat(Enumerable.Range(0, missCount).Select(i => Item(17 + i * 0.5, "cirno"))).ToArray();
+            // Keep every miss deadline before the watch appears, with the gauge already full.
+            int extraBeats = (int)Math.Ceiling(missCount * 0.5);
+            foreach (FeverSection fever in c.fevers) fever.beat += extraBeats;
+            c.lengthBeats += extraBeats;
             var batch = new RhythmSession(c, 42); var incremental = new RhythmSession(c, 42);
             Fill(batch); Fill(incremental);
-            Advance(batch, Time(c, 21));
-            foreach (Note note in incremental.Notes.Skip(16).Take(4)) Advance(incremental, note.CloseTime + 0.3);
-            Advance(incremental, Time(c, 21));
+            Assert.That(batch.FeverGauge, Is.EqualTo(RhythmConfig.FeverGaugeMax));
+            double lateTime = Watch(batch).AppearTime + 0.5;
+            Advance(batch, lateTime);
+            foreach (Note note in incremental.Notes.Skip(16).Take(missCount)) Advance(incremental, note.CloseTime + 0.3);
+            Advance(incremental, lateTime);
             Assert.That(batch.Failed, Is.True);
+            Assert.That(incremental.Failed, Is.True);
             Assert.That(Watch(batch).Status, Is.EqualTo(NoteStatus.Waiting));
+            Assert.That(batch.MissCount, Is.EqualTo(missCount));
             Assert.That(batch.MissCount, Is.EqualTo(incremental.MissCount));
             Assert.That(Watch(batch).Status, Is.EqualTo(Watch(incremental).Status));
         }

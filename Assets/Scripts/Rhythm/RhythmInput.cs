@@ -14,14 +14,17 @@ namespace Sakuya.Rhythm
         }
     }
 
+    public enum JudgeEventKind { Completed, HoldStarted }
+
     public readonly struct JudgeEvent
     {
         public readonly int NoteId;
+        public readonly JudgeEventKind Kind;
         public readonly Judgement Result;
         public readonly double X, Y;
-        public JudgeEvent(int noteId, Judgement result, double x, double y)
+        public JudgeEvent(int noteId, Judgement result, double x, double y, JudgeEventKind kind = JudgeEventKind.Completed)
         {
-            NoteId = noteId; Result = result; X = x; Y = y;
+            Kind = kind; NoteId = noteId; Result = result; X = x; Y = y;
         }
     }
 }

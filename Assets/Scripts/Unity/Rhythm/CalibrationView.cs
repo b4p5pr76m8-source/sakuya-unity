@@ -1,0 +1,55 @@
+#nullable enable
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+namespace Sakuya.Unity.Rhythm
+{
+    // Only input changes the ring; it never reveals the metronome's phase.
+    internal sealed class CalibrationView
+    {
+        private readonly RectTransform root;
+        private readonly RhythmText text;
+        private readonly TextMeshProUGUI prompt;
+        private readonly UnityEngine.UI.Button retry, back;
+        private readonly CalibrationRing ring;
+        private double flashUntil;
+        public CalibrationView(Transform parent, RhythmUiFactory ui, RhythmText text, Action again, Action leave)
+        {
+            this.text = text;
+            root = RhythmVisualUi.Layer(parent,"Calibration");
+            var dim = ui.Image(root,"Dim",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize),RhythmUnityConfig.Dim); dim.raycastTarget = true;
+            var panel = ui.Panel(root,"Panel",RhythmUnityConfig.CalibrationPanel);
+            ui.Text(panel,"Title",RhythmUnityConfig.CalibrationHeading,text.Get("calibrationTitle"),RhythmUnityConfig.HeadingSize);
+            prompt = ui.Text(panel,"Prompt",RhythmUnityConfig.CalibrationPrompt,"",RhythmUnityConfig.ValueSize);
+            ring = RhythmUiFactory.Rect(panel,"Ring",RhythmUnityConfig.CalibrationRing).gameObject.AddComponent<CalibrationRing>();
+            ring.raycastTarget = false;
+            retry = ui.Button(panel,"Retry",RhythmUnityConfig.CalibrationRetry,text.Get("retry"),again);
+            back = ui.Button(panel,"Back",RhythmUnityConfig.CalibrationBack,text.Get("calibrationBack"),leave);
+            Hide();
+        }
+        public void Begin()
+        {
+            root.gameObject.SetActive(true); root.SetAsLastSibling(); flashUntil = double.NegativeInfinity;
+            retry.transform.parent.gameObject.SetActive(false); back.transform.parent.gameObject.SetActive(false);
+            ring.gameObject.SetActive(true); Present(double.NegativeInfinity,0);
+        }
+        public void Flash(double now) { flashUntil = now + RhythmUnityConfig.CalibrationFlashSeconds; }
+        public void Present(double time, int countedTaps)
+        {
+            int listenRemaining = Sakuya.Rhythm.CalibrationMath.ListenRemaining(time);
+            prompt.text = listenRemaining > 0 ?
+                string.Format(text.Get("calibrationListen"),listenRemaining) :
+                string.Format(text.Get("calibrationTap"),Sakuya.Rhythm.CalibrationMath.TapRemaining(countedTaps));
+            ring.color = time < flashUntil ? RhythmUnityConfig.Gold : RhythmUnityConfig.Ink;
+        }
+        public void Result(Sakuya.Rhythm.CalibrationResult result)
+        {
+            ring.gameObject.SetActive(false);
+            prompt.text = result.Success ? string.Format(text.Get("calibrationSuccess"),result.OffsetMs) : text.Get("calibrationFailure");
+            retry.transform.parent.gameObject.SetActive(true); back.transform.parent.gameObject.SetActive(true);
+        }
+        public void Hide() => root.gameObject.SetActive(false);
+    }
+
+}

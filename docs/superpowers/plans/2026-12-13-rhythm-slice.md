@@ -170,11 +170,24 @@
 
 ---
 
-### Task 6: Mac とスマホで遊ぶ
+### Task 6: iPhone と Mac で遊ぶ（2026-12-14 にスマホ先行へ変更）
 
 **Files:**
-- Modify: `Assets/Scripts/Editor/MobileBuildMenu.cs`（ビルドするシーンを `Rhythm.unity` に。Windows の書き出しのメニューを足す：`Tools/Sakuya/Build Windows`）
+- Modify: `Assets/Scripts/Editor/MobileBuildMenu.cs`、`Assets/Scripts/Unity/PlayerSettingsConfig.cs`
+- Create: Mac の書き出しのメニュー（`Tools/Sakuya/Build macOS`）、iOS の書き出しの後処理（Info.plist）
 
-- [ ] **Step 1:** Mac アプリを書き出して、齋藤さんが遊ぶ。ずれの補正の値を記録する。
-- [ ] **Step 2:** Android の APK を書き出して実機で遊ぶ（iPhone は Xcode が入ってから）。
-- [ ] **Step 3:** 遊んだ結果（ずれ、判定のきつさ、手触り、見た目）を `docs/RHYTHM-SPEC.md` の数値に反映し、次の段階（操作の種類を増やす、絵の描き直し）を決める。
+- [ ] **Step 1:** 書き出しのシーンを `Rhythm.unity` に、画面の向きを横に、iOS の対象を iPhone だけにする。フレームレートを 60 に固定する（iOS は何もしないと 30）。Info.plist に暗号化なし（`ITSAppUsesNonExemptEncryption = false`）を書く。Windows の書き出しは、Windows の部品が入っていないので Steam 版のときに回す。
+- [ ] **Step 2:** Mac アプリを書き出して、齋藤さんが遊ぶ。
+- [ ] **Step 3:** Xcode が入ったら iPhone 向けに書き出し、齋藤さんの iPhone で遊ぶ（無料の Apple ID で可）。ずれの補正の値、マナーモードで音が出るか、画面の切り欠きとの重なりを確かめる。
+- [ ] **Step 4:** 遊んだ結果を `docs/RHYTHM-SPEC.md` の数値に反映し、次の段階を決める。
+
+---
+
+## リリースまでの段取り（iPhone 1.0）
+
+1. 第 1 章の 2〜5 曲（齋藤さんが Mureka の商用プランで作る）と、その譜面・キャラ・新しい操作（連打、スライド、円スライド、触っちゃダメ）。曲ごとに、作る前に壁の洗い出しをする。
+2. アプリのアイコン（文字なしの絵）、App Store のスクショ（iPhone 6.9 インチ）、説明文（東方Projectの二次創作であることを明記）。
+3. Apple の開発者登録（個人、年 12,980 円）。バンドル ID を決めて App Store Connect に登録（**一度出したら変えられない**）。
+4. 早めの審査：1 曲の版を TestFlight の外部テストに出し、審査の反応を見る。審査メモには、東方Project 二次創作ガイドラインの URL と、「曲はすべて開発者本人が Mureka の商用プランで作った。タイトルの曲（フラワリングナイトのアレンジ）など原作曲のアレンジがあるものは、そう明記する（咲夜のテーマは原曲を元にしていない新曲）」ことを書く。
+5. TestFlight で友達に遊んでもらい、手触りを直す。
+6. 年齢区分、データの申告（1.0 は集めるデータなし）、審査に出して公開。

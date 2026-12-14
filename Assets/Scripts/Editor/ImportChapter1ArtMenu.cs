@@ -53,6 +53,12 @@ namespace Sakuya.Editor
             RhythmUnityConfig.CutinPath,
             RhythmUnityConfig.BandPath,
             RhythmUnityConfig.KeyVisualPath,
+            RhythmUnityConfig.SakuyaStandPath,
+            RhythmUnityConfig.RemiliaFaceNormalPath,
+            RhythmUnityConfig.PlaqueMainPath,
+            RhythmUnityConfig.PlaqueTagPath,
+            RhythmUnityConfig.FingerTapPath,
+            RhythmUnityConfig.FingerHoldPath,
         };
         [MenuItem("Tools/Sakuya/Import Chapter 1 Art")]
         public static void Import()
@@ -78,7 +84,8 @@ namespace Sakuya.Editor
                 string relative = path.Substring(RhythmUnityConfig.Chapter1ArtFolder.Length);
                 importer.maxTextureSize = relative.StartsWith("bg/",StringComparison.Ordinal) ||
                     relative.StartsWith("keyvisual/",StringComparison.Ordinal) ||
-                    relative.StartsWith("cutin/",StringComparison.Ordinal) ? 2048 : 1024;
+                    relative.StartsWith("cutin/",StringComparison.Ordinal) ||
+                    relative.StartsWith("card/",StringComparison.Ordinal) ? 2048 : 1024;
                 // Keep platform compression defaults/overrides untouched.
                 importer.SaveAndReimport();
             }

@@ -30,6 +30,30 @@ namespace Sakuya.Unity.Rhythm
             float height = size.y / RhythmUnityConfig.ScreenSize.y;
             image.uvRect = new Rect((1-width)/2,(1-height)/2,width,height);
         }
+        public void FitCover(RawImage image, float imageAspect)
+        {
+            var size = ((RectTransform)root.parent).rect.size;
+            float height = Mathf.Max(size.y,size.x / imageAspect);
+            image.rectTransform.pivot = RhythmUnityConfig.Center;
+            image.rectTransform.anchoredPosition = new Vector2(RhythmUnityConfig.ScreenSize.x / 2,-RhythmUnityConfig.ScreenSize.y / 2);
+            image.rectTransform.sizeDelta = new Vector2(height * imageAspect,height);
+            // Keep UVs inside the texture; the screen clips the centered overflow.
+            image.uvRect = new Rect(Vector2.zero,Vector2.one);
+        }
+        public void FitFullWidth(RectTransform band, Rect logicalRect)
+        {
+            float width = ((RectTransform)root.parent).rect.width;
+            band.pivot = RhythmUnityConfig.TopLeft;
+            band.anchoredPosition = new Vector2((RhythmUnityConfig.ScreenSize.x-width)/2,-logicalRect.y);
+            band.sizeDelta = new Vector2(width,logicalRect.height);
+        }
+        public void FitViewport(RectTransform rect)
+        {
+            var size = ((RectTransform)root.parent).rect.size;
+            rect.pivot = RhythmUnityConfig.TopLeft;
+            rect.anchoredPosition = new Vector2((RhythmUnityConfig.ScreenSize.x-size.x)/2,(size.y-RhythmUnityConfig.ScreenSize.y)/2);
+            rect.sizeDelta = size;
+        }
         public static RectTransform CreateRoot(Transform canvas)
         {
             var root = new GameObject("Logical1920x1080",typeof(RectTransform)).GetComponent<RectTransform>();

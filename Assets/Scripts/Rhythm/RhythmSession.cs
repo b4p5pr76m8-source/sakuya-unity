@@ -15,6 +15,7 @@ namespace Sakuya.Rhythm
         private readonly double[] feverStarts, feverEnds;
         private readonly bool[] frozen;
         public int FeverGauge { get; private set; }
+        public int TimeStopCount { get; private set; }
         public double Accuracy => PerfectCount + GoodCount + MissCount == 0 ? 0 :
             (PerfectCount + GoodCount * RhythmConfig.GoodAccuracyWeight) / (PerfectCount + GoodCount + MissCount);
         public Rank? FinalRank => !Finished || Failed ? (Rank?)null :
@@ -145,6 +146,7 @@ namespace Sakuya.Rhythm
                 Judgement result = Judge.Of(input.Time - target.CloseTime)!.Value;
                 if (target.Kind == NoteKind.Hold && result != Judgement.Miss)
                 {
+                    events.Add(new JudgeEvent(target.Id,result,target.X,target.Y,JudgeEventKind.HoldStarted));
                     target.Status = NoteStatus.Holding;
                     target.Result = result;
                     target.HoldingPointerId = input.PointerId;
@@ -211,6 +213,7 @@ namespace Sakuya.Rhythm
         private void StartFever(int section)
         {
             frozen[section] = true;
+            TimeStopCount++;
             FeverGauge = 0;
             foreach (Note note in notes)
             {

@@ -16,6 +16,8 @@ namespace Sakuya.Rhythm
     {
         // Normal notes per beat, including planned holds. Restrictions take priority.
         public double Density;
+        // Maximum number of notes in a half-beat run; 0 and 1 both forbid pairs.
+        public int MaxHalfBeatRun;
     }
 
     public sealed class ChartDraftPlan
@@ -53,14 +55,22 @@ namespace Sakuya.Rhythm
             var normals = plan.CirnoBeats.Select(b => new ChartEvent {
                 beat = b, kind = "cirno", x = RhythmConfig.TasselX, y = RhythmConfig.TasselY
             }).ToList();
-            foreach (var section in plan.Sections)
+            if (!RunsAllowed(normals.Select(e => e.beat), plan))
+                throw new ArgumentException("Planned holds exceed the half-beat run limit.", nameof(plan));
+            foreach (var section in plan.Sections.OrderBy(s => s.StartBeat))
             {
                 int target = (int)Math.Round((section.EndBeat - section.StartBeat) * section.Density, MidpointRounding.AwayFromZero);
                 int holds = normals.Count(e => e.kind == "cirno" && Contains(section, e.beat));
                 var candidates = HalfBeats(section.StartBeat, section.EndBeat).Where(b =>
                     !ForbiddenNormal(plan, b) && !plan.CirnoBeats.Any(h => b >= h && b < h + RhythmConfig.HoldBeats));
-                foreach (double beat in Ranked(candidates, strength).Take(Math.Max(0, target - holds)))
+                int remaining = Math.Max(0, target - holds);
+                foreach (double beat in Ranked(candidates, strength))
+                {
+                    if (remaining == 0) break;
+                    if (!RunsAllowed(normals.Select(e => e.beat).Append(beat), plan)) continue;
                     normals.Add(new ChartEvent { beat = beat, kind = "dish" });
+                    remaining--;
+                }
             }
             normals = normals.OrderBy(e => e.beat).ToList();
             PlaceDishes(normals, strength);
@@ -91,7 +101,25 @@ namespace Sakuya.Rhythm
         }
 
         private static IEnumerable<double> Ranked(IEnumerable<double> beats, double[] strength) => beats
-            .OrderByDescending(b => Accent(strength, b)).ThenBy(b => b % 1 != 0).ThenBy(b => b);
+            .OrderByDescending(b => Accent(strength, b) + (b % 1 == 0 ? RhythmConfig.DraftOnBeatBonus : 0))
+            .ThenBy(b => b % 1 != 0).ThenBy(b => b);
+
+        // Check every run endpoint: inserting an earlier candidate can also extend a
+        // run into a later section or an already planned hold.
+        private static bool RunsAllowed(IEnumerable<double> beats, ChartDraftPlan plan)
+        {
+            double? previous = null;
+            int run = 1;
+            foreach (double beat in beats.OrderBy(b => b))
+            {
+                run = previous.HasValue && Math.Abs(beat - previous.Value - RhythmConfig.HalfBeat) < RhythmConfig.BeatTolerance
+                    ? run + 1 : 1;
+                var section = plan.Sections.First(s => Contains(s, beat));
+                if (run > Math.Max(1, section.MaxHalfBeatRun)) return false;
+                previous = beat;
+            }
+            return true;
+        }
         private static double Accent(double[] strength, double beat)
         {
             int index = (int)Math.Round(beat * RhythmConfig.DraftSamplesPerBeat);
@@ -114,7 +142,7 @@ namespace Sakuya.Rhythm
                     throw new ArgumentException("Invalid half-open range.", nameof(plan));
             var sections = plan.Sections.OrderBy(s => s.StartBeat).ToArray();
             for (int i = 0; i < sections.Length; i++)
-                if (!Finite(sections[i].Density) || sections[i].Density < 0 || sections[i].Density > 1 / RhythmConfig.HalfBeat ||
+                if (!Finite(sections[i].Density) || sections[i].Density < 0 || sections[i].Density > 1 / RhythmConfig.HalfBeat || sections[i].MaxHalfBeatRun < 0 ||
                     (i > 0 && sections[i - 1].EndBeat > sections[i].StartBeat))
                     throw new ArgumentException("Invalid density or overlapping sections.", nameof(plan));
             // Validate fever windows before indexing their samples.

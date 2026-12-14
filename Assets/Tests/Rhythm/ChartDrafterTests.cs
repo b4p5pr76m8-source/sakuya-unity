@@ -8,13 +8,78 @@ namespace Sakuya.Rhythm.Tests
     [TestFixture]
     public class ChartDrafterTests
     {
-        private static ChartDraftSection Section(double start, double end, double density) =>
-            new ChartDraftSection { StartBeat = start, EndBeat = end, Density = density };
+        private static ChartDraftSection Section(double start, double end, double density, int maxHalfBeatRun = int.MaxValue) =>
+            new ChartDraftSection { StartBeat = start, EndBeat = end, Density = density, MaxHalfBeatRun = maxHalfBeatRun };
         private static ChartDraftPlan Plan(params ChartDraftSection[] sections) => new ChartDraftPlan {
             Bpm = 146, OffsetSeconds = 0.403, LengthBeats = 64, Sections = sections };
         private static double[] Accents(int length = 64) => Enumerable.Range(0, length * 4).Select(i => (i % 11) / 10.0).ToArray();
         private static string[] Snapshot(ChartData chart) => chart.events.Select(e =>
             FormattableString.Invariant($"{e.beat}:{e.kind}:{e.x}:{e.y}")).ToArray();
+
+        [Test]
+        public void Draft_on_beat_bonus_outweighs_a_slightly_stronger_offbeat()
+        {
+            var strength = new double[64 * 4];
+            strength[4] = 0.5; strength[2] = 0.55;
+            var chart = ChartDrafter.Draft(strength, Plan(Section(0, 2, 0.5, 1)));
+            Assert.That(chart.events.Select(e => e.beat), Is.EqualTo(new[] { 1.0 }));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Draft_limits_half_beat_runs_including_holds(int limit)
+        {
+            var plan = Plan(Section(0, 64, 2, limit));
+            plan.CirnoBeats = new[] { 20.0, 40.0 };
+            var chart = ChartDrafter.Draft(Accents(), plan);
+            Assert.That(chart.events.Count(e => e.kind == "cirno"), Is.EqualTo(2));
+            int run = 1;
+            for (int i = 1; i < chart.events.Length; i++)
+            {
+                double gap = chart.events[i].beat - chart.events[i - 1].beat;
+                run = gap == 0.5 ? run + 1 : 1;
+                Assert.That(run, Is.LessThanOrEqualTo(Math.Max(1, limit)));
+                if (limit <= 1) Assert.That(gap, Is.GreaterThanOrEqualTo(1));
+            }
+            Assert.That(Snapshot(chart), Is.EqualTo(Snapshot(ChartDrafter.Draft(Accents(), plan))));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Draft_checks_later_section_limit_even_when_inserting_before_a_hold(bool reverseSections)
+        {
+            var sections = new[] { Section(0, 2, 2, 2), Section(2, 6, 0.25, 1) };
+            var plan = Plan(reverseSections ? sections.Reverse().ToArray() : sections);
+            plan.CirnoBeats = new[] { 2.0 };
+            var strength = new double[64 * 4];
+            strength[6] = 1; // Would precede the already planned hold by half a beat.
+            var chart = ChartDrafter.Draft(strength, plan);
+            Assert.That(chart.events.Any(e => e.beat == 1.5), Is.False);
+            Assert.That(chart.events.Where(e => e.beat < 2).Count(), Is.LessThan(4));
+            Assert.That(chart.events.Count(e => e.beat >= 2), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Draft_uses_later_section_limit_for_a_run_crossing_the_boundary()
+        {
+            var plan = Plan(Section(0, 1, 1, 1), Section(1, 3, 2, 2));
+            var strength = new double[64 * 4];
+            strength[2] = 1; strength[4] = 0.8; strength[6] = 0.7;
+            var chart = ChartDrafter.Draft(strength, plan);
+            Assert.That(chart.events.Any(e => e.beat == 0.5), Is.True);
+            Assert.That(chart.events.Any(e => e.beat == 1), Is.True);
+            Assert.That(chart.events.Any(e => e.beat == 1.5), Is.False);
+        }
+
+        [Test]
+        public void Draft_rejects_a_candidate_that_joins_two_selected_notes_into_a_triple()
+        {
+            var strength = new double[64 * 4];
+            strength[0] = 1; strength[4] = 0.9; strength[2] = 0.85;
+            var chart = ChartDrafter.Draft(strength, Plan(Section(0, 1.5, 2, 2)));
+            Assert.That(chart.events.Select(e => e.beat), Is.EqualTo(new[] { 0.0, 1.0 }));
+        }
 
         [Test]
         public void Draft_is_deterministic()

@@ -115,6 +115,174 @@
     {
       "key": "disclaimer",
       "value": "東方Projectの二次創作です"
+    },
+    {
+      "key": "calibrationTitle",
+      "value": "タイミング合わせ"
+    },
+    {
+      "key": "calibrationListen",
+      "value": "まず音を聞いてね（{0}）"
+    },
+    {
+      "key": "calibrationTap",
+      "value": "音に合わせてタップしてね（あと {0} 回）"
+    },
+    {
+      "key": "calibrationSuccess",
+      "value": "{0:+0;-0;0} ms に合わせたよ"
+    },
+    {
+      "key": "calibrationFailure",
+      "value": "うまく測れなかったよ"
+    },
+    {
+      "key": "calibrationBack",
+      "value": "戻る"
+    },
+    {
+      "key": "episodeNumber",
+      "value": "第一夜"
+    },
+    {
+      "key": "episodeTitle",
+      "value": "咲夜、参ります"
+    },
+    {
+      "key": "episodeLine",
+      "value": "咲夜、今夜の晩餐も完璧にね？"
+    },
+    {
+      "key": "howTo",
+      "value": "遊び方"
+    },
+    {
+      "key": "previous",
+      "value": "前へ"
+    },
+    {
+      "key": "next",
+      "value": "次へ"
+    },
+    {
+      "key": "close",
+      "value": "閉じる"
+    },
+    {
+      "key": "closeSymbol",
+      "value": "×"
+    },
+    {
+      "key": "howToDish",
+      "value": "料理の皿"
+    },
+    {
+      "key": "howToCirno",
+      "value": "チルノ"
+    },
+    {
+      "key": "howToWatch",
+      "value": "時止め"
+    },
+    {
+      "key": "howToDishBody",
+      "value": "妖精メイドが転んで料理が飛んでくる！ 外の輪が縮んで、内の輪に重なった瞬間にタップ"
+    },
+    {
+      "key": "howToCirnoBody",
+      "value": "チルノが窓を凍らせに来たら、カーテンの印を閉まるまで押し続けて！"
+    },
+    {
+      "key": "howToWatchBody",
+      "value": "うまく叩くとゲージがたまる。満タンでサビに懐中時計が出たらタップ。時が止まって、ボーナスの印が出るよ"
+    },
+    {
+      "key": "howToCalibrationHint",
+      "value": "ずれを感じたら、タイトルの『タイミング合わせ』で直せるよ"
+    },
+    {
+      "key": "chapter1",
+      "value": "第一章"
+    },
+    {
+      "key": "night1",
+      "value": "第一夜"
+    },
+    {
+      "key": "night2",
+      "value": "第二夜"
+    },
+    {
+      "key": "night3",
+      "value": "第三夜"
+    },
+    {
+      "key": "night4",
+      "value": "第四夜"
+    },
+    {
+      "key": "night5",
+      "value": "第五夜"
+    },
+    {
+      "key": "nightLocked",
+      "value": "？？？"
+    },
+    {
+      "key": "nightHeading",
+      "value": "{0}　{1}"
+    },
+    {
+      "key": "night1Synopsis",
+      "value": "今宵はお嬢様の晩餐会。妖精メイドたちがまた料理をひっくり返しそうですわ……。まあ、問題ありません。時間を止めれば、すべては完璧に。――咲夜、参ります"
+    },
+    {
+      "key": "nightClearCondition",
+      "value": "クリア条件：ごきげんを 0 にせず最後まで"
+    },
+    {
+      "key": "achievements",
+      "value": "実績"
+    },
+    {
+      "key": "achievementClear",
+      "value": "クリア"
+    },
+    {
+      "key": "achievementFullCombo",
+      "value": "フルコンボ"
+    },
+    {
+      "key": "achievementRankS",
+      "value": "評価 S"
+    },
+    {
+      "key": "achievementTimeStops",
+      "value": "時止めを 2 回成功"
+    },
+    {
+      "key": "achievementEarned",
+      "value": "★　{0}"
+    },
+    {
+      "key": "achievementUnearned",
+      "value": "☆　{0}"
+    },
+    {
+      "key": "achievementNew",
+      "value": "実績達成！　{0}"
+    },
+    {
+      "key": "nightBack",
+      "value": "もどる"
+    },
+    {
+      "key": "nightStart",
+      "value": "スタート"
+    },
+    {
+      "key": "selectNight",
+      "value": "夜を選ぶ"
     }
   ]
 }

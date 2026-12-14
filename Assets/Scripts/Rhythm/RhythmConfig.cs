@@ -3,6 +3,8 @@ namespace Sakuya.Rhythm
 {
     public static class RhythmConfig
     {
+        public const int HowToPageCount = 3;
+        public const int AchievementTimeStopCount = 2;
         public const int FeverGaugeMax = 16;
         public const double FeverCutInBeats = 1, FeverFrozenBeats = 8;
         public const double FeverSectionBeats = FeverCutInBeats + FeverFrozenBeats;
@@ -16,8 +18,8 @@ namespace Sakuya.Rhythm
         public const double HalfBeat = 0.5, BeatTolerance = 0.000001, FeverRecoveryBeats = 6;
         public const double ScreenWidth = 1920, ScreenHeight = 1080;
         public const double NoteLeadBeats = 4, ApproachRadius = 270, TargetRadius = 72, HitRadius = 130;
-        public const double PerfectWindow = 0.07, GoodWindow = 0.15, MissWindow = 0.25;
-        public const int InitialMood = 100, DishMissPenalty = 8, CirnoMissPenalty = 25;
+        public const double PerfectWindow = 0.08, GoodWindow = 0.18, MissWindow = 0.25;
+        public const int InitialMood = 100, DishMissPenalty = 5, CirnoMissPenalty = 15;
         public const int PerfectScore = 300, GoodScore = 200;
         public const double HoldBeats = 2, DishLeadBeats = 6, StumbleLeadBeats = 2;
         public const double FloorY = 960, WindowX = 175, WindowY = 460, TasselX = 344, TasselY = 735;
@@ -29,6 +31,7 @@ namespace Sakuya.Rhythm
         public const double DraftStrongAccent = 0.6, DraftMinTravel = 300, DraftMaxTravel = 700;
         public const double DraftFlowRadius = 250, DraftLeftCircleX = 550, DraftRightCircleX = 1370, DraftCircleY = 500;
         public const double DraftBonusRadius = 240;
+        public const double DraftOnBeatBonus = 0.1;
         // Provisional motion values, in logical screen pixels (origin at upper left).
         public const double FairyOffscreenMargin = 120, FairyWalkY = FloorY;
         public const double FairyStumbleOffset = 260, FairyStumbleMinX = 120, FairyStumbleMaxX = 1800;
@@ -44,7 +47,10 @@ namespace Sakuya.Rhythm
         public const double DefaultBpm = 146, DefaultOffsetSeconds = 0.403;
         public const int DefaultLengthBeats = 412;
         public const double GoodAccuracyWeight = 0.6, RankS = 0.95, RankA = 0.85, RankB = 0.70;
-        public const int DefaultCalibrationMs = 0, MinCalibrationMs = -200, MaxCalibrationMs = 200, CalibrationStepMs = 10;
+        public const int DefaultCalibrationMs = 0, MinCalibrationMs = -300, MaxCalibrationMs = 300, CalibrationStepMs = 10;
+        public const double CalibrationBpm = 146, CalibrationMaxDistanceBeats = 0.5;
+        public const int CalibrationClickCount = 12, CalibrationListenCount = 4, CalibrationMinTaps = 5;
+        public const int CalibrationTapCount = CalibrationClickCount - CalibrationListenCount;
         public const double SuccessFlashSeconds = 0.12, PunishmentSeconds = 1;
     }
 }
