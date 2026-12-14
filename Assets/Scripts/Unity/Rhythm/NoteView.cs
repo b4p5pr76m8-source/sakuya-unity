@@ -50,10 +50,16 @@ namespace Sakuya.Unity.Rhythm
             foreach (var n in session.Notes)
             {
                 if ((n.Status != NoteStatus.Pending && n.Status != NoteStatus.Holding) || songTime < n.AppearTime) continue;
-                float target = n.Kind == NoteKind.Watch ? (float)RhythmConfig.WatchTargetRadius :
-                    n.Kind == NoteKind.Bonus ? RhythmUnityConfig.BonusRadius : (float)RhythmConfig.TargetRadius;
-                Color c = n.Kind == NoteKind.Bonus ? RhythmUnityConfig.Bonus : RhythmUnityConfig.Gold;
+                float target = n.Kind == NoteKind.Watch ? (float)RhythmConfig.WatchTargetRadius : (float)RhythmConfig.TargetRadius;
+                Color c = RhythmUnityConfig.Gold;
                 Vector2 p = new Vector2((float)n.X,-(float)n.Y);
+                if (n.Kind == NoteKind.Watch)
+                {
+                    float glow = (float)NoteVisualMath.Progress(songTime,n.AppearTime,n.CloseTime);
+                    Color halo = RhythmUnityConfig.Gold; halo.a = glow*RhythmUnityConfig.WatchGlowAlpha;
+                    Ring(vh,p,target+RhythmUnityConfig.WatchGlowWidth/2,RhythmUnityConfig.WatchGlowWidth,halo);
+                    c = Color.Lerp(c,Color.white,glow);
+                }
                 Ring(vh,p,target,RhythmUnityConfig.RingWidth,RhythmUnityConfig.White);
                 Ring(vh,p,(float)NoteVisualMath.Radius(n,songTime,target),RhythmUnityConfig.RingWidth,c);
                 if (n.Kind == NoteKind.Hold)

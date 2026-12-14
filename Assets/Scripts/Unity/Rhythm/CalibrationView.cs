@@ -31,22 +31,26 @@ namespace Sakuya.Unity.Rhythm
         public void Begin()
         {
             root.gameObject.SetActive(true); root.SetAsLastSibling(); flashUntil = double.NegativeInfinity;
-            retry.transform.parent.gameObject.SetActive(false); back.transform.parent.gameObject.SetActive(false);
-            ring.gameObject.SetActive(true); Present(double.NegativeInfinity,0);
+            retry.transform.parent.gameObject.SetActive(false); back.transform.parent.gameObject.SetActive(true);
+            ring.gameObject.SetActive(true); Present(double.NegativeInfinity,Sakuya.Rhythm.CalibrationMath.Estimate(Array.Empty<double>()));
         }
         public void Flash(double now) { flashUntil = now + RhythmUnityConfig.CalibrationFlashSeconds; }
-        public void Present(double time, int countedTaps)
+        public bool IsBackInput(double x, double y)
         {
-            int listenRemaining = Sakuya.Rhythm.CalibrationMath.ListenRemaining(time);
-            prompt.text = listenRemaining > 0 ?
-                string.Format(text.Get("calibrationListen"),listenRemaining) :
-                string.Format(text.Get("calibrationTap"),Sakuya.Rhythm.CalibrationMath.TapRemaining(countedTaps));
+            Rect bounds = RhythmUnityConfig.CalibrationBack;
+            bounds.position += RhythmUnityConfig.CalibrationPanel.position;
+            return bounds.Contains(new Vector2((float)x,(float)y));
+        }
+        public void Present(double time, Sakuya.Rhythm.CalibrationResult result)
+        {
+            prompt.text = result.IsWaitingForFirstTap ? text.Get("calibrationReady") :
+                string.Format(text.Get("calibrationTap"),result.RemainingTaps);
             ring.color = time < flashUntil ? RhythmUnityConfig.Gold : RhythmUnityConfig.Ink;
         }
         public void Result(Sakuya.Rhythm.CalibrationResult result)
         {
             ring.gameObject.SetActive(false);
-            prompt.text = result.Success ? string.Format(text.Get("calibrationSuccess"),result.OffsetMs) : text.Get("calibrationFailure");
+            prompt.text = string.Format(text.Get("calibrationSuccess"),result.OffsetMs);
             retry.transform.parent.gameObject.SetActive(true); back.transform.parent.gameObject.SetActive(true);
         }
         public void Hide() => root.gameObject.SetActive(false);

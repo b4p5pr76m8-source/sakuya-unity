@@ -8,15 +8,18 @@ namespace Sakuya.Unity.Rhythm
     {
         private readonly SongTimeSmoother smoother = new SongTimeSmoother();
         private double start, pausedTotal, pauseStart, offset, automaticLatency;
-        private bool started, appPaused, focused = true;
+        private bool started, appPaused, manuallyPaused, focused = true;
         public bool IsPaused { get; private set; }
         public double Current { get; private set; }
         public event Action<bool>? PauseChanged;
+        public event Action? ApplicationInterrupted;
+        public bool IsApplicationPaused => appPaused || !focused;
+        public void SetManualPaused(bool value) { manuallyPaused = value; RefreshPause(); }
         public void Begin(double dspStart, int offsetMs, double automaticLatencySeconds)
         {
             automaticLatency = automaticLatencySeconds;
             start = dspStart; offset = offsetMs; pausedTotal = 0; started = true;
-            IsPaused = appPaused || !focused;
+            IsPaused = IsApplicationPaused || manuallyPaused;
             pauseStart = UnityEngine.AudioSettings.dspTime;
             smoother.Reset();
             Current = SongTimeMath.SongTime(pauseStart,start,0,offset,automaticLatency); Sample();
@@ -29,11 +32,13 @@ namespace Sakuya.Unity.Rhythm
             if (IsPaused) return Current;
             return Current = smoother.Update(raw, Time.realtimeSinceStartupAsDouble);
         }
-        private void OnApplicationPause(bool value) { appPaused = value; RefreshPause(); }
-        private void OnApplicationFocus(bool value) { focused = value; RefreshPause(); }
+        private void OnApplicationPause(bool value)
+        { appPaused = value; RefreshPause(); if (value) ApplicationInterrupted?.Invoke(); }
+        private void OnApplicationFocus(bool value)
+        { focused = value; RefreshPause(); if (!value) ApplicationInterrupted?.Invoke(); }
         private void RefreshPause()
         {
-            bool value = appPaused || !focused;
+            bool value = IsApplicationPaused || manuallyPaused;
             if (value == IsPaused) return;
             double now = UnityEngine.AudioSettings.dspTime;
             if (value) { Sample(); pauseStart = now; }

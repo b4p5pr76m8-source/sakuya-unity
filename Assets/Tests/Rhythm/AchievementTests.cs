@@ -74,10 +74,10 @@ namespace Sakuya.Rhythm.Tests
             Assert.That(session.TimeStopCount,Is.EqualTo(2));
             Assert.That(RhythmAchievements.Evaluate(session),Is.EqualTo(NightAchievement.TwoTimeStops));
         }
-        [Test] public void Missed_bonus_and_watch_do_not_break_full_combo_or_S()
+        [Test] public void Unused_bonus_and_missed_watch_do_not_break_full_combo_or_S()
         {
             var session = Play(Chart(),1);
-            Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Bonus && n.Status == NoteStatus.Missed),Is.True);
+            Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Bonus),Is.False);
             Assert.That(session.Notes.Any(n => n.Kind == NoteKind.Watch && n.Status == NoteStatus.Missed),Is.True);
             Assert.That(session.MissCount,Is.EqualTo(0));
             Assert.That(RhythmAchievements.Evaluate(session),Is.EqualTo(NightAchievement.Clear | NightAchievement.FullCombo | NightAchievement.RankS));

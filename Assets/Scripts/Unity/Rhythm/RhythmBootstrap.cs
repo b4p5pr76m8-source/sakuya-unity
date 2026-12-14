@@ -29,16 +29,19 @@ namespace Sakuya.Unity.Rhythm
         private int offset;
         private CalibrationView calibration = null!;
         private readonly List<double> calibrationTaps = new List<double>();
-        private double[] calibrationClicks = Array.Empty<double>();
         private bool calibrating, calibrationRunning;
         private bool ended = true;
         private TroubleView troubles = null!;
         private SakuyaFlashView flashes = null!;
+        private FinaleView finale = null!;
         private FeverView feverView = null!;
         private TitleView title = null!;
         private EpisodeCardView episode = null!;
         private NightDetailsView nightDetails = null!;
         private HowToView howTo = null!;
+        private PauseView pauseView = null!;
+        private readonly PauseCountdown pauseCountdown = new PauseCountdown();
+        private double countdownSample;
         private RhythmScreenFlow flow = null!;
         private RectTransform hudRoot = null!;
         public void Configure(Camera camera, AudioClip music, AudioClip titleMusic, TextAsset chart, TextAsset text, TMP_FontAsset font, RhythmArt art)
@@ -73,11 +76,13 @@ namespace Sakuya.Unity.Rhythm
             troubles = new TroubleView(room,art,feverView.RoomMaterial);
             flashes = new SakuyaFlashView(root,room.Outside,art,feverView.RoomMaterial);
             var noteRect = RhythmUiFactory.Rect(root,"Notes",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize));
+            finale = new FinaleView(root,ui,text,art);
             feverView.PlaceOverlayBefore(noteRect);
+            noteRect.SetAsLastSibling();
             noteRect.gameObject.AddComponent<CanvasRenderer>();
             notes = noteRect.gameObject.AddComponent<NoteView>(); notes.Initialize(ui,text);
             hudRoot = RhythmVisualUi.Layer(root,"Hud");
-            hud = gameObject.AddComponent<RhythmHud>(); hud.Initialize(hudRoot,ui,text);
+            hud = gameObject.AddComponent<RhythmHud>(); hud.Initialize(hudRoot,ui,text,art);
             cutinRoot.SetAsLastSibling();
             flow = new RhythmScreenFlow(PlayerPrefs.GetInt(RhythmUnityConfig.HowToSeenKey,0) != 0);
             title = new TitleView(root,ui,text,art,OpenEpisode,BeginCalibration);
@@ -85,10 +90,13 @@ namespace Sakuya.Unity.Rhythm
             nightDetails = new NightDetailsView(root,ui,text,art,OpenEpisode,Retry,OpenHowTo);
             howTo = new HowToView(root,ui,text,art,CloseHowTo);
             calibration = new CalibrationView(root,ui,text,BeginCalibration,ShowTitle);
+            pauseView = new PauseView(root,ui,text,PauseSong,ContinueSong,RetryPausedSong,LeavePausedSong);
             Canvas.ForceUpdateCanvases();
             space = new RhythmScreenSpace(root); room.Fit(space); title.Fit(space); episode.Fit(space); nightDetails.Fit(space); howTo.Fit(space);
-            pointers = new PointerSource(space,clock);
+            pauseView.Fit(space);
+            pointers = new PointerSource(space,clock,(x,y) => pauseView.BlocksInput(x,y));
             clock.PauseChanged += PauseChanged;
+            clock.ApplicationInterrupted += ApplicationInterrupted;
             ShowTitle();
         }
         private void OpenEpisode()
@@ -97,7 +105,8 @@ namespace Sakuya.Unity.Rhythm
             if (flow.Screen != RhythmScreen.Episode) return;
             audioPlayer.PlayTitleMusic();
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); hud.HideResult();
-            troubles.Clear(); flashes.Clear(); feverView.Clear(); room.Present(0);
+            ClearPause();
+            troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); room.Present(0);
             hudRoot.gameObject.SetActive(false); nightDetails.Hide(); title.Show(false); episode.Show(true);
             episode.SetHowToOpen(flow.HowToOpen);
             if (flow.HowToOpen) howTo.Show();
@@ -124,13 +133,14 @@ namespace Sakuya.Unity.Rhythm
         private void Retry()
         {
             if (!flow.StartSong()) return;
+            ended = true; audioPlayer.Stop(); ClearPause();
             audioPlayer.StopTitleMusic();
             episode.Show(false); nightDetails.Hide(); howTo.Hide();
             calibration.Hide(); calibrating = false;
             ended = false; pointers!.Reset(); notes.Clear(); hud.HideResult();
             title.Show(false); hudRoot.gameObject.SetActive(true);
-            troubles.Clear(); flashes.Clear(); feverView.Clear(); room.Present(0);
-            session = new RhythmSession(chart,RhythmUnityConfig.Seed);
+            troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); room.Present(0);
+            session = new RhythmSession(chart,RhythmUnityConfig.Seed,flow.SelectedNight!.ChargeCombo);
             double latency = AudioOutputLatency.Measure();
             clock.Begin(audioPlayer.Play(),offset,latency);
             if (clock.IsPaused) audioPlayer.SetPaused(true);
@@ -142,7 +152,8 @@ namespace Sakuya.Unity.Rhythm
             flow.ShowTitle(); episode.Show(false); nightDetails.Hide(); howTo.Hide();
             calibrating = calibrationRunning = false; calibration.Hide();
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); hud.HideResult();
-            troubles.Clear(); flashes.Clear(); feverView.Clear(); room.Present(0);
+            ClearPause();
+            troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); room.Present(0);
             hudRoot.gameObject.SetActive(false); title.Show(true);
             audioPlayer.PlayTitleMusic();
         }
@@ -150,6 +161,7 @@ namespace Sakuya.Unity.Rhythm
         {
             if (ui == null) return;
             room.Fit(space); title.Fit(space); episode.Fit(space); nightDetails.Fit(space); howTo.Fit(space); RhythmScreenSpace.FitCamera(stageCamera);
+            pauseView.Fit(space); hud.Fit(space);
             episode.Present();
             if (calibrating)
             {
@@ -157,6 +169,7 @@ namespace Sakuya.Unity.Rhythm
                 else pointers!.Take();
                 return;
             }
+            UpdatePause();
             if (ended || clock.IsPaused) { pointers!.Take(); return; }
             double time = clock.Sample();
             session.Step(time,pointers!.Take());
@@ -167,10 +180,12 @@ namespace Sakuya.Unity.Rhythm
                 notes.Judge(e,time); troubles.Judge(session,chart,e,time); flashes.Judge(session,e,time);
             }
             troubles.Present(session,chart,time); flashes.Present(session.WorldTime(time)); feverView.Present(session,time);
+            finale.Present(session,time,space);
             room.Present(feverView.FrozenAmount); notes.Present(session,time); hud.Present(session,BeatMath.SecondsToBeat(chart,time),time); audioPlayer.Present(session,chart,time);
             if (!session.Finished && !session.Failed) return;
             ended = true; pointers.Reset(); audioPlayer.Stop(); notes.Clear();
-            feverView.Clear(); room.Present(0); flashes.Clear();
+            ClearPause();
+            feverView.Clear(); finale.Clear(); room.Present(0); flashes.Clear();
             flow.FinishSong();
             var earned = RhythmAchievements.Evaluate(session);
             var recorded = NightAchievementStore.Record(flow.SelectedNight!.Id,earned);
@@ -181,7 +196,7 @@ namespace Sakuya.Unity.Rhythm
             audioPlayer.StopTitleMusic();
             ended = true; calibrating = calibrationRunning = true;
             title.Show(false); hudRoot.gameObject.SetActive(false); hud.HideResult();
-            pointers!.Reset(); calibrationTaps.Clear(); calibrationClicks = CalibrationMath.MeasurementClicks();
+            pointers!.Reset(); calibrationTaps.Clear();
             double latency = AudioOutputLatency.Measure();
             clock.Begin(audioPlayer.PlayMetronome(),RhythmConfig.DefaultCalibrationMs,latency);
             calibration.Begin();
@@ -192,20 +207,17 @@ namespace Sakuya.Unity.Rhythm
             double time = clock.Sample();
             foreach (var input in pointers!.Take())
             {
-                if (input.Phase != PointerPhase.Down) continue;
+                if (input.Phase != PointerPhase.Down || calibration.IsBackInput(input.X,input.Y)) continue;
                 calibration.Flash(time);
-                if (CalibrationMath.IsMeasurementTime(input.Time)) calibrationTaps.Add(input.Time);
+                if (CalibrationMath.TryGetDelta(input.Time,out _)) calibrationTaps.Add(input.Time);
                 if (CalibrationMath.TapRemaining(calibrationTaps.Count) == 0) break;
             }
-            calibration.Present(time,calibrationTaps.Count);
-            if (!CalibrationMath.IsFinished(time,calibrationTaps.Count)) return;
+            var result = CalibrationMath.Estimate(calibrationTaps);
+            calibration.Present(time,result);
+            if (!result.IsComplete) return;
             calibrationRunning = false; audioPlayer.Stop(); pointers.Reset();
-            var result = CalibrationMath.Estimate(calibrationClicks,calibrationTaps);
-            if (result.Success)
-            {
-                offset = result.OffsetMs;
-                PlayerPrefs.SetInt(RhythmUnityConfig.CalibrationKey,offset); PlayerPrefs.Save();
-            }
+            offset = result.OffsetMs;
+            PlayerPrefs.SetInt(RhythmUnityConfig.CalibrationKey,offset); PlayerPrefs.Save();
             calibration.Result(result);
         }
         private void ChangeOffset(int delta)
@@ -213,6 +225,35 @@ namespace Sakuya.Unity.Rhythm
             offset = Mathf.Clamp(offset+delta,RhythmConfig.MinCalibrationMs,RhythmConfig.MaxCalibrationMs);
             PlayerPrefs.SetInt(RhythmUnityConfig.CalibrationKey,offset); PlayerPrefs.Save(); hud.SetOffset(offset);
         }
+        private void PauseSong()
+        {
+            if (ended || calibrating || clock.Current < 0) return;
+            pauseCountdown.Pause(); clock.SetManualPaused(true);
+            pointers!.Take(); pauseView.Present(true,pauseCountdown);
+        }
+        private void ContinueSong()
+        {
+            if (clock.IsApplicationPaused) return;
+            pauseCountdown.Continue(); countdownSample = Time.realtimeSinceStartupAsDouble;
+            pauseView.Present(true,pauseCountdown);
+        }
+        private void UpdatePause()
+        {
+            if (pauseCountdown.IsCountingDown && !clock.IsApplicationPaused)
+            {
+                double now = Time.realtimeSinceStartupAsDouble;
+                pauseCountdown.Advance(now-countdownSample); countdownSample = now;
+                if (!pauseCountdown.IsPaused) clock.SetManualPaused(false);
+            }
+            pauseView.Present(!ended && clock.Current >= 0,pauseCountdown);
+        }
+        private void ClearPause()
+        { pauseCountdown.Reset(); pauseView.Hide(); clock.SetManualPaused(false); }
+        private void RetryPausedSong()
+        { flow.FinishSong(); Retry(); }
+        private void LeavePausedSong()
+        { flow.FinishSong(); OpenEpisode(); }
+        private void ApplicationInterrupted() => PauseSong();
         private void PauseChanged(bool value)
         {
             audioPlayer.SetTitleMusicPaused(value);
@@ -228,7 +269,8 @@ namespace Sakuya.Unity.Rhythm
         }
         private void OnDestroy()
         {
-            if (clock != null) clock.PauseChanged -= PauseChanged;
+            if (clock != null)
+            { clock.PauseChanged -= PauseChanged; clock.ApplicationInterrupted -= ApplicationInterrupted; }
             pointers?.Dispose(); feverView?.Dispose(); ui?.Dispose();
         }
     }

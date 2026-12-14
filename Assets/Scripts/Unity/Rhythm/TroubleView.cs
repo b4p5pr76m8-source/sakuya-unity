@@ -113,7 +113,8 @@ namespace Sakuya.Unity.Rhythm
                 var center = Motion.CenterForPalm(d.x,d.y,palmX,palm.y,RhythmUnityConfig.CharacterCanvasSize,RhythmUnityConfig.ServeHeight);
                 RhythmVisualUi.Place(serve,art.SakuyaServe,(float)center.x,(float)center.y,RhythmUnityConfig.ServeHeight,flip: flip);
             }
-            Texture2D remiliaPose = yummy ? art.RemiliaYummy : world < reactionEnd ? (grumpy ? art.RemiliaGrumpy : art.RemiliaEat) : art.RemiliaSit;
+            bool recovered = session.IsRecoverySmile(songTime);
+            Texture2D remiliaPose = recovered || yummy ? art.RemiliaYummy : world < reactionEnd ? (grumpy ? art.RemiliaGrumpy : art.RemiliaEat) : art.RemiliaSit;
             if (previousRemilia != remiliaPose) { previousRemilia = remiliaPose; poseChangedAt = world; }
             bool standing = remiliaPose == art.RemiliaGrumpy;
             float bounce = (float)Motion.Pulse((world-poseChangedAt)/RhythmUnityConfig.RemiliaReactionHopSeconds)*RhythmUnityConfig.RemiliaReactionHop;

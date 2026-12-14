@@ -9,17 +9,17 @@ namespace Sakuya.Rhythm.Tests
         [TestCase(16,FoodKind.Salad)]
         [TestCase(63.5,FoodKind.Salad)]
         [TestCase(64,FoodKind.Soup)]
-        [TestCase(127.5,FoodKind.Soup)]
-        [TestCase(128,FoodKind.Steak)]
-        [TestCase(399.5,FoodKind.Steak)]
-        [TestCase(400,FoodKind.Pudding)]
-        [TestCase(412,FoodKind.Pudding)]
+        [TestCase(159.5,FoodKind.Soup)]
+        [TestCase(160,FoodKind.Steak)]
+        [TestCase(255.5,FoodKind.Steak)]
+        [TestCase(256,FoodKind.Pudding)]
+        [TestCase(284,FoodKind.Pudding)]
         public void Food_follows_the_judgement_beat(double beat, FoodKind expected) =>
             Assert.That(FoodCourse.AtJudgementBeat(beat),Is.EqualTo(expected));
 
         [TestCase(64,FoodKind.Soup)]
-        [TestCase(128,FoodKind.Steak)]
-        [TestCase(400,FoodKind.Pudding)]
+        [TestCase(160,FoodKind.Steak)]
+        [TestCase(256,FoodKind.Pudding)]
         public void Course_boundaries_survive_song_time_conversion(double beat, FoodKind expected)
         {
             var chart = new ChartData { offsetSeconds = RhythmConfig.DefaultOffsetSeconds,

@@ -16,6 +16,28 @@ namespace Sakuya.Rhythm.Tests
         private static string[] Snapshot(ChartData chart) => chart.events.Select(e =>
             FormattableString.Invariant($"{e.beat}:{e.kind}:{e.x}:{e.y}")).ToArray();
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Draft_on_beat_only_filters_offbeats_even_when_they_are_stronger(bool onBeatOnly)
+        {
+            var strength = Enumerable.Range(0, 64 * 4).Select(i => i % 4 == 2 ? 1.0 : 0.0).ToArray();
+            var section = Section(0.5, 16, 0.5, 0);
+            section.OnBeatOnly = onBeatOnly;
+            var chart = ChartDrafter.Draft(strength, Plan(section));
+            Assert.That(chart.events.Length, Is.EqualTo(8));
+            Assert.That(chart.events.All(e => e.beat % 1 == (onBeatOnly ? 0 : 0.5)), Is.True);
+        }
+
+        [Test]
+        public void Draft_on_beat_only_rejects_a_planned_offbeat_hold()
+        {
+            var section = Section(0, 64, 0.5); section.OnBeatOnly = true;
+            var plan = Plan(section); plan.CirnoBeats = new[] { 20.5 };
+            Assert.Throws<ArgumentException>(() => ChartDrafter.Draft(Accents(), plan));
+            section.OnBeatOnly = false;
+            Assert.DoesNotThrow(() => ChartDrafter.Draft(Accents(), plan));
+        }
+
         [Test]
         public void Draft_on_beat_bonus_outweighs_a_slightly_stronger_offbeat()
         {

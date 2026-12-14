@@ -4,6 +4,19 @@ namespace Sakuya.Unity.Rhythm
 {
     public static partial class RhythmUnityConfig
     {
+        public const float ChargeMessageSeconds = 1, PinchSpeechSeconds = 1.5f, RecoveryMessageSeconds = 1;
+        public const float ChargeDotRadius = 13, ChargeDotY = 90, ChargeDotPadding = 32;
+        public const float ChargeFlashSeconds = 0.3f, WatchGlowWidth = 24, WatchGlowAlpha = 0.65f;
+        public const float PinchEdgeWidth = 35, PinchPulseBeats = 2, PinchAlphaMin = 0.2f, PinchAlphaMax = 0.65f;
+        public static readonly Color PinchTint = new Color(0.9f,0.04f,0.08f);
+        public const float CutinMuteFadeSeconds = 0.05f;
+        public const float ChargeClickSeconds = 0.045f, ChargeClickFrequency = 3200, ChargeClickVolume = 0.65f;
+        public static readonly Rect PinchSpeech = new Rect(1030,370,320,100), PinchSpeechBody = new Rect(15,10,290,80);
+        public static readonly Rect PinchTail = new Rect(980,420,70,55), MoodRecoveryText = new Rect(400,30,160,70);
+        public const float ResultFaceRadius = 165;
+        public static readonly Vector2 ResultFaceCenter = new Vector2(250,400);
+        public static readonly Rect ResultSpeech = new Rect(480,250,460,320), ResultSpeechBody = new Rect(30,25,400,270);
+        public static readonly Rect ResultSpeechTail = new Rect(405,365,95,70);
         public const float EpisodeEntranceSeconds = 0.4f, EpisodeSignTravel = 420, EpisodeSakuyaTravel = 760;
         public const float EpisodeFaceRadius = 80, EpisodeFaceBorder = 8;
         public const float NightEntranceDelay = 0.08f, NightGlowSeconds = 3, NightGlowMinimum = 0.82f;
@@ -35,9 +48,9 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Rect NightBackButton = new Rect(120,950,400,90);
         public static readonly Rect NightStartButton = new Rect(710,950,500,90);
         public static readonly Rect NightHelpButton = new Rect(1300,950,400,90);
-        public static readonly Rect ResultAchievementsPanel = new Rect(1495,250,400,580);
-        public static readonly Rect ResultAchievementCell = new Rect(25,25,350,115);
-        public const float ResultAchievementStep = 130;
+        public static readonly Rect ResultAchievementsPanel = new Rect(100,710,840,260);
+        public static readonly Rect ResultAchievementCell = new Rect(25,20,380,95);
+        public const float ResultAchievementStep = 115;
         public static readonly Rect HowToPanel = new Rect(240,100,1440,880);
         public static readonly Rect HowToHeading = new Rect(170,35,1100,85);
         public static readonly Rect HowToClose = new Rect(1290,30,100,80);
@@ -82,7 +95,7 @@ namespace Sakuya.Unity.Rhythm
         public const float DustRadiusMin = 1.5f, DustRadiusMax = 3.5f, DustAlpha = 0.6f;
         public const float CutinSlideFraction = 0.45f, CutinTravel = 900, CutinTitleSize = 78;
         public const float TitleSize = 96, SubtitleSize = 46;
-        public const float GaugeGlowBeats = 2, GaugeGlowMinimum = 0.65f;
+        public const float ChargeGlowBeats = 2, ChargeGlowMinimum = 0.65f;
         public static readonly Rect WindowGlass = new Rect(80,100,195,670);
         // Anchor all three seated poses by the hands, with the lower body behind the table.
         public static readonly Vector2 RemiliaHands = new Vector2(512,730);
@@ -92,13 +105,13 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Rect CutinBandRect = new Rect(0,180,1920,720);
         public static readonly Rect CutinPortraitRect = new Rect(0,180,1920,720);
         public static readonly Rect CutinTextRect = new Rect(80,440,1000,180);
-        public static readonly Rect GaugeReadyRect = new Rect(0,138,500,48);
+        public static readonly Rect ChargeReadyRect = new Rect(0,138,500,48);
         public static readonly Rect TitleDimRect = new Rect(0,0,1920,270);
         public static readonly Rect TitleHeadingRect = new Rect(100,20,1720,140);
         public static readonly Rect TitleSubtitleRect = new Rect(100,165,1720,80);
         public static readonly Rect StartButtonRect = new Rect(710,885,500,90);
         public static readonly Rect DisclaimerBandRect = new Rect(0,975,1920,105);
         public static readonly Rect DisclaimerRect = new Rect(100,975,1720,60);
-        public static readonly Rect ResultRetryRect = new Rect(90,722,400,64), ResultTitleButtonRect = new Rect(530,722,400,64);
+        public static readonly Rect ResultRetryRect = new Rect(40,650,370,80), ResultTitleButtonRect = new Rect(450,650,370,80);
     }
 }

@@ -1,4 +1,5 @@
 #nullable enable
+using Sakuya.Rhythm;
 using UnityEngine;
 namespace Sakuya.Unity.Rhythm
 {
@@ -9,9 +10,9 @@ namespace Sakuya.Unity.Rhythm
         public const string ScenePath = "Assets/Scenes/Rhythm.unity";
         public const int TargetFrameRate = 60, VSyncCount = 0;
         public const string ChartFolder = "Assets/Rhythm/Charts";
-        public const string ChartPath = ChartFolder + "/sakuya-theme.json";
+        public const string ChartPath = ChartFolder + "/sakuya-theme-game.json";
         public const string MusicFolder = "Assets/Rhythm/Music/";
-        public const string MusicPath = MusicFolder + "sakuya-theme.wav";
+        public const string MusicPath = MusicFolder + "sakuya-theme-game.wav";
         public const string TitleMusicPath = MusicFolder + "title-theme.wav";
         public const float TitleMusicVolume = 0.6f, TitleMusicFadeOutSeconds = 0.5f, TitleMusicFadeInSeconds = 1f;
         public const string Chapter1ArtFolder = "Assets/Art/Rhythm/Ch1/";
@@ -39,6 +40,21 @@ namespace Sakuya.Unity.Rhythm
         public const string SpillSoupPath = Chapter1ArtFolder + "props/spill-soup.png";
         public const string SpillSteakPath = Chapter1ArtFolder + "props/spill-steak.png";
         public const string SpillPuddingPath = Chapter1ArtFolder + "props/spill-pudding.png";
+        public const string SakuyaThrowPath = Chapter1ArtFolder + "chars/sakuya/pose-throw.png";
+        public const string KnifeFlyPath = Chapter1ArtFolder + "props/knife-fly.png";
+        public const float FinaleKnifeSize = 180, FinaleThrowHeight = 460;
+        public const float KnifeSparkRadius = 22, KnifeSparkSeconds = 0.12f;
+        public const float KnifeImpactFrequency = 2400, KnifeImpactSeconds = 0.045f, KnifeImpactVolume = 0.45f;
+        // Hand at (900,530) in the 1024px pose artwork meets the logic's throw origin.
+        public static readonly Vector2 FinaleThrowPosition = new Vector2(
+            (float)RhythmConfig.KnifeOriginX - (900 - 512) * FinaleThrowHeight / 1024,
+            (float)RhythmConfig.KnifeOriginY - (530 - 512) * FinaleThrowHeight / 1024);
+        public static readonly Color FinaleKnifeGold = new Color(1,0.85f,0.45f);
+        public const float FinaleFlashSeconds = 0.15f, FinaleFlashAlpha = 0.8f, FinaleMessageSeconds = 1.2f;
+        public static readonly Rect FinaleMessageRect = new Rect(460,260,1000,120);
+        public const float FinaleWhooshSeconds = 0.18f, FinaleWhooshVolume = 0.8f;
+        public const float FinaleWhooshAttackFraction = 0.12f, FinaleWhooshDecay = 4, FinaleWhooshHighPass = 0.85f;
+        public const uint FinaleWhooshSeed = 84621;
         public const string SakuyaServePath = Chapter1ArtFolder + "chars/sakuya/pose-serve.png";
         public const string RemiliaYummyPath = Chapter1ArtFolder + "chars/remilia/pose-sit-yummy.png";
         public const string FairyStumblePath = Chapter1ArtFolder + "chars/fairy/pose-stumble.png";
@@ -57,6 +73,8 @@ namespace Sakuya.Unity.Rhythm
         public const string KeyVisualPath = Chapter1ArtFolder + "keyvisual/keyvisual.png";
 
         public const string SakuyaStandPath = Chapter1ArtFolder + "card/sakuya-stand.png";
+        public const string RemiliaFaceHappyPath = Chapter1ArtFolder + "card/remilia-face-happy.png";
+        public const string RemiliaFacePoutPath = Chapter1ArtFolder + "card/remilia-face-pout.png";
         public const string RemiliaFaceNormalPath = Chapter1ArtFolder + "card/remilia-face-normal.png";
         public const string PlaqueMainPath = Chapter1ArtFolder + "card/plaque-main.png";
         public const string PlaqueTagPath = Chapter1ArtFolder + "card/plaque-tag.png";
@@ -70,6 +88,15 @@ namespace Sakuya.Unity.Rhythm
         public const string CalibrationKey = "Sakuya.Rhythm.CalibrationMs";
         public const int Seed = 42, MouseId = -1, ZId = -2, XId = -3;
         public const double ScheduleLead = 0.5;
+        public const float PauseSafeMargin = 40, PauseNumberSize = 180;
+        public const int PauseSymbolCodePoint = 0x23F8;
+        public static readonly Rect PauseLeftStroke = new Rect(32,22,12,32), PauseRightStroke = new Rect(56,22,12,32);
+        public static readonly Rect PauseButton = new Rect(1780,182,100,76);
+        public static readonly Rect PausePanel = new Rect(580,310,760,460);
+        public static readonly Rect PauseContinue = new Rect(60,50,640,100);
+        public static readonly Rect PauseRetry = new Rect(60,180,640,100);
+        public static readonly Rect PauseSelectNight = new Rect(60,310,640,100);
+        public static readonly Rect PauseNumber = new Rect(710,350,500,380);
         public const float FrozenCutoff = 800, NormalCutoff = 22000, FrozenVolume = 0.7f;
         public const int SampleRate = 44100;
         public const float TickSeconds = 0.025f, TickFrequency = 2200, SoundVolume = 0.22f;
@@ -81,6 +108,7 @@ namespace Sakuya.Unity.Rhythm
         public const float PerfectSeconds = 0.125f, PerfectFrequency = 2800, PerfectVolume = 0.7f, PerfectDecay = 38;
         public const float PerfectHarmonic2 = 2, PerfectHarmonic3 = 3, PerfectMix2 = 0.3f, PerfectMix3 = 0.15f;
         public const float ClickSeconds = 0.03f, ClickFrequency = 850, ClickVolume = 0.75f;
+        public const int CalibrationScheduleAheadBeats = 4, CalibrationAudioSourceCount = 6;
         public const float CalibrationFlashSeconds = 0.12f, CalibrationRingRadius = 100;
         public static readonly Rect CalibrationTitleButton = new Rect(710,780,500,80);
         public static readonly Rect CalibrationPanel = new Rect(260,200,1400,680);
@@ -90,7 +118,7 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Rect CalibrationRetry = new Rect(250,530,420,90);
         public static readonly Rect CalibrationBack = new Rect(730,530,420,90);
         public const float JudgeOutline = 0.2f;
-        public const float RingWidth = 6, HoldWidth = 10, HoldGap = 16, BonusRadius = 52, WatchHandLength = 65;
+        public const float RingWidth = 6, HoldWidth = 10, HoldGap = 16, WatchHandLength = 65;
         public const int CircleSegments = 96;
         public const float FeedbackSeconds = 0.5f, FeedbackExpand = 110, FeedbackTextY = 95;
         public const float CaptionSize = 28, ValueSize = 40, HeadingSize = 54, JudgeSize = 48;
@@ -109,11 +137,11 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Rect MoodPanel = new Rect(40,30,530,132), ScorePanel = new Rect(610,30,360,132);
         public static readonly Rect ComboPanel = new Rect(1010,30,330,132), FeverPanel = new Rect(1380,30,500,132);
         public static readonly Rect PanelLabel = new Rect(24,12,450,44), PanelValue = new Rect(24,57,300,60);
-        public static readonly Rect MoodBar = new Rect(24,78,482,24), FeverBar = new Rect(24,78,452,24);
-        public static readonly Rect ResultPanel = new Rect(450,170,1020,800), ResultTitle = new Rect(40,24,940,80);
-        public const float ResultRowY = 124, ResultRowStep = 65, ResultPadding = 60, ResultRowWidth = 900;
-        public static readonly Rect OffsetLabel = new Rect(60,570,900,58), MinusButton = new Rect(225,638,110,70);
-        public static readonly Rect OffsetNumber = new Rect(345,638,330,70), PlusButton = new Rect(685,638,110,70);
+        public static readonly Rect MoodBar = new Rect(24,78,482,24);
+        public static readonly Rect ResultPanel = new Rect(1000,170,860,800), ResultTitle = new Rect(40,24,780,70);
+        public const float ResultRowY = 110, ResultRowStep = 55, ResultPadding = 40, ResultRowWidth = 780;
+        public static readonly Rect OffsetLabel = new Rect(40,460,780,58), MinusButton = new Rect(145,535,110,70);
+        public static readonly Rect OffsetNumber = new Rect(265,535,330,70), PlusButton = new Rect(605,535,110,70);
         public static readonly Rect RetryButton = new Rect(300,722,420,64);
         public static readonly Vector2 FeedbackTextSize = new Vector2(300,80);
     }

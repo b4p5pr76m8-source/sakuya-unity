@@ -3,14 +3,22 @@ namespace Sakuya.Rhythm
 {
     public static class RhythmConfig
     {
+        public const int FinaleKnifeBonus = 100;
+        public const int MaxKnives = 16, KnifeScore = 150, FinaleBonusMultiplier = 2;
+        public const double KnifeOriginX = 960, KnifeOriginY = 540, KnifeThrowSeconds = 0.1;
+        public static readonly System.Collections.Generic.IReadOnlyList<(double x, double y)> AutoKnifePositions =
+            System.Array.AsReadOnly(new[] { (560.0, 340.0), (1360.0, 340.0), (420.0, 570.0), (1500.0, 570.0),
+                (680.0, 760.0), (1240.0, 760.0), (820.0, 260.0), (1100.0, 260.0) });
+        public const double FinaleKnifeExitMargin = 180, FinaleKnifeFlightSeconds = 0.3;
         public const int HowToPageCount = 3;
         public const int AchievementTimeStopCount = 2;
-        public const int FeverGaugeMax = 16;
+        public const int DefaultChargeCombo = 6;
+        public const int PinchMood = 30, TimeStopMoodRecovery = 30;
+        public const double AnticipationBeats = 8, RecoverySmileBeats = 1;
         public const double FeverCutInBeats = 1, FeverFrozenBeats = 8;
         public const double FeverSectionBeats = FeverCutInBeats + FeverFrozenBeats;
         public const double WatchX = 960, WatchY = 480, WatchTargetRadius = 110, WatchHitRadius = 170;
-        public const double WatchLeadBeats = 4, BonusLeadBeats = 2, BonusHitRadius = 130;
-        public const int BonusScore = 50, BonusPerfectMultiplier = 3, BonusGoodMultiplier = 2;
+        public const double WatchLeadBeats = 4, BonusLeadBeats = 2;
         public const double SecondsPerMinute = 60;
         public const double MillisecondsPerSecond = 1000;
         public const double SongTimeMaxDrift = 0.05, SongTimeCorrectionRatio = 0.1;
@@ -40,17 +48,19 @@ namespace Sakuya.Rhythm
         public const double FairyHandHeight = 128.90625, FairyHandForward = 55.078125;
         public const double WalkHopsPerBeat = 2, WalkFramesPerBeat = 2;
         public const int WalkFrameCount = 2;
-        public const double AppetizerStartBeat = 16, SoupStartBeat = 64, MainStartBeat = 128, DessertStartBeat = 400;
+        public const double AppetizerStartBeat = 16, SoupStartBeat = 64, MainStartBeat = 160, DessertStartBeat = 256;
         public const double PlateArcHeight = 240, ParabolaScale = 4;
         public const double CirnoStartX = -120, CirnoStartY = -120;
         public const double CirnoWindowOffsetX = 0, CirnoWindowOffsetY = 0, FrostBeats = 2;
         public const double DefaultBpm = 146, DefaultOffsetSeconds = 0.403;
-        public const int DefaultLengthBeats = 412;
+        public const int DefaultLengthBeats = 284;
+        public const int ResumeCountdownCount = 3;
+        public const double ResumeCountdownStepSeconds = 0.8;
+        public const double CountdownToleranceSeconds = 1e-9;
         public const double GoodAccuracyWeight = 0.6, RankS = 0.95, RankA = 0.85, RankB = 0.70;
         public const int DefaultCalibrationMs = 0, MinCalibrationMs = -300, MaxCalibrationMs = 300, CalibrationStepMs = 10;
         public const double CalibrationBpm = 146, CalibrationMaxDistanceBeats = 0.5;
-        public const int CalibrationClickCount = 12, CalibrationListenCount = 4, CalibrationMinTaps = 5;
-        public const int CalibrationTapCount = CalibrationClickCount - CalibrationListenCount;
+        public const int CalibrationTapCount = 8;
         public const double SuccessFlashSeconds = 0.12, PunishmentSeconds = 1;
     }
 }

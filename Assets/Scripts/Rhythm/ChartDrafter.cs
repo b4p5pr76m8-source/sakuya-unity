@@ -18,6 +18,7 @@ namespace Sakuya.Rhythm
         public double Density;
         // Maximum number of notes in a half-beat run; 0 and 1 both forbid pairs.
         public int MaxHalfBeatRun;
+        public bool OnBeatOnly;
     }
 
     public sealed class ChartDraftPlan
@@ -62,6 +63,7 @@ namespace Sakuya.Rhythm
                 int target = (int)Math.Round((section.EndBeat - section.StartBeat) * section.Density, MidpointRounding.AwayFromZero);
                 int holds = normals.Count(e => e.kind == "cirno" && Contains(section, e.beat));
                 var candidates = HalfBeats(section.StartBeat, section.EndBeat).Where(b =>
+                    (!section.OnBeatOnly || b % 1 == 0) &&
                     !ForbiddenNormal(plan, b) && !plan.CirnoBeats.Any(h => b >= h && b < h + RhythmConfig.HoldBeats));
                 int remaining = Math.Max(0, target - holds);
                 foreach (double beat in Ranked(candidates, strength))
@@ -156,6 +158,7 @@ namespace Sakuya.Rhythm
                 double h = holds[i];
                 if (!OnGrid(h) || h < 0 || h + RhythmConfig.HoldBeats > plan.LengthBeats ||
                     !sections.Any(s => s.Density > 0 && Contains(s, h)) ||
+                    sections.Any(s => s.OnBeatOnly && Contains(s, h) && h % 1 != 0) ||
                     (i > 0 && h - holds[i - 1] < RhythmConfig.HoldBeats) ||
                     HalfBeats(h, h + RhythmConfig.HoldBeats).Any(b => ForbiddenNormal(plan, b)))
                     throw new ArgumentException("Hold conflicts with a rest, fever restriction, or another hold.", nameof(plan));

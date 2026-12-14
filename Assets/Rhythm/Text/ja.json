@@ -1,5 +1,6 @@
 {
   "entries": [
+    { "key": "finaleBonus", "value": "フィナーレ ＋{0}" },
     {
       "key": "perfect",
       "value": "完璧"
@@ -90,7 +91,7 @@
     },
     {
       "key": "timeStop",
-      "value": "時よ、止まれ！"
+      "value": "時よ止まれ"
     },
     {
       "key": "feverReady",
@@ -121,20 +122,16 @@
       "value": "タイミング合わせ"
     },
     {
-      "key": "calibrationListen",
-      "value": "まず音を聞いてね（{0}）"
+      "key": "calibrationReady",
+      "value": "リズムがつかめたらタップしてね"
     },
     {
       "key": "calibrationTap",
-      "value": "音に合わせてタップしてね（あと {0} 回）"
+      "value": "あと {0} 回"
     },
     {
       "key": "calibrationSuccess",
       "value": "{0:+0;-0;0} ms に合わせたよ"
-    },
-    {
-      "key": "calibrationFailure",
-      "value": "うまく測れなかったよ"
     },
     {
       "key": "calibrationBack",
@@ -194,7 +191,7 @@
     },
     {
       "key": "howToWatchBody",
-      "value": "うまく叩くとゲージがたまる。満タンでサビに懐中時計が出たらタップ。時が止まって、ボーナスの印が出るよ"
+      "value": "6 回続けてうまく叩くと、懐中時計がチャージ完了。サビで懐中時計が出たらタップ。時が止まったら、どこでも叩いてナイフを投げよう"
     },
     {
       "key": "howToCalibrationHint",
@@ -283,6 +280,70 @@
     {
       "key": "selectNight",
       "value": "夜を選ぶ"
+    },
+    {
+      "key": "pauseSymbol",
+      "value": "⏸"
+    },
+    {
+      "key": "pauseContinue",
+      "value": "つづける"
+    },
+    {
+      "key": "pauseRetry",
+      "value": "やりなおす"
+    },
+    {
+      "key": "pauseSelectNight",
+      "value": "夜を選ぶにもどる"
+    },
+    {
+      "key": "pauseCount3",
+      "value": "3"
+    },
+    {
+      "key": "pauseCount2",
+      "value": "2"
+    },
+    {
+      "key": "pauseCount1",
+      "value": "1"
+    },
+    {
+      "key": "pocketWatch",
+      "value": "懐中時計"
+    },
+    {
+      "key": "chargeComplete",
+      "value": "チャージ完了！"
+    },
+    {
+      "key": "pinchCall",
+      "value": "咲夜！"
+    },
+    {
+      "key": "moodRecovery",
+      "value": "＋{0}"
+    },
+    {
+      "key": "reviewS",
+      "value": "完璧ね。さすがは私のメイド。今夜は褒めてあげるわ"
+    },
+    {
+      "key": "reviewA",
+      "value": "悪くないわ。でも、もう少し優雅にできるでしょう？"
+    },
+    {
+      "key": "reviewB",
+      "value": "まあまあね。紅茶が冷める前に終わったことは評価してあげる"
+    },
+    {
+      "key": "reviewC",
+      "value": "ぎりぎりじゃない。次はもっとちゃんとなさい"
+    },
+    {
+      "key": "reviewFailed",
+      "value": "……お腹が空いたわ。咲夜、もう一度やり直しなさい"
     }
   ]
 }

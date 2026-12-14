@@ -11,11 +11,18 @@ namespace Sakuya.Unity.Rhythm
         private bool titleMusicPlaying, titleMusicStopping, titleMusicRequested, titleMusicPaused;
         private float titleFadeElapsed, titleFadeStartVolume;
         private AudioLowPassFilter lowPass = null!;
-        private AudioClip tick = null!, tap = null!, perfect = null!, click = null!;
+        private AudioClip tick = null!, tap = null!, perfect = null!, click = null!, chargeClick = null!;
+        private AudioClip finaleWhoosh = null!;
+        private AudioClip knifeImpact = null!;
+        private int releasesPlayed;
+        private readonly System.Collections.Generic.HashSet<int> impactsPlayed = new System.Collections.Generic.HashSet<int>();
         private AudioSource[] metronome = Array.Empty<AudioSource>();
+        private double metronomeStart;
+        private long nextMetronomeBeat;
+        private bool metronomePlaying;
         private double scheduled, remaining;
         private bool pausedBeforeStart;
-        private int lastTick = int.MinValue;
+        private int lastTick = int.MinValue, lastCharge;
         public void Initialize(AudioClip clip, AudioClip titleClip)
         {
             music = gameObject.AddComponent<AudioSource>(); music.playOnAwake = false; music.clip = clip;
@@ -28,9 +35,11 @@ namespace Sakuya.Unity.Rhythm
             var child = new GameObject("RhythmEffects"); child.transform.SetParent(transform,false);
             effects = child.AddComponent<AudioSource>(); effects.playOnAwake = false;
             tick = Wave("Tick",RhythmUnityConfig.TickSeconds,RhythmUnityConfig.TickFrequency);
-            tap = Impact(); perfect = Chime();
+            tap = Impact(); perfect = Chime(); finaleWhoosh = Whoosh();
+            knifeImpact = Wave("KnifeImpact",RhythmUnityConfig.KnifeImpactSeconds,RhythmUnityConfig.KnifeImpactFrequency);
+            chargeClick = Wave("ChargeClick",RhythmUnityConfig.ChargeClickSeconds,RhythmUnityConfig.ChargeClickFrequency);
             click = Wave("Metronome",RhythmUnityConfig.ClickSeconds,RhythmUnityConfig.ClickFrequency);
-            metronome = new AudioSource[RhythmConfig.CalibrationClickCount];
+            metronome = new AudioSource[RhythmUnityConfig.CalibrationAudioSourceCount];
             for (int i = 0; i < metronome.Length; i++)
             {
                 var source = child.AddComponent<AudioSource>(); source.playOnAwake = false;
@@ -60,6 +69,7 @@ namespace Sakuya.Unity.Rhythm
         }
         private void Update()
         {
+            ScheduleMetronome();
             if (!titleMusicPlaying || titleMusicPaused) return;
             titleFadeElapsed += Time.unscaledDeltaTime;
             float duration = titleMusicStopping ? RhythmUnityConfig.TitleMusicFadeOutSeconds : RhythmUnityConfig.TitleMusicFadeInSeconds;
@@ -95,6 +105,23 @@ namespace Sakuya.Unity.Rhythm
             }
             return Clip("Tap",data);
         }
+        private static AudioClip Whoosh()
+        {
+            int count = (int)(RhythmUnityConfig.FinaleWhooshSeconds * RhythmUnityConfig.SampleRate);
+            var data = new float[count]; uint seed = RhythmUnityConfig.FinaleWhooshSeed;
+            double previous = 0;
+            for (int i = 0; i < count; i++)
+            {
+                seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+                double noise = (double)seed / uint.MaxValue * 2 - 1;
+                double p = (double)i / count;
+                double envelope = Math.Min(1,p / RhythmUnityConfig.FinaleWhooshAttackFraction) *
+                    Math.Exp(-p * RhythmUnityConfig.FinaleWhooshDecay) * (1-p);
+                data[i] = (float)((noise - previous * RhythmUnityConfig.FinaleWhooshHighPass) * envelope);
+                previous = noise;
+            }
+            return Clip("FinaleWhoosh",data);
+        }
         private static AudioClip Chime()
         {
             int count = (int)(RhythmUnityConfig.PerfectSeconds * RhythmUnityConfig.SampleRate);
@@ -114,13 +141,31 @@ namespace Sakuya.Unity.Rhythm
         public double PlayMetronome()
         {
             Stop();
-            double start = UnityEngine.AudioSettings.dspTime + RhythmUnityConfig.ScheduleLead;
-            for (int i = 0; i < metronome.Length; i++) metronome[i].PlayScheduled(start + i * CalibrationMath.BeatSeconds);
-            return start;
+            metronomeStart = UnityEngine.AudioSettings.dspTime + RhythmUnityConfig.ScheduleLead;
+            nextMetronomeBeat = 0; metronomePlaying = true;
+            ScheduleMetronome();
+            return metronomeStart;
+        }
+        private void ScheduleMetronome()
+        {
+            if (!metronomePlaying) return;
+            double now = UnityEngine.AudioSettings.dspTime;
+            // After a stalled frame, skip missed beats while preserving the original DSP grid.
+            if (metronomeStart + nextMetronomeBeat * CalibrationMath.BeatSeconds < now)
+                nextMetronomeBeat = (long)Math.Ceiling((now - metronomeStart) / CalibrationMath.BeatSeconds);
+            double horizon = now + RhythmUnityConfig.CalibrationScheduleAheadBeats * CalibrationMath.BeatSeconds;
+            while (metronomeStart + nextMetronomeBeat * CalibrationMath.BeatSeconds <= horizon)
+            {
+                double clickTime = metronomeStart + nextMetronomeBeat * CalibrationMath.BeatSeconds;
+                metronome[nextMetronomeBeat % metronome.Length].PlayScheduled(clickTime);
+                nextMetronomeBeat++;
+            }
         }
         public double Play()
         {
-            music.Stop(); effects.Stop(); lastTick = int.MinValue;
+            releasesPlayed = 0; impactsPlayed.Clear();
+            music.Stop(); effects.Stop(); lastTick = int.MinValue; lastCharge = 0;
+            music.volume = 1; lowPass.cutoffFrequency = RhythmUnityConfig.NormalCutoff;
             scheduled = UnityEngine.AudioSettings.dspTime + RhythmUnityConfig.ScheduleLead;
             music.PlayScheduled(scheduled); return scheduled;
         }
@@ -131,19 +176,36 @@ namespace Sakuya.Unity.Rhythm
                 remaining = Math.Max(0, scheduled - UnityEngine.AudioSettings.dspTime);
                 pausedBeforeStart = remaining > 0;
                 if (pausedBeforeStart) music.Stop(); else music.Pause();
-                effects.Stop();
+                effects.Pause();
             }
             else if (pausedBeforeStart)
             { scheduled = UnityEngine.AudioSettings.dspTime + remaining; music.PlayScheduled(scheduled); }
             else music.UnPause();
+            if (!paused) effects.UnPause();
         }
         public void Present(RhythmSession session, ChartData chart, double time)
         {
+            while (releasesPlayed < session.KnifeReleases.Count)
+            {
+                effects.PlayOneShot(finaleWhoosh,RhythmUnityConfig.FinaleWhooshVolume);
+                releasesPlayed++;
+            }
+            for (int i = 0; i < session.Knives.Count; i++)
+            {
+                var knife = session.Knives[i];
+                if (time < knife.ImpactTime || !impactsPlayed.Add(i)) continue;
+                if (time < knife.ReleaseTime) effects.PlayOneShot(knifeImpact,RhythmUnityConfig.KnifeImpactVolume);
+            }
             bool frozen = session.IsFrozen(time);
             lowPass.cutoffFrequency = frozen ? RhythmUnityConfig.FrozenCutoff : RhythmUnityConfig.NormalCutoff;
-            music.volume = frozen ? RhythmUnityConfig.FrozenVolume : 1;
+            if (session.IsCutIn(time))
+                music.volume = 1-Mathf.Clamp01((float)(time-session.LastTimeStopTime)/RhythmUnityConfig.CutinMuteFadeSeconds);
+            else music.volume = frozen ? RhythmUnityConfig.FrozenVolume : 1;
+            if (session.ChargeEarnedCount != lastCharge)
+                effects.PlayOneShot(chargeClick,RhythmUnityConfig.ChargeClickVolume);
+            lastCharge = session.ChargeEarnedCount;
             int beat = (int)Math.Floor(BeatMath.SecondsToBeat(chart,time));
-            if (frozen && beat != lastTick) effects.PlayOneShot(tick,RhythmUnityConfig.SoundVolume);
+            if ((frozen || session.IsAnticipating(time)) && beat != lastTick) effects.PlayOneShot(tick,RhythmUnityConfig.SoundVolume);
             lastTick = beat;
         }
         public void PresentJudgement(JudgeEvent e, NoteKind noteKind)
@@ -157,8 +219,8 @@ namespace Sakuya.Unity.Rhythm
                 if (e.Result == Judgement.Perfect) effects.PlayOneShot(perfect,RhythmUnityConfig.PerfectVolume);
             }
         }
-        public void Stop() { foreach (var source in metronome) source.Stop(); music.Stop(); effects.Stop(); }
+        public void Stop() { metronomePlaying = false; foreach (var source in metronome) source.Stop(); music.Stop(); effects.Stop(); }
         private void OnDestroy()
-        { if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); }
+        { if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
     }
 }

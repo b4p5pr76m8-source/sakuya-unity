@@ -12,13 +12,11 @@ namespace Sakuya.Unity.Rhythm
         private readonly CanvasGroup overlay, cutin;
         private readonly RectTransform portrait, band;
         private readonly RhythmDisc ripple;
-        private readonly ChartData chart;
-        private FeverSection? previous;
+        private int previousCount;
         private double start, lastTime;
         private float strength;
         public FeverView(Transform roomRoot, RhythmArt art, ChartData chart)
         {
-            this.chart = chart;
             RoomMaterial = new Material(art.FrozenShader);
             RoomMaterial.SetColor("_FrozenTint",RhythmUnityConfig.FrozenTint);
             var layer = RhythmVisualUi.Layer(roomRoot,"FrozenWorld");
@@ -62,22 +60,21 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Clear()
         {
-            strength = 0; previous = null; lastTime = 0; start = double.NegativeInfinity;
+            strength = 0; previousCount = 0; lastTime = 0; start = double.NegativeInfinity;
             Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); overlay.alpha = 0;
             if (cutin != null) cutin.alpha = 0;
         }
         public void Present(RhythmSession session, double time)
         {
-            FeverSection? active = session.ActiveFeverAt(time);
-            if (active != null && active != previous) start = time;
-            previous = active;
+            if (session.TimeStopCount != previousCount) start = session.LastTimeStopTime;
+            previousCount = session.TimeStopCount;
             float delta = (float)Math.Max(0,time-lastTime); lastTime = time;
-            strength = Mathf.MoveTowards(strength,session.IsFrozen(time) ? 1 : 0,delta/RhythmUnityConfig.FrozenFadeSeconds);
+            strength = Mathf.MoveTowards(strength,session.IsFrozen(time) || session.IsCutIn(time) ? 1 : 0,delta/RhythmUnityConfig.FrozenFadeSeconds);
             Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,Mathf.SmoothStep(0,1,strength));
             overlay.alpha = Mathf.SmoothStep(0,1,strength);
             float elapsed = (float)(time-start);
-            float beat = active == null ? 0 : (float)(BeatMath.BeatToSeconds(chart,active.beat+RhythmConfig.FeverCutInBeats)-BeatMath.BeatToSeconds(chart,active.beat));
-            cutin.alpha = active != null && elapsed < beat ? 1 : 0;
+            float beat = (float)(session.CutInEndTime-session.LastTimeStopTime);
+            cutin.alpha = session.IsCutIn(time) ? 1 : 0;
             if (cutin.alpha > 0)
             {
                 float progress = Mathf.SmoothStep(0,1,Mathf.Clamp01(elapsed/(beat*RhythmUnityConfig.CutinSlideFraction)));

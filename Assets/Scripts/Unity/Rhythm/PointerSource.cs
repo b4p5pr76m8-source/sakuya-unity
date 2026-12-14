@@ -12,14 +12,15 @@ namespace Sakuya.Unity.Rhythm
     {
         private readonly RhythmScreenSpace space;
         private readonly SongClock clock;
+        private readonly Func<float,float,bool>? blocksInput;
         private readonly List<PointerEvent> pending = new List<PointerEvent>();
         private readonly Dictionary<int,Vector2> held = new Dictionary<int,Vector2>();
         private readonly InputAction mouse = new InputAction(type:InputActionType.Button,binding:"<Mouse>/leftButton");
         private readonly InputAction z = new InputAction(type:InputActionType.Button,binding:"<Keyboard>/z");
         private readonly InputAction x = new InputAction(type:InputActionType.Button,binding:"<Keyboard>/x");
-        public PointerSource(RhythmScreenSpace space, SongClock clock)
+        public PointerSource(RhythmScreenSpace space, SongClock clock, Func<float,float,bool>? blocksInput = null)
         {
-            this.space = space; this.clock = clock;
+            this.space = space; this.clock = clock; this.blocksInput = blocksInput;
             Bind(mouse,RhythmUnityConfig.MouseId); Bind(z,RhythmUnityConfig.ZId); Bind(x,RhythmUnityConfig.XId);
             EnhancedTouchSupport.Enable(); Touch.onFingerDown += Down; Touch.onFingerUp += Up;
         }
@@ -35,9 +36,11 @@ namespace Sakuya.Unity.Rhythm
         private void Add(int id, PointerPhase phase, Vector2 position, double eventTime)
         {
             if (clock.IsPaused) return;
+            Vector2 logical = space.ToLogical(position);
+            // Check the logical bounds directly: InputAction callbacks precede UI raycasts.
+            if (phase == PointerPhase.Down && blocksInput != null && blocksInput(logical.x,logical.y)) return;
             if (phase == PointerPhase.Down) held[id] = position;
             else if (!held.Remove(id)) return;
-            Vector2 logical = space.ToLogical(position);
             double now = clock.Sample();
             pending.Add(new PointerEvent(id,phase,logical.x,logical.y,
                 SongTimeMath.InputTime(now,Time.realtimeSinceStartupAsDouble,eventTime)));

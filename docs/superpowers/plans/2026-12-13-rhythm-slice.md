@@ -111,7 +111,7 @@
 - Consumes: タスク 2 の `RhythmSession`、`Note`、`Trouble`、`BeatMath`、`Judge`。
 - Produces:
   - `[Serializable] class FeverSection { public double beat; }`、`ChartData.fevers`（既定は空の配列）
-  - `RhythmSession.FeverGauge`（0〜16）、`bool IsFrozen(double songTime)`、`double WorldTime(double songTime)`（止まっている間は止まった瞬間の時刻を返し、それ以外は曲の時刻をそのまま返す。描く側がトラブルの動きに使う）、`FeverSection? ActiveFeverAt(double songTime)`
+  - `RhythmSession.ChargeStreak`（0〜N、既定 6）、`HasTimeStopRight`（N 連続で取得、ミスでは消えず時止めで消費）、`bool IsFrozen(double songTime)`、`double WorldTime(double songTime)`（止まっている間は止まった瞬間の時刻を返し、それ以外は曲の時刻をそのまま返す。描く側がトラブルの動きに使う）、`FeverSection? ActiveFeverAt(double songTime)`
   - `double Accuracy`、`enum Rank { S, A, B, C }`、`Rank? FinalRank`（失敗なら null）
 
 - [ ] **Step 1: 失敗するテストを書く**（名前と中身はタスク 3 の指示文）
@@ -141,7 +141,7 @@
   - `PointerSource`：Input System のタッチ（複数）、マウス、Z・X（マウスの位置で Down/Up）を、論理画面 1920×1080 の座標と、押した瞬間の曲の時刻つきの `PointerEvent` にする。
   - 遠近のないカメラ（Orthographic）で論理画面 1920×1080 を映す。16:9 より横長なら左右に背景を伸ばす。
   - `NoteView`：的の輪、接近の輪、ホールドの進み、判定の文字、はじける輪。ずれの補正（`RhythmUnityConfig.OffsetMs`、`PlayerPrefs` に保存）を、結果の画面に −/＋ のボタンで変えられるようにする。
-  - `RhythmHud`：「まる板」の UI で、ごきげんのバー、点数、コンボ、フィーバーのゲージ。
+  - `RhythmHud`：「まる板」の UI で、ごきげんのバー、点数、コンボ、懐中時計の N 個のチャージ丸と権利。
 
 - [ ] **Step 1: 失敗するテストを書く**：`SongTime_subtracts_offset_and_paused_time`（オフセット +50ms で曲の時刻が 0.05 秒遅れる）、`SongTime_does_not_advance_while_paused`。
 - [ ] **Step 2:** 失敗を確かめる。

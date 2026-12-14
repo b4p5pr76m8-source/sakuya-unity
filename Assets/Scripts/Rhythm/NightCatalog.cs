@@ -6,13 +6,14 @@ namespace Sakuya.Rhythm
     public sealed class NightDefinition
     {
         public int Number { get; }
+        public int ChargeCombo { get; }
         public string NumberKey { get; }
         public string TitleKey { get; }
         public string SynopsisKey { get; }
         public bool Playable { get; }
         public string Id { get; }
-        internal NightDefinition(int number, string id, string numberKey, string titleKey, string synopsisKey, bool playable)
-        { Number = number; Id = id; NumberKey = numberKey; TitleKey = titleKey; SynopsisKey = synopsisKey; Playable = playable; }
+        internal NightDefinition(int number, string id, string numberKey, string titleKey, string synopsisKey, bool playable, int chargeCombo = RhythmConfig.DefaultChargeCombo)
+        { ChargeCombo = chargeCombo; Number = number; Id = id; NumberKey = numberKey; TitleKey = titleKey; SynopsisKey = synopsisKey; Playable = playable; }
     }
     public static class NightCatalog
     {
