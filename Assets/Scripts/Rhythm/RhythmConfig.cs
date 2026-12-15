@@ -3,6 +3,23 @@ namespace Sakuya.Rhythm
 {
     public static class RhythmConfig
     {
+        public const int MenuNightCount = 5;
+        public const double MenuNightRadius = 724, MenuNightWidth = 925, MenuNightTop = 160, MenuNightBottom = 878;
+        public const double MenuNightLargeHeight = 216, MenuNightSmallHeight = 104, MenuNightFirstGap = 26, MenuNightGap = 20;
+        public const double MenuNightRowStep = 0.04, MenuNightEnterSeconds = 0.4, MenuNightNeedleTitleAt = 0.4;
+        public const double MenuNightNeedleSeconds = 0.5, MenuNightArrivalSeconds = 0.25;
+        public const double MenuAdvanceLimit = 1.0/30, MenuClockSeconds = 0.7, MenuClockRevealAt = 0.15;
+        public const double MenuClockSweepEnd = 0.6, MenuClockEnterAt = 0.3, MenuFullTurn = 360;
+        public const double MenuKnifeSeconds = 0.5, MenuKnifeStart = 0.02, MenuKnifeSwapAt = 0.15;
+        public const double MenuKnifeExitAt = 0.32, MenuStoryRowAt = 0.28, MenuStoryRowStep = 0.04;
+        public const double MenuStoryRowSeconds = 0.12, MenuStoryButtonsAt = 0.48, MenuStoryButtonsEnd = 0.6;
+        public const double MenuCurtainSeconds = 0.8, MenuCurtainStart = 0.05, MenuCurtainClosedAt = 0.4;
+        public const double MenuCurtainSwapAt = 0.42, MenuCurtainOpenAt = 0.45, MenuFadeSeconds = 0.25;
+        public const double MenuButtonFlashSeconds = 0.15, MenuTileFlashSeconds = 0.1, MenuTitleDim = 0.6;
+        public const double MenuKnifeFromX = 1250, MenuKnifeFromY = 195, MenuKnifeToX = -60, MenuKnifeToY = 350;
+        public const double MenuCutWidth = 1320, MenuCutHeight = 1080, MenuCutUpperX = -330, MenuCutUpperY = -120;
+        public const double MenuCutLowerX = -260, MenuCutLowerY = 170, MenuStoryTravel = 40;
+        public const double MenuRimStartDegrees = 5, MenuRimTravelDegrees = 300, MenuRimArcDegrees = 47;
         public const double NowWindowBeats = 2, NowLeadBeats = 2, BeatsPerBar = 4, SmallStopBeats = 4;
         public const int SmallTimeStopMoodRecovery = 15, TidyScore = 150, TidyPlateCount = 4;
         public const double TidyLeadBeats = 2, TidyLaunchSpacingBeats = 0.5, TidyLaunchBeats = 0.5;

@@ -4,10 +4,12 @@ using Sakuya.Rhythm;
 using UnityEngine;
 namespace Sakuya.Unity.Rhythm
 {
+    public enum MenuSound { None, Forward, Normal, Back }
     public sealed class RhythmAudio : MonoBehaviour
     {
         private AudioSource music = null!, effects = null!;
-        private AudioSource titleMusic = null!;
+        private AudioSource titleMusic = null!, menuEffects = null!;
+        private AudioClip menuForward = null!, menuNormal = null!, menuBack = null!;
         private bool titleMusicPlaying, titleMusicStopping, titleMusicRequested, titleMusicPaused;
         private float titleFadeElapsed, titleFadeStartVolume;
         private AudioLowPassFilter lowPass = null!;
@@ -34,6 +36,9 @@ namespace Sakuya.Unity.Rhythm
             // Separate object keeps the tap/tick crisp while only the music is filtered.
             var child = new GameObject("RhythmEffects"); child.transform.SetParent(transform,false);
             effects = child.AddComponent<AudioSource>(); effects.playOnAwake = false;
+            var menuChild = new GameObject("RhythmMenuEffects"); menuChild.transform.SetParent(transform,false);
+            menuEffects = menuChild.AddComponent<AudioSource>(); menuEffects.playOnAwake = false; menuEffects.ignoreListenerPause = true;
+            menuNormal = MenuWave(MenuSound.Normal); menuForward = MenuWave(MenuSound.Forward); menuBack = MenuWave(MenuSound.Back);
             tick = Wave("Tick",RhythmUnityConfig.TickSeconds,RhythmUnityConfig.TickFrequency);
             tap = Impact(); perfect = Chime(); finaleWhoosh = Whoosh();
             knifeImpact = Wave("KnifeImpact",RhythmUnityConfig.KnifeImpactSeconds,RhythmUnityConfig.KnifeImpactFrequency);
@@ -45,6 +50,39 @@ namespace Sakuya.Unity.Rhythm
                 var source = child.AddComponent<AudioSource>(); source.playOnAwake = false;
                 source.clip = click; source.volume = RhythmUnityConfig.ClickVolume; metronome[i] = source;
             }
+        }
+        public void PlayMenuSound(MenuSound sound)
+        {
+            if (sound == MenuSound.None) return;
+            menuEffects.PlayOneShot(sound == MenuSound.Forward ? menuForward : sound == MenuSound.Back ? menuBack : menuNormal,RhythmUnityConfig.MenuSoundVolume);
+        }
+        private static AudioClip MenuWave(MenuSound sound)
+        {
+            float seconds = sound == MenuSound.Forward ? RhythmUnityConfig.MenuForwardSeconds :
+                sound == MenuSound.Back ? RhythmUnityConfig.MenuBackSeconds : RhythmUnityConfig.MenuNormalSeconds;
+            float frequency = sound == MenuSound.Back ? RhythmUnityConfig.MenuBackFrequency : RhythmUnityConfig.MenuNormalFrequency;
+            int count = (int)(seconds*RhythmUnityConfig.SampleRate); var data = new float[count];
+            for (int i=0;i<count;i++)
+            {
+                double t=(double)i/RhythmUnityConfig.SampleRate;
+                double latch = t < RhythmUnityConfig.MenuNormalSeconds ? Math.Sin(2*Math.PI*frequency*t)*
+                    Math.Exp(-RhythmUnityConfig.MenuSoundDecay*t/RhythmUnityConfig.MenuNormalSeconds)*
+                    (1-t/RhythmUnityConfig.MenuNormalSeconds) : 0;
+                double value=latch;
+                if (sound == MenuSound.Forward)
+                {
+                    double chimeTime=t-RhythmUnityConfig.MenuForwardChimeDelay;
+                    value*=RhythmUnityConfig.MenuLatchMix;
+                    if (chimeTime>=0)
+                    {
+                        double phase=2*Math.PI*RhythmUnityConfig.MenuForwardFrequency*chimeTime;
+                        value+=(Math.Sin(phase)+RhythmUnityConfig.MenuChimeHarmonicMix*Math.Sin(phase*RhythmUnityConfig.MenuChimeHarmonic))*
+                            Math.Exp(-RhythmUnityConfig.MenuChimeDecay*chimeTime)*(1-t/seconds)*RhythmUnityConfig.MenuChimeMix;
+                    }
+                }
+                data[i]=(float)value;
+            }
+            return Clip("Menu"+sound,data);
         }
         public void PlayTitleMusic()
         {
@@ -234,6 +272,6 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Stop() { lowPass.cutoffFrequency = RhythmUnityConfig.NormalCutoff; music.volume = 1; metronomePlaying = false; foreach (var source in metronome) source.Stop(); music.Stop(); effects.Stop(); }
         private void OnDestroy()
-        { if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
+        { if (menuForward != null) Destroy(menuForward); if (menuNormal != null) Destroy(menuNormal); if (menuBack != null) Destroy(menuBack); if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
     }
 }

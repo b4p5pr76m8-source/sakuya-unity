@@ -9,6 +9,7 @@ namespace Sakuya.Unity.Rhythm
     {
         private readonly RectTransform root, top, bottom, left, right, fade;
         private readonly RawImage keyVisual;
+        internal RectTransform Root => root;
         public TitleView(Transform parent,RhythmMenuUi ui,RhythmText text,RhythmArt art,Action start,Action calibrate)
         {
             root = RhythmVisualUi.Layer(parent,"Title");
@@ -20,8 +21,8 @@ namespace Sakuya.Unity.Rhythm
                 RhythmUnityConfig.MenuTitleGoldWidth,RhythmUnityConfig.MenuTitleRedWidth,RhythmUnityConfig.MenuTitleAngle,false,true,largeFont: false);
             ui.OutlinedLabel(top,"Subtitle",RhythmUnityConfig.MenuTitleSubtitle,text.Get("subtitle"),RhythmUnityConfig.MenuSubtitleSize,RhythmUnityConfig.MenuGold,RhythmUnityConfig.MenuSubtitleStroke);
             left = RhythmMenuUi.Group(bottom,"Left"); right = RhythmMenuUi.Group(bottom,"Right");
-            ui.Button(right,"Start",RhythmUnityConfig.MenuTitleStart,text.Get("start"),start,true,RhythmUnityConfig.MenuPrimaryTextSize);
-            ui.Button(left,"Calibration",RhythmUnityConfig.MenuTitleCalibration,text.Get("calibrationTitle"),calibrate,false,RhythmUnityConfig.MenuSmallTextSize);
+            ui.Button(right,"Start",RhythmUnityConfig.MenuTitleStart,text.Get("start"),start,true,RhythmUnityConfig.MenuPrimaryTextSize,sound: MenuSound.None);
+            ui.Button(left,"Calibration",RhythmUnityConfig.MenuTitleCalibration,text.Get("calibrationTitle"),calibrate,false,RhythmUnityConfig.MenuSmallTextSize,sound: MenuSound.None);
             ui.OutlinedLabel(bottom,"Disclaimer",RhythmUnityConfig.MenuDisclaimer,text.Get("disclaimer"),RhythmUnityConfig.MenuDisclaimerSize,RhythmUnityConfig.MenuCream,RhythmUnityConfig.MenuDisclaimerStroke,true);
         }
         public void Fit(RhythmScreenSpace space)

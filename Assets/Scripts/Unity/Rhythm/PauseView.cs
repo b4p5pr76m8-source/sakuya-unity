@@ -19,7 +19,7 @@ namespace Sakuya.Unity.Rhythm
         {
             root = RhythmVisualUi.Layer(parent,"Pause");
             var control = ui.Button(root,"PauseButton",RhythmUnityConfig.PauseButton,"",pause,
-                fill: RhythmUnityConfig.HudPanel,borderWidth: RhythmUnityConfig.HudBorder);
+                fill: RhythmUnityConfig.HudPanel,borderWidth: RhythmUnityConfig.HudBorder,sound: MenuSound.Normal);
             ui.Fill(control.transform,"PauseLeft",RhythmUnityConfig.PauseLeftStroke,RhythmUnityConfig.MenuGold);
             ui.Fill(control.transform,"PauseRight",RhythmUnityConfig.PauseRightStroke,RhythmUnityConfig.MenuGold);
             button = (RectTransform)control.transform.parent;
@@ -31,9 +31,9 @@ namespace Sakuya.Unity.Rhythm
             RhythmClockFace.Create(menu,ui,text,RhythmUnityConfig.PauseDial,RhythmUnityConfig.MenuDialAngle);
             ui.Heading(menu,"Heading",RhythmUnityConfig.PauseHeading,text.Get("pauseHeading"),RhythmUnityConfig.PauseHeadingSize,
                 RhythmUnityConfig.HudGoldStroke,RhythmUnityConfig.HudRedStroke,0,largeFont: false,shadowOffset: RhythmUnityConfig.HudHeadingShadow);
-            ui.Button(menu,"Continue",RhythmUnityConfig.PauseContinue,text.Get("pauseContinue"),resume,true,RhythmUnityConfig.PausePrimaryTextSize,drop: RhythmUnityConfig.HudButtonDrop);
-            ui.Button(menu,"Retry",RhythmUnityConfig.PauseRetry,text.Get("pauseRetry"),retry,size: RhythmUnityConfig.PauseButtonTextSize,borderWidth: RhythmUnityConfig.HudBorder);
-            ui.Button(menu,"SelectNight",RhythmUnityConfig.PauseSelectNight,text.Get("pauseSelectNight"),selectNight,size: RhythmUnityConfig.PauseButtonTextSize,borderWidth: RhythmUnityConfig.HudBorder);
+            ui.Button(menu,"Continue",RhythmUnityConfig.PauseContinue,text.Get("pauseContinue"),resume,true,RhythmUnityConfig.PausePrimaryTextSize,drop: RhythmUnityConfig.HudButtonDrop,sound: MenuSound.Normal);
+            ui.Button(menu,"Retry",RhythmUnityConfig.PauseRetry,text.Get("pauseRetry"),retry,size: RhythmUnityConfig.PauseButtonTextSize,borderWidth: RhythmUnityConfig.HudBorder,sound: MenuSound.Forward);
+            ui.Button(menu,"SelectNight",RhythmUnityConfig.PauseSelectNight,text.Get("pauseSelectNight"),selectNight,size: RhythmUnityConfig.PauseButtonTextSize,borderWidth: RhythmUnityConfig.HudBorder,sound: MenuSound.None);
             count = RhythmVisualUi.Layer(modal,"Count");
             RhythmClockFace.Create(count,ui,text,RhythmUnityConfig.PauseCountDial,faceAlpha: RhythmUnityConfig.PauseCountdownFaceAlpha);
             var heading = ui.Heading(count,"Countdown",RhythmUnityConfig.PauseNumber,"",RhythmUnityConfig.PauseNumberSize,

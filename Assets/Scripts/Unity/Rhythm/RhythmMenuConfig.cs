@@ -5,6 +5,19 @@ namespace Sakuya.Unity.Rhythm
 {
     public static partial class RhythmUnityConfig
     {
+        public const int NightArcSegments = 64, NightGlowSteps = 24, NightGlowCornerSegments = 12, NightNeedleSegments = 64, NightNeedleBezierIterations = 16;
+        public const float NightBorder = 8, NightLockedBorder = 3, NightFeather = 1.2f, NightGlowExtent = 40, NightGlowSigma = 12, NightGlowAccentAlpha = 0.9f;
+        public const float NightNameSize = 112, NightLockedNameSize = 50, NightUnknownSize = 40;
+        public const float NightNameLeft = 70, NightLockedNameLeft = 56, NightUnknownRight = 62, NightUnknownWidth = 180;
+        public const float NightNameWidth = 410, NightNameRightGap = 28, NightAchievementRight = 438, NightChapterLeft = 921;
+        public const float NightChapterCenterY = 98, NightChapterSize = 60, NightChapterWidth = 340, NightChapterHeight = 100;
+        public const float NightTitleTop = 928, NightTitleWidth = 260, NightTitleHeight = 92, NightTitleSize = 38, NightTitleBorder = 4;
+        public const float NightNeedleLength = 688, NightNeedleShaft = 9, NightNeedleBulbStart = 150, NightNeedleBulbEnd = 66;
+        public const float NightNeedleHoleAt = 112, NightNeedleHoleRadius = 11, NightNeedleBorder = 7;
+        public const float NightNeedleControl1 = 130, NightNeedleControl2 = 84, NightNeedleBend1 = 44, NightNeedleBend2 = 34, NightNeedleNeck = 10;
+        public const float NightPressedLight = 0.18f, NightArrivalBrightness = 0.35f;
+        public static readonly Vector2 NightNameShadow = new Vector2(5,6);
+        public static readonly Color NightShadowColor = MenuColor(0x1B0C13), NightLockedText = MenuColor(0xB08A5A), NightLockedFill = MenuColor(0x2C0A18,0.9f);
         // Reference HTML is 1950x900. Every distance, font size and stroke is multiplied by 1.2.
         public const float MenuReferenceScale = 1.2f;
         public static Rect MenuRect(float x,float y,float width,float height) => new Rect(x*MenuReferenceScale,y*MenuReferenceScale,width*MenuReferenceScale,height*MenuReferenceScale);
@@ -23,31 +36,26 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Color MenuInk = MenuColor(0x4A1424), MenuButtonEdge = MenuColor(0x94691F), MenuShadow = MenuColor(0x1E0712);
         public static readonly Color MenuLocked = MenuColor(0xC9A98A), MenuVeilLeft = MenuColor(0x2B0B1A,0.72f), MenuVeilMiddle = MenuColor(0x3A1021,0.6f), MenuVeilRight = MenuColor(0x3A1021,0.12f);
         public static readonly Color MenuModalDim = MenuColor(0x1E0712,0.77f), MenuTileBack = MenuColor(0x250916,0.5f);
-        public const float MenuBorder = 3.6f, MenuSelectedBorder = 6, MenuPanelBorder = 7.2f, MenuButtonDrop = 9.6f;
+        public const float MenuBorder = 3.6f, MenuPanelBorder = 7.2f, MenuButtonDrop = 9.6f;
         public const float MenuHeadingAngle = 4, MenuTitleAngle = 1.5f, MenuDialAngle = 9;
         public const float MenuTitleSize = 160.8f, MenuSubtitleSize = 48, MenuTitleGoldWidth = 18, MenuTitleRedWidth = 12;
-        public const float MenuNightLargeSize = 314.4f, MenuNightSmallSize = 211.2f, MenuNightGoldWidth = 22.8f, MenuNightRedWidth = 15.6f;
         public static readonly Vector2 MenuHeadingShadow = new Vector2(9.6f,-14.4f);
         public const float MenuLeftEdge = 90, MenuRightEdge = 2263.2f, MenuTitleLeftEdge = 187.2f, MenuTitleRightEdge = 2152.8f;
         public const float MenuSubtitleStroke = 7.2f, MenuDisclaimerStroke = 4.2f, MenuDisclaimerSize = 24;
         public const float MenuTitleFadeSolid = 0.22f, MenuTitleFadeEnd = 0.32f;
-        public const int MenuBodyStrokeCopies = 8, MenuTileGlowSteps = 24, MenuTileGlowCornerSegments = 12;
-        public const float MenuTileGlowExtentInSigma = 3;
+        public const int MenuBodyStrokeCopies = 8;
         public const float MenuTileGlowPeriodSeconds = 3, MenuTileGlowMinAlpha = 0.45f;
-        public const float MenuTileGlowWidth = 31.2f, MenuTileGlowAlpha = 0.53f, MenuVeilMiddleStop = 0.45f, MenuVeilRightStop = 0.75f, MenuRoomAlignmentY = 0.45f;
+        public const float MenuTileGlowAlpha = 0.45f, MenuVeilMiddleStop = 0.45f, MenuVeilRightStop = 0.75f, MenuRoomAlignmentY = 0.45f;
         public const float MenuRoomBrightness = 0.62f, MenuEnterSeconds = 0.4f, MenuEnterLeftTravel = 420, MenuEnterRightTravel = 760;
         public static readonly Rect MenuTitleHeading = MenuRect(171,38,1608,140), MenuTitleSubtitle = MenuRect(0,204,1950,65);
         public static readonly Rect MenuTitleStart = MenuRect(1514,766,380,84), MenuTitleCalibration = MenuRect(56,788,250,62), MenuDisclaimer = MenuRect(0,858,1950,36);
-        public static readonly Rect MenuChapter = MenuRect(118,52,125,60), MenuNight = MenuRect(262,34,205,90), MenuStars = MenuRect(478,48,280,58);
-        public static readonly Rect MenuStarsLabel = MenuRect(18,0,62,58), MenuStarCell = MenuRect(88,0,36,58);
-        public const float MenuStarStep = 48, MenuStarSize = 40.8f, MenuStarsLabelSize = 31.2f, MenuDotsSize = 36, MenuChapterSize = 40.8f, MenuNightSize = 72;
+        public static readonly Rect MenuChapter = MenuRect(118,52,125,60), MenuNight = MenuRect(262,34,205,90), MenuStars = new Rect(0,0,364,96);
+        public static readonly Rect MenuStarsLabel = new Rect(36,0,76,96), MenuStarCell = new Rect(120,0,46,96);
+        public const float MenuStarStep = 52, MenuStarSize = 46, MenuStarsLabelSize = 34, MenuDotsSize = 36, MenuChapterSize = 40.8f, MenuNightSize = 72;
         public static readonly Vector2 MenuSakuyaShadow = new Vector2(-16.8f,14.4f);
         public static readonly Color MenuSakuyaShadowColor = MenuColor(0x2B0B1A,0.53f);
         public static readonly Rect MenuDial = MenuRect(960,-130,1120,1120), MenuSakuya = MenuRect(815,-12,1300,1300);
-        public static readonly Rect MenuNightHeading = MenuRect(126,176,850,460), MenuNightFirstLine = MenuRect(0,0,850,290), MenuNightSecondLine = MenuRect(205,268,650,210);
-        public static readonly Rect MenuNightTile = MenuRect(112,654,156,84), MenuNightTileText = MenuRect(0,2,156,44), MenuNightLockedText = MenuRect(0,46,156,28);
-        public const float MenuNightTileStep = 201.6f, MenuTileTextSize = 32.4f, MenuSelectedTextSize = 43.2f, MenuLockedTextSize = 22.8f;
-        public static readonly Rect MenuStoryStart = MenuRect(112,766,408,84), MenuStoryHelp = MenuRect(544,766,190,84), MenuNightTitle = MenuRect(752,766,190,84);
+        public static readonly Rect MenuStoryStart = MenuRect(112,766,408,84), MenuStoryHelp = MenuRect(544,766,190,84);
         public static readonly Rect MenuStoryBack = MenuRect(752,766,190,84);
         public const float MenuPrimaryTextSize = 50.4f, MenuSecondaryTextSize = 37.2f, MenuSmallTextSize = 30, MenuBodySize = 46.8f;
         public static readonly Rect MenuSpeech = MenuRect(1292,734,548,108), MenuSpeechBody = MenuRect(30,12,480,84);

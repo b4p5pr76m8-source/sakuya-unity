@@ -44,6 +44,8 @@ namespace Sakuya.Unity.Rhythm
         private EpisodeCardView episode = null!;
         private ResultView result = null!;
         private RhythmMenuUi? menuUi;
+        private MenuTransitionView transitions = null!;
+        private bool CanUseMenu => !clock.IsApplicationPaused && !transitions.BlocksInput;
         private double storyOpenedAt;
         private HowToView howTo = null!;
         private PauseView pauseView = null!;
@@ -112,15 +114,25 @@ namespace Sakuya.Unity.Rhythm
             Canvas.ForceUpdateCanvases();
             space = new RhythmScreenSpace(root); room.Fit(space); title.Fit(space); episode.Fit(space); howTo.Fit(space);
             pauseView.Fit(space);
-            pointers = new PointerSource(space,clock,(x,y) => pauseView.BlocksInput(x,y));
+            transitions = new MenuTransitionView(root,menuUi,text,art,title,episode);
+            transitions.Fit(space);
+            ui.PlaySound = audioPlayer.PlayMenuSound; ui.CanInvoke = () => CanUseMenu;
+            pointers = new PointerSource(space,clock,(x,y) => transitions.BlocksInput || pauseView.BlocksInput(x,y));
             clock.PauseChanged += PauseChanged;
             clock.ApplicationInterrupted += ApplicationInterrupted;
-            ShowTitle();
+            PresentTitle();
         }
         private void OpenEpisode()
         {
+            if (!CanUseMenu) return;
+            var from = flow.Screen;
             flow.OpenEpisode();
-            if (flow.Screen != RhythmScreen.Episode) return;
+            if (flow.Screen != RhythmScreen.Episode || from == RhythmScreen.Episode) return;
+            audioPlayer.PlayMenuSound(from == RhythmScreen.Title ? MenuSound.Forward : MenuSound.Back);
+            transitions.Begin(from == RhythmScreen.Title ? MenuTransitionKind.ClockSweep : MenuTransitionKind.Fade,PresentEpisode);
+        }
+        private void PresentEpisode()
+        {
             audioPlayer.PlayTitleMusic();
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); result.Hide();
             ClearPause();
@@ -131,23 +143,33 @@ namespace Sakuya.Unity.Rhythm
         }
         private void SelectNight(NightDefinition night)
         {
-            if (!flow.SelectNight(night)) return;
+            if (!CanUseMenu || !flow.SelectNight(night)) return;
+            audioPlayer.PlayMenuSound(MenuSound.Forward);
             episode.Select(night);
-            storyOpenedAt = Time.realtimeSinceStartupAsDouble;
-            episode.SetStory(true);
+            transitions.Begin(MenuTransitionKind.KnifeCut,() =>
+            {
+                episode.Select(night);
+                storyOpenedAt = double.PositiveInfinity;
+                episode.SetStory(true);
+            });
         }
         private void BeginNight()
         {
-            flow.StartSong(Time.realtimeSinceStartupAsDouble-storyOpenedAt);
+            if (!CanUseMenu) return;
+            bool start = flow.StartSong(Time.realtimeSinceStartupAsDouble-storyOpenedAt);
+            if (!start && !flow.HowToOpen) return;
+            audioPlayer.PlayMenuSound(MenuSound.Forward);
             PresentBeforeSong();
         }
         private void BackToEpisode()
         {
-            if (flow.BackToEpisode(Time.realtimeSinceStartupAsDouble-storyOpenedAt)) episode.SetStory(false);
+            if (!CanUseMenu || !flow.BackToEpisode(Time.realtimeSinceStartupAsDouble-storyOpenedAt)) return;
+            audioPlayer.PlayMenuSound(MenuSound.Back);
+            transitions.Begin(MenuTransitionKind.Fade,() => episode.SetStory(false));
         }
         private void PresentBeforeSong()
         {
-            if (flow.Screen == RhythmScreen.Song) BeginSong();
+            if (flow.Screen == RhythmScreen.Song) transitions.Begin(MenuTransitionKind.Curtain,BeginSong);
             else if (flow.HowToOpen)
             {
                 episode.SetHowToOpen(true); howTo.Show(true);
@@ -155,20 +177,22 @@ namespace Sakuya.Unity.Rhythm
         }
         private void OpenHowTo()
         {
+            if (!CanUseMenu) return;
             flow.OpenHowTo(Time.realtimeSinceStartupAsDouble-storyOpenedAt);
             if (!flow.HowToOpen) return;
+            audioPlayer.PlayMenuSound(MenuSound.Normal);
             episode.SetHowToOpen(true); howTo.Show(false);
         }
         private void CloseHowTo()
         {
-            if (!flow.HowToOpen) return;
+            if (!CanUseMenu || !flow.HowToOpen) return;
             flow.CloseHowTo(); howTo.Hide(); episode.SetHowToOpen(false);
             PlayerPrefs.SetInt(RhythmUnityConfig.HowToSeenKey,1); PlayerPrefs.Save();
-            if (flow.Screen == RhythmScreen.Song) BeginSong();
+            if (flow.Screen == RhythmScreen.Song) transitions.Begin(MenuTransitionKind.Curtain,BeginSong);
         }
         private void Retry()
         {
-            if (flow.StartSong()) BeginSong();
+            if (CanUseMenu && flow.StartSong()) BeginSong();
         }
         private void BeginSong()
         {
@@ -188,6 +212,12 @@ namespace Sakuya.Unity.Rhythm
         }
         private void ShowTitle()
         {
+            if (!CanUseMenu || flow.HowToOpen || flow.Screen == RhythmScreen.Story) return;
+            flow.ShowTitle(); audioPlayer.PlayMenuSound(MenuSound.Back);
+            transitions.Begin(MenuTransitionKind.Fade,PresentTitle);
+        }
+        private void PresentTitle()
+        {
             if (flow.HowToOpen) return;
             flow.ShowTitle(); episode.Show(false); howTo.Hide();
             calibrating = calibrationRunning = false; calibration.Hide();
@@ -202,7 +232,11 @@ namespace Sakuya.Unity.Rhythm
             if (ui == null) return;
             room.Fit(space); title.Fit(space); episode.Fit(space); howTo.Fit(space); RhythmScreenSpace.FitCamera(stageCamera);
             pauseView.Fit(space); hud.Fit(space); result.Fit(space);
-            episode.Present(); result.Present();
+            episode.Present(clock.IsApplicationPaused ? 0 : Time.unscaledDeltaTime); result.Present();
+            if (double.IsPositiveInfinity(storyOpenedAt) && episode.StoryHasAppeared)
+                storyOpenedAt = Time.realtimeSinceStartupAsDouble;
+            transitions.Fit(space);
+            transitions.Advance(Time.unscaledDeltaTime,clock.IsApplicationPaused);
             if (calibrating)
             {
                 if (calibrationRunning && !clock.IsPaused) UpdateCalibration();
@@ -240,6 +274,13 @@ namespace Sakuya.Unity.Rhythm
             result.Fit(space);
         }
         private void BeginCalibration()
+        {
+            if (!CanUseMenu) return;
+            audioPlayer.PlayMenuSound(MenuSound.Normal);
+            if (calibrating) StartCalibration();
+            else transitions.Begin(MenuTransitionKind.Fade,StartCalibration);
+        }
+        private void StartCalibration()
         {
             audioPlayer.StopTitleMusic();
             ended = true; calibrating = calibrationRunning = true;
@@ -308,13 +349,14 @@ namespace Sakuya.Unity.Rhythm
             if (calibrating && calibrationRunning)
             {
                 audioPlayer.Stop(); pointers?.Reset(); calibrationTaps.Clear();
-                if (!value) BeginCalibration();
+                if (!value) StartCalibration();
                 return;
             }
             if (ended) return;
             audioPlayer.SetPaused(value);
             if (!value) pointers?.Resume();
         }
+        private void LateUpdate() { if (transitions != null) transitions.KeepInFront(); }
         private void OnDestroy()
         {
             if (clock != null)

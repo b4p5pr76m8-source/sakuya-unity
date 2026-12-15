@@ -24,8 +24,8 @@ namespace Sakuya.Unity.Rhythm
             prompt = ui.Text(panel,"Prompt",RhythmUnityConfig.CalibrationPrompt,"",RhythmUnityConfig.ValueSize);
             ring = RhythmUiFactory.Rect(panel,"Ring",RhythmUnityConfig.CalibrationRing).gameObject.AddComponent<CalibrationRing>();
             ring.raycastTarget = false;
-            retry = ui.Button(panel,"Retry",RhythmUnityConfig.CalibrationRetry,text.Get("retry"),again);
-            back = ui.Button(panel,"Back",RhythmUnityConfig.CalibrationBack,text.Get("calibrationBack"),leave);
+            retry = ui.Button(panel,"Retry",RhythmUnityConfig.CalibrationRetry,text.Get("retry"),again,MenuSound.None);
+            back = ui.Button(panel,"Back",RhythmUnityConfig.CalibrationBack,text.Get("calibrationBack"),leave,MenuSound.None);
             Hide();
         }
         public void Begin()

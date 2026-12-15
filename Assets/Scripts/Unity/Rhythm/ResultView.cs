@@ -67,13 +67,13 @@ namespace Sakuya.Unity.Rhythm
             for (int i = 0; i < achievementLabels.Length; i++)
                 achievementLabels[i] = Label(achievements,"Achievement"+i,RhythmUnityConfig.MenuResultAchievementCells[i],"",RhythmUnityConfig.MenuResultAchievementSize,null,true);
             buttons = new UnityEngine.UI.Button[4];
-            buttons[0] = ui.Button(left,"Retry",RhythmUnityConfig.MenuResultRetry,text.Get("retry"),() => Invoke(retry),true,RhythmUnityConfig.MenuPrimaryTextSize);
-            buttons[1] = ui.Button(left,"SelectNight",RhythmUnityConfig.MenuResultSelect,text.Get("selectNight"),() => Invoke(selectNight));
+            buttons[0] = ui.Button(left,"Retry",RhythmUnityConfig.MenuResultRetry,text.Get("retry"),() => Invoke(retry),true,RhythmUnityConfig.MenuPrimaryTextSize,accepts: () => AcceptsInput);
+            buttons[1] = ui.Button(left,"SelectNight",RhythmUnityConfig.MenuResultSelect,text.Get("selectNight"),() => Invoke(selectNight),sound: MenuSound.None,accepts: () => AcceptsInput);
             var adjustment = ui.Box(left,"Adjustment",RhythmUnityConfig.MenuResultAdjustment,RhythmUnityConfig.MenuTileBack,RhythmUnityConfig.MenuMutedGold,RhythmUnityConfig.MenuBorder);
             buttons[2] = ui.Button(adjustment,"Minus",RhythmUnityConfig.MenuResultMinus,text.Get("minus"),() => Invoke(() => changeOffset(-RhythmConfig.CalibrationStepMs)),
-                size: RhythmUnityConfig.MenuResultAdjustButtonSize,border: RhythmUnityConfig.MenuRed,fill: RhythmUnityConfig.MenuRed);
+                size: RhythmUnityConfig.MenuResultAdjustButtonSize,border: RhythmUnityConfig.MenuRed,fill: RhythmUnityConfig.MenuRed,accepts: () => AcceptsInput);
             buttons[3] = ui.Button(adjustment,"Plus",RhythmUnityConfig.MenuResultPlus,text.Get("plus"),() => Invoke(() => changeOffset(RhythmConfig.CalibrationStepMs)),
-                size: RhythmUnityConfig.MenuResultAdjustButtonSize,border: RhythmUnityConfig.MenuRed,fill: RhythmUnityConfig.MenuRed);
+                size: RhythmUnityConfig.MenuResultAdjustButtonSize,border: RhythmUnityConfig.MenuRed,fill: RhythmUnityConfig.MenuRed,accepts: () => AcceptsInput);
             ui.Fill(adjustment,"MinusDivider",RhythmUnityConfig.MenuResultMinusDivider,RhythmUnityConfig.MenuMutedGold);
             ui.Fill(adjustment,"PlusDivider",RhythmUnityConfig.MenuResultPlusDivider,RhythmUnityConfig.MenuMutedGold);
             buttons[2].GetComponentInChildren<TextMeshProUGUI>().color = RhythmUnityConfig.MenuGold;

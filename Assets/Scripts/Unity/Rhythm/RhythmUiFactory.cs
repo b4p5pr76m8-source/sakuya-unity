@@ -7,6 +7,16 @@ namespace Sakuya.Unity.Rhythm
 {
     internal sealed class RhythmUiFactory : IDisposable
     {
+        internal Action<MenuSound>? PlaySound { get; set; }
+        internal Func<bool>? CanInvoke { get; set; }
+        internal RectTransform? LastPressed { get; private set; }
+        internal void Invoke(RectTransform pressed,Action action,MenuSound sound,Func<bool>? accepts = null)
+        {
+            if (CanInvoke != null && !CanInvoke() || accepts != null && !accepts()) return;
+            LastPressed = pressed;
+            if (sound != MenuSound.None) PlaySound?.Invoke(sound);
+            action();
+        }
         private readonly TMP_FontAsset font;
         private readonly Texture2D texture;
         private readonly Sprite rounded;
@@ -56,7 +66,7 @@ namespace Sakuya.Unity.Rhythm
             t.alignment = TextAlignmentOptions.Center; t.raycastTarget = false; t.richText = false;
             t.textWrappingMode = TextWrappingModes.NoWrap; return t;
         }
-        public UnityEngine.UI.Button Button(Transform parent, string name, Rect rect, string label, Action action)
+        public UnityEngine.UI.Button Button(Transform parent, string name, Rect rect, string label, Action action,MenuSound sound = MenuSound.Normal,Func<bool>? accepts = null)
         {
             var root = Panel(parent,name,rect);
             var hit = Image(root,"Button",new Rect(0,0,rect.width,rect.height),Color.white,true);
@@ -64,7 +74,7 @@ namespace Sakuya.Unity.Rhythm
             var button = hit.gameObject.AddComponent<UnityEngine.UI.Button>(); button.targetGraphic = hit;
             var colors = button.colors; colors.highlightedColor = RhythmUnityConfig.Gold; colors.pressedColor = RhythmUnityConfig.Bonus; button.colors = colors;
             Text(hit.transform,"Label",new Rect(0,0,rect.width,rect.height),label,RhythmUnityConfig.ValueSize);
-            button.onClick.AddListener(() => action()); return button;
+            button.onClick.AddListener(() => Invoke(hit.rectTransform,action,sound,accepts)); return button;
         }
         public void Dispose() { UnityEngine.Object.Destroy(rounded); UnityEngine.Object.Destroy(texture); }
     }

@@ -15,6 +15,8 @@ namespace Sakuya.Unity.Rhythm
         private readonly List<Material> materials = new List<Material>();
         public RhythmMenuUi(RhythmUiFactory ui,TMP_FontAsset headingFont,TMP_FontAsset largeHeadingFont)
         { this.ui = ui; this.headingFont = headingFont; this.largeHeadingFont = largeHeadingFont; }
+        internal RectTransform? LastPressed => ui.LastPressed;
+        internal void Invoke(RectTransform pressed,Action action,MenuSound sound,Func<bool>? accepts = null) => ui.Invoke(pressed,action,sound,accepts);
         public void WarmGameplayText(RhythmText text)
         {
             string glyphs = text.Get("hudDigits")+text.Get("combo")+text.Get("chargeComplete")+text.Get("pauseHeading")+
@@ -99,7 +101,7 @@ namespace Sakuya.Unity.Rhythm
             Fill(rt,"Fill",new Rect(width,width,bounds.width-2*width,bounds.height-2*width),fill);
             return rt;
         }
-        public UnityEngine.UI.Button Button(Transform parent,string name,Rect bounds,string label,Action action,bool primary = false,float size = RhythmUnityConfig.MenuSecondaryTextSize,Color? border = null,Color? fill = null,float borderWidth = RhythmUnityConfig.MenuBorder,float drop = RhythmUnityConfig.MenuButtonDrop)
+        public UnityEngine.UI.Button Button(Transform parent,string name,Rect bounds,string label,Action action,bool primary = false,float size = RhythmUnityConfig.MenuSecondaryTextSize,Color? border = null,Color? fill = null,float borderWidth = RhythmUnityConfig.MenuBorder,float drop = RhythmUnityConfig.MenuButtonDrop,MenuSound? sound = null,Func<bool>? accepts = null,Func<MenuSound>? soundKind = null)
         {
             var rt = RhythmUiFactory.Rect(parent,name,bounds);
             if (primary) Fill(rt,"Drop",new Rect(0,drop,bounds.width,bounds.height),RhythmUnityConfig.MenuButtonEdge);
@@ -112,7 +114,7 @@ namespace Sakuya.Unity.Rhythm
             }
             var button = hit.gameObject.AddComponent<UnityEngine.UI.Button>(); button.targetGraphic = hit;
             Label(hit.transform,"Label",new Rect(Vector2.zero,bounds.size),label,size,primary ? RhythmUnityConfig.MenuInk : RhythmUnityConfig.MenuCream);
-            button.onClick.AddListener(() => action()); return button;
+            button.onClick.AddListener(() => ui.Invoke(hit.rectTransform,action,soundKind != null ? soundKind() : sound ?? (primary ? MenuSound.Forward : MenuSound.Normal),accepts)); return button;
         }
         public RectTransform Heading(Transform parent,string name,Rect bounds,string value,float size,float goldWidth,float redWidth,float angle,bool rich = false,bool centeredRotation = false,float shadowSize = 0,float shadowTopOffset = 0,bool largeFont = true,Vector2? shadowOffset = null,bool clampDilate = false,float maxDilate = 1)
         {

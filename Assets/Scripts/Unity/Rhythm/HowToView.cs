@@ -32,7 +32,7 @@ namespace Sakuya.Unity.Rhythm
             design = RhythmMenuUi.Group(root,"Design");
             var panel = ui.Box(design,"Pages",RhythmUnityConfig.MenuHowToPanel,RhythmUnityConfig.MenuPanelRed,RhythmUnityConfig.MenuGold,RhythmUnityConfig.MenuPanelBorder);
             heading = ui.Label(panel,"Heading",RhythmUnityConfig.MenuHowToHeading,"",RhythmUnityConfig.MenuHowToHeadingSize);
-            ui.Button(panel,"Close",RhythmUnityConfig.MenuHowToClose,text.Get("closeSymbol"),close,false,RhythmUnityConfig.MenuSmallTextSize);
+            ui.Button(panel,"Close",RhythmUnityConfig.MenuHowToClose,text.Get("closeSymbol"),close,false,RhythmUnityConfig.MenuSmallTextSize,sound: MenuSound.Back);
             outerRing = RhythmVisualUi.Disc(panel,"ApproachRing",RhythmUnityConfig.MenuHowToRingCenter,RhythmUnityConfig.MenuHowToOuterRadius,
                 RhythmUnityConfig.MenuGold,null,RhythmUnityConfig.MenuHowToOuterWidth).gameObject;
             innerRing = RhythmVisualUi.Disc(panel,"TargetRing",RhythmUnityConfig.MenuHowToRingCenter,RhythmUnityConfig.MenuHowToInnerRadius,
@@ -49,7 +49,7 @@ namespace Sakuya.Unity.Rhythm
             var next = ui.Button(panel,"Next",RhythmUnityConfig.MenuHowToNext,"",() =>
             {
                 if (pager.IsLast) close(); else { pager.Next(); Present(); }
-            },true,RhythmUnityConfig.MenuPrimaryTextSize);
+            },true,RhythmUnityConfig.MenuPrimaryTextSize,soundKind: () => pager.IsLast ? (beforeSong ? MenuSound.Forward : MenuSound.Back) : MenuSound.Normal);
             nextLabel = next.GetComponentInChildren<TextMeshProUGUI>();
             Hide();
         }
