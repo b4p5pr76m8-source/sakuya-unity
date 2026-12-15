@@ -21,8 +21,12 @@
       "value": "今だ！"
     },
     {
+      "key": "finaleTitle",
+      "value": "フィナーレ"
+    },
+    {
       "key": "finaleBonus",
-      "value": "フィナーレ ＋{0}"
+      "value": "＋{0}"
     },
     {
       "key": "perfect",

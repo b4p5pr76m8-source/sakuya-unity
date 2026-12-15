@@ -105,7 +105,7 @@ namespace Sakuya.Unity.Rhythm
                 { serving = item; latestArrival = arrival; }
             }
             // The center delivery uses only the flying dish to keep Remilia's face clear.
-            bool showServe = !StopServing(session,songTime) && serving != null && serving.Destination.x != RhythmUnityConfig.RemiliaHandsPosition.x;
+            bool showServe = !session.IsBowing(songTime) && !StopServing(session,songTime) && serving != null && serving.Destination.x != RhythmUnityConfig.RemiliaHandsPosition.x;
             serve.gameObject.SetActive(showServe);
             if (showServe && serving != null)
             {
@@ -116,7 +116,7 @@ namespace Sakuya.Unity.Rhythm
                 RhythmVisualUi.Place(serve,art.SakuyaServe,(float)center.x,(float)center.y,RhythmUnityConfig.ServeHeight,flip: flip);
             }
             bool recovered = session.IsRecoverySmile(songTime);
-            var pose = recovered || yummy ? RemiliaSeatPose.Happy : world < reactionEnd ?
+            var pose = session.IsBowing(songTime) || recovered || yummy ? RemiliaSeatPose.Happy : world < reactionEnd ?
                 (grumpy ? RemiliaSeatPose.Pout : RemiliaSeatPose.Eating) : RemiliaSeatPose.Normal;
             SeatPose = RemiliaHudPresentation.Seat(session.IsPinch,pose);
             Texture2D remiliaPose = SeatPose == RemiliaSeatPose.Happy ? art.RemiliaYummy :

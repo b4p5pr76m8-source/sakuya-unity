@@ -114,7 +114,7 @@ namespace Sakuya.Rhythm.Tests
             int before = s.Knives.Count;
             s.Step(T(c,49.2),new[] { Down(T(c,49.2)) });
             Assert.That(s.Knives.Count,Is.EqualTo(before + 1)); // Before the first automatic deadline.
-            Assert.That(s.Knives.Last().Golden,Is.EqualTo(previous));
+            Assert.That(s.Knives.Last().Golden,Is.True);
             Advance(s,T(c,57)-0.001);
             int score = s.Score, count = s.FinaleKnifeCount;
             Assert.That(s.FinaleReleased,Is.False);
@@ -178,7 +178,7 @@ namespace Sakuya.Rhythm.Tests
             var s = Frozen(c); Hit(s,At(s,NoteKind.Tap,1));
             Trigger(s,c,64); Advance(s,T(c,73.1));
             Assert.That(s.FinaleDoubled,Is.False);
-            Assert.That(s.Knives.Last().Golden,Is.False);
+            Assert.That(s.Knives.Last().Golden,Is.True);
             Assert.That(s.FinaleBonus,Is.EqualTo(s.FinaleKnifeCount * RhythmConfig.FinaleKnifeBonus));
         }
         [Test]

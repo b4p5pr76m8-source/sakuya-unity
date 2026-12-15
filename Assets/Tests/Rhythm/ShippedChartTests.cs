@@ -18,6 +18,25 @@ namespace Sakuya.Rhythm.Tests
             return root!.FullName;
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void First_night_bow_begins_at_beat_278_with_or_without_stops(bool play)
+        {
+            var chart = JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),
+                "Assets/Rhythm/Charts/sakuya-theme-game.json")),new JsonSerializerOptions { IncludeFields = true })!;
+            var session = new RhythmSession(chart,42);
+            foreach (var n in session.Notes)
+            {
+                if (play && n.Status == NoteStatus.Pending)
+                    session.Step(n.CloseTime,new[] { new PointerEvent(n.Id,PointerPhase.Down,n.X,n.Y,n.CloseTime) });
+                else if (!play) n.Status = NoteStatus.Hit; // isolate a clear without charging
+            }
+            double start = BeatMath.BeatToSeconds(chart,278);
+            session.Step(start,System.Array.Empty<PointerEvent>());
+            Assert.That(session.Failed,Is.False);
+            Assert.That(session.BowStartTime,Is.EqualTo(start).Within(1e-8));
+            Assert.That(session.IsBowing(start),Is.True);
+        }
+
         [Test]
         public void Short_chart_meets_beginner_plan_and_repeated_stops_keep_chart_times()
         {

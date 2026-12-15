@@ -10,6 +10,7 @@ namespace Sakuya.Rhythm
     public sealed class TimeStop
     {
         public TimeStopKind Kind { get; }
+        public bool IsFinale { get; }
         public double TargetBeat { get; }
         public int ShowcaseIndex { get; }
         public double StartTime { get; internal set; } = double.PositiveInfinity;
@@ -22,8 +23,8 @@ namespace Sakuya.Rhythm
         public int MoodRecovery => Kind == TimeStopKind.Small ? RhythmConfig.SmallTimeStopMoodRecovery : RhythmConfig.TimeStopMoodRecovery;
         internal int KnifeCount, AutoStep;
         internal bool Recovered;
-        internal TimeStop(TimeStopKind kind, double targetBeat, int showcaseIndex = -1)
-        { Kind = kind; TargetBeat = targetBeat; ShowcaseIndex = showcaseIndex; }
+        internal TimeStop(TimeStopKind kind, double targetBeat, int showcaseIndex = -1, bool isFinale = false)
+        { Kind = kind; TargetBeat = targetBeat; ShowcaseIndex = showcaseIndex; IsFinale = isFinale; }
     }
 
     public sealed class RhythmSession
@@ -118,6 +119,35 @@ namespace Sakuya.Rhythm
         public int MissCount { get; private set; }
         public bool Failed { get; private set; }
         public bool Finished { get; private set; }
+        // Infinity means no bow is currently available. Future scheduled/active stops
+        // must finish before this can become a usable presentation timestamp.
+        public double BowStartTime
+        {
+            get
+            {
+                if (Failed || PendingTimeStop != null) return double.PositiveInfinity;
+                double start = BeatMath.BeatToSeconds(chart,chart.lengthBeats-RhythmConfig.BowBeats);
+                foreach (var note in notes)
+                    start = Math.Max(start,Math.Max(note.CloseTime+RhythmConfig.MissWindow,
+                        note.CloseTime+note.HoldSeconds));
+                foreach (var stop in timeStops)
+                {
+                    if (!stop.Recovered) return double.PositiveInfinity;
+                    start = Math.Max(start,BeatMath.BeatToSeconds(chart,
+                        BeatMath.SecondsToBeat(chart,stop.EndTime)+RhythmConfig.FeastServeBeats));
+                }
+                return start < finishTime ? start : double.PositiveInfinity;
+            }
+        }
+        public bool IsBowing(double time)
+        {
+            if (Failed || time < BowStartTime || time >= finishTime) return false;
+            // MissWindow includes its final instant. Resolve that input/timeout
+            // before hiding gameplay, so no judgement changes during the bow.
+            foreach (var note in notes)
+                if (note.Status == NoteStatus.Pending || note.Status == NoteStatus.Holding) return false;
+            return true;
+        }
 
         public RhythmSession(ChartData chart, int seed, int chargeCombo = RhythmConfig.DefaultChargeCombo)
         {
@@ -180,6 +210,7 @@ namespace Sakuya.Rhythm
                 var scheduledBeforeInput = PendingTimeStop;
                 Advance(input.Time);
                 if (Failed) break;
+                if (IsBowing(input.Time)) continue;
                 if (input.Phase == PointerPhase.Up)
                 {
                     foreach (Note note in notes)
@@ -377,7 +408,7 @@ namespace Sakuya.Rhythm
                 feast.Hit(target,time,automatic);
             }
             knives.Add(FinaleKnife.At(x,y,time,section,stop.EndTime,automatic,
-                stop.Kind == TimeStopKind.Large && stop.ShowcaseIndex == finaleIndex && FinaleDoubled,target));
+                stop.IsFinale,target));
             stop.KnifeCount++;
             Score += RhythmConfig.KnifeScore;
             return true;
@@ -385,7 +416,7 @@ namespace Sakuya.Rhythm
 
         private TimeStop CreateLargeStop(double beat,int showcase)
         {
-            var stop = new TimeStop(TimeStopKind.Large,beat,showcase);
+            var stop = new TimeStop(TimeStopKind.Large,beat,showcase,showcase == finaleIndex);
             stop.Feast = new FeastPlates(chart,stop,troubles);
             return stop;
         }

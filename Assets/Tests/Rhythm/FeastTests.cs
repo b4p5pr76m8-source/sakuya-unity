@@ -50,7 +50,8 @@ namespace Sakuya.Rhythm.Tests
         [TestCase(-0.24)] [TestCase(0)] [TestCase(0.4)] [TestCase(1)]
         public void All_plates_finish_preparing_by_S_and_arrive_point_three_seconds_after_resume(double delay)
         {
-            var c = Chart(); var s = Frozen(c,delay); var stop = s.TimeStops.Single(); var f = stop.Feast!;
+            var c = Chart(); c.fevers = new[] { new FeverSection { beat = 24 }, new FeverSection { beat = 60 } };
+            var s = Frozen(c,delay); var stop = s.TimeStops.Single(); var f = stop.Feast!;
             for (int i = 0; i < 12; i++)
             {
                 Assert.That(f.AirPosition(i,T(c,24)).x,Is.EqualTo(RhythmConfig.FeastAirPlaces[i].x));

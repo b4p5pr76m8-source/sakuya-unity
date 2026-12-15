@@ -49,6 +49,7 @@ namespace Sakuya.Editor
             SpillPudding = Load<Texture2D>(RhythmUnityConfig.SpillPuddingPath),
             SakuyaThrow = Load<Texture2D>(RhythmUnityConfig.SakuyaThrowPath),
             KnifeFly = Load<Texture2D>(RhythmUnityConfig.KnifeFlyPath),
+            SakuyaBow = Load<Texture2D>(RhythmUnityConfig.SakuyaBowPath),
             SakuyaServe = Load<Texture2D>(RhythmUnityConfig.SakuyaServePath),
             RemiliaYummy = Load<Texture2D>(RhythmUnityConfig.RemiliaYummyPath),
             FairyStumble = Load<Texture2D>(RhythmUnityConfig.FairyStumblePath),

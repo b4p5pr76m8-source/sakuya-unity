@@ -15,6 +15,16 @@ namespace Sakuya.Rhythm
             System.Array.AsReadOnly(new[] { (430.0,430.0), (690.0,270.0), (1230.0,270.0), (1500.0,470.0) });
         public static readonly System.Collections.Generic.IReadOnlyList<(double x, double y)> TidyTablePlaces =
             System.Array.AsReadOnly(new[] { (690.0,800.0), (845.0,800.0), (1075.0,800.0), (1230.0,800.0) });
+        public const double BowBeats = 6, FinaleTitleBeats = 4, FinaleFairyDelaySeconds = 0.4;
+        public const int ConfettiBurstCount = 80, ConfettiContinuousCount = 100;
+        public const int ConfettiCount = ConfettiBurstCount+ConfettiContinuousCount, ConfettiColorCount = 5;
+        public const int ConfettiPhaseStride = 61; // Coprime to 100: visit every stratum without adjacent phases.
+        public const double ConfettiFallMin = 260, ConfettiFallRange = 200, ConfettiCyclePadding = 40;
+        public const double ConfettiDelaySeconds = 1.2, ConfettiSway = 28, ConfettiSwaySpeed = 0.8;
+        public const double ConfettiTurnSpeed = 65, ConfettiFullTurn = 360;
+        public const uint ConfettiSeed = 7, ConfettiSeedStep = 2654435761u;
+        public const uint ConfettiHashMultiplier1 = 0x85ebca6bu, ConfettiHashMultiplier2 = 0xc2b2ae35u;
+        public const double ConfettiUnit = 4294967296.0;
         public const int FinaleKnifeBonus = 100;
         public const int MaxKnives = 16, KnifeScore = 150, FinaleBonusMultiplier = 2;
         public const int FeastPlateCount = 12;

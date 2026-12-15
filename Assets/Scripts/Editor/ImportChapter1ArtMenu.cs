@@ -40,6 +40,7 @@ namespace Sakuya.Editor
             RhythmUnityConfig.SakuyaThrowPath,
             RhythmUnityConfig.KnifeFlyPath,
             RhythmUnityConfig.SakuyaServePath,
+            RhythmUnityConfig.SakuyaBowPath,
             RhythmUnityConfig.RemiliaYummyPath,
             RhythmUnityConfig.FairyStumblePath,
             RhythmUnityConfig.FairyFallPath,

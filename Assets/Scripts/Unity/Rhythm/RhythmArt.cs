@@ -32,6 +32,7 @@ namespace Sakuya.Unity.Rhythm
         public Texture2D SpillPudding = null!;
         public Texture2D SakuyaThrow = null!;
         public Texture2D KnifeFly = null!;
+        public Texture2D SakuyaBow = null!;
         public Texture2D SakuyaServe = null!;
         public Texture2D RemiliaYummy = null!;
         public Texture2D FairyStumble = null!;
@@ -60,7 +61,7 @@ namespace Sakuya.Unity.Rhythm
         public Texture2D FingerHold = null!;
         public Texture2D HowToWatch = null!;
         public Shader FrozenShader = null!;
-        public bool IsComplete => HudWatchGlow != null && HudWatchBody != null && HudWatchGloss != null && RemiliaFaceHappy != null && RemiliaFacePout != null && SakuyaThrow != null && KnifeFly != null && RemiliaBigNormal != null && RemiliaBigHappy != null && RemiliaBigPout != null && HowToWatch != null && SakuyaWink != null && HallBackground != null && RemiliaFaceNormal != null && FingerTap != null && FingerHold != null && FrozenShader != null &&
+        public bool IsComplete => SakuyaBow != null && HudWatchGlow != null && HudWatchBody != null && HudWatchGloss != null && RemiliaFaceHappy != null && RemiliaFacePout != null && SakuyaThrow != null && KnifeFly != null && RemiliaBigNormal != null && RemiliaBigHappy != null && RemiliaBigPout != null && HowToWatch != null && SakuyaWink != null && HallBackground != null && RemiliaFaceNormal != null && FingerTap != null && FingerHold != null && FrozenShader != null &&
             Sky != null && SkyStopped != null && Wall != null && CurtainLeft != null && CurtainRight != null && CurtainLeftClosed != null && Chandelier != null && Candelabra != null && Floor != null && Table != null && Chair != null && RemiliaSit != null && RemiliaEat != null && RemiliaGrumpy != null && FairyWalk1 != null && FairyWalk2 != null && FoodSalad != null && FoodSoup != null && FoodSteak != null && FoodPudding != null && SpillSalad != null && SpillSoup != null && SpillSteak != null && SpillPudding != null && SakuyaServe != null && RemiliaYummy != null && FairyStumble != null && FairyFall != null && CirnoBlow != null && CirnoProud != null && CirnoShiver != null && DaiyouseiWorry != null && DaiyouseiBow != null && SakuyaDash != null && SakuyaCatch != null && Frost != null && PunishedCirno != null && Cutin != null && Band != null && KeyVisual != null;
     }
 }

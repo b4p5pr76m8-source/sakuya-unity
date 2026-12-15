@@ -18,7 +18,7 @@ namespace Sakuya.Unity.Rhythm
         public void WarmGameplayText(RhythmText text)
         {
             string glyphs = text.Get("hudDigits")+text.Get("combo")+text.Get("chargeComplete")+text.Get("pauseHeading")+
-                text.Get("timeStopNow")+text.Get("pauseCount3")+text.Get("pauseCount2")+text.Get("pauseCount1");
+                text.Get("finaleTitle")+text.Get("finaleBonus")+text.Get("timeStopNow")+text.Get("pauseCount3")+text.Get("pauseCount2")+text.Get("pauseCount1");
             headingFont.TryAddCharacters(glyphs); largeHeadingFont.TryAddCharacters(glyphs);
         }
         public static RectTransform Group(Transform parent,string name) => RhythmUiFactory.Rect(parent,name,new Rect(Vector2.zero,RhythmUnityConfig.MenuSize));
@@ -58,7 +58,7 @@ namespace Sakuya.Unity.Rhythm
             }
             return Label(group,"Face",local,value,size,color,body);
         }
-        private void Dilate(TextMeshProUGUI label,float width,bool clamp = false)
+        private void Dilate(TextMeshProUGUI label,float width,bool clamp = false,float maxDilate = 1)
         {
             var font = label.font;
             var material = new Material(font.material); materials.Add(material);
@@ -67,7 +67,7 @@ namespace Sakuya.Unity.Rhythm
             material.SetFloat(ShaderUtilities.ID_WeightNormal,0);
             material.SetFloat(ShaderUtilities.ID_WeightBold,0);
             float dilate = width*font.faceInfo.pointSize/(label.fontSize*material.GetFloat(ShaderUtilities.ID_GradientScale));
-            material.SetFloat(ShaderUtilities.ID_FaceDilate,clamp ? Mathf.Clamp01(dilate) : dilate);
+            material.SetFloat(ShaderUtilities.ID_FaceDilate,clamp ? Mathf.Clamp(dilate,0,maxDilate) : dilate);
             label.fontSharedMaterial = material; label.extraPadding = false; label.UpdateMeshPadding();
         }
         public UnityEngine.UI.Image Fill(Transform parent,string name,Rect bounds,Color color) => ui.Image(parent,name,bounds,color);
@@ -114,7 +114,7 @@ namespace Sakuya.Unity.Rhythm
             Label(hit.transform,"Label",new Rect(Vector2.zero,bounds.size),label,size,primary ? RhythmUnityConfig.MenuInk : RhythmUnityConfig.MenuCream);
             button.onClick.AddListener(() => action()); return button;
         }
-        public RectTransform Heading(Transform parent,string name,Rect bounds,string value,float size,float goldWidth,float redWidth,float angle,bool rich = false,bool centeredRotation = false,float shadowSize = 0,float shadowTopOffset = 0,bool largeFont = true,Vector2? shadowOffset = null,bool clampDilate = false)
+        public RectTransform Heading(Transform parent,string name,Rect bounds,string value,float size,float goldWidth,float redWidth,float angle,bool rich = false,bool centeredRotation = false,float shadowSize = 0,float shadowTopOffset = 0,bool largeFont = true,Vector2? shadowOffset = null,bool clampDilate = false,float maxDilate = 1)
         {
             var rt = RhythmUiFactory.Rect(parent,name,bounds);
             // CSS rotates around the bottom left. Moving the pivot must preserve the unrotated rect.
@@ -141,7 +141,7 @@ namespace Sakuya.Unity.Rhythm
                 t.font = font;
                 t.richText = rich;
                 // FaceDilate = stroke width * pointSize / (fontSize * GradientScale).
-                Dilate(t,widths[i],clampDilate);
+                Dilate(t,widths[i],clampDilate,maxDilate);
             }
             return rt;
         }

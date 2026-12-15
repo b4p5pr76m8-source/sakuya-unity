@@ -8,6 +8,8 @@ namespace Sakuya.Unity.Rhythm
     internal sealed class FeastView : System.IDisposable
     {
         private readonly RectTransform root;
+        public Transform Root => root;
+        public void PlaceServeAbove(Transform parent) => serve.transform.SetParent(parent,false);
         private readonly RhythmArt art;
         private readonly Material silhouette;
         private readonly RawImage[] unhit = new RawImage[RhythmConfig.FeastPlateCount];
@@ -44,7 +46,7 @@ namespace Sakuya.Unity.Rhythm
             RhythmConfig.FeastTablePlaces[i].y == RhythmConfig.FeastTablePlaces[1].y ? 1 : 2;
         private Texture Food(int i) => i%RhythmConfig.TidyPlateCount == 0 ? art.FoodSalad :
             i%RhythmConfig.TidyPlateCount == 1 ? art.FoodSoup : i%RhythmConfig.TidyPlateCount == 2 ? art.FoodSteak : art.FoodPudding;
-        public void Clear() { root.gameObject.SetActive(false); paths.Clear(); }
+        public void Clear() { root.gameObject.SetActive(false); serve.gameObject.SetActive(false); paths.Clear(); }
         public void Dispose() => Object.Destroy(silhouette);
         public void Present(RhythmSession session,double time)
         {
@@ -55,12 +57,15 @@ namespace Sakuya.Unity.Rhythm
             var feast = stop?.Feast;
             bool visible = feast != null && time >= feast.PreparationTime && feast.Alpha(time) > 0;
             root.gameObject.SetActive(visible);
-            if (!visible || feast == null || stop == null) return;
+            if (!visible || feast == null || stop == null) { serve.gameObject.SetActive(false); return; }
             bool resumed = time >= feast.ResumeTime;
             for (int i = 0; i < fairies.Length; i++)
             {
                 bool left = i < fairies.Length/2, fallen = i%2 != 0;
-                bool show = (left ? feast.ShowLeftFairy : feast.ShowRightFairy) && time < feast.FairyEndTime;
+                bool celebration = stop.IsFinale && time >= feast.CelebrationFairyTime;
+                bool show = celebration ? !fallen :
+                    (left ? feast.ShowLeftFairy : feast.ShowRightFairy) && time < feast.FairyEndTime;
+                if (stop.IsFinale && resumed && !celebration) show = false;
                 fairies[i].gameObject.SetActive(show);
                 if (!show) continue;
                 float x = (float)(left ? (fallen ? RhythmConfig.FeastLeftFallenX : RhythmConfig.FeastLeftFairyX) :
@@ -69,7 +74,7 @@ namespace Sakuya.Unity.Rhythm
                     fallen && !resumed ? RhythmUnityConfig.FeastFallenCenterY : RhythmUnityConfig.FeastFairyCenterY,
                     fallen && !resumed ? RhythmUnityConfig.FeastFallenHeight : RhythmUnityConfig.FeastFairyHeight,flip: !left);
             }
-            bool serving = resumed && time < feast.ServeEndTime;
+            bool serving = resumed && time < feast.ServeEndTime && !session.IsBowing(time);
             serve.gameObject.SetActive(serving);
             if (serving) RhythmVisualUi.Place(serve,art.SakuyaServe,RhythmUnityConfig.FeastServeCenter.x,
                 RhythmUnityConfig.FeastServeCenter.y,RhythmUnityConfig.FeastServeHeight);

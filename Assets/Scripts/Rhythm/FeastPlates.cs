@@ -27,7 +27,11 @@ namespace Sakuya.Rhythm
         public double ArrivalTime => ResumeTime+RhythmConfig.FeastTravelSeconds;
         public double FairyEndTime => AfterResume(RhythmConfig.RecoverySmileBeats);
         public double ServeEndTime => AfterResume(RhythmConfig.FeastServeBeats);
-        public double FadeTime => AfterResume(RhythmConfig.TidyStayBeats);
+        public double CelebrationFairyTime => ResumeTime+RhythmConfig.FinaleFairyDelaySeconds;
+        public double SongEndTime => BeatMath.BeatToSeconds(chart,chart.lengthBeats);
+        public double MessageEndTime => BeatMath.BeatToSeconds(chart,
+            BeatMath.SecondsToBeat(chart,ArrivalTime)+RhythmConfig.FinaleTitleBeats);
+        public double FadeTime => stop.IsFinale ? SongEndTime : AfterResume(RhythmConfig.TidyStayBeats);
         private double AfterResume(double beats) => double.IsPositiveInfinity(ResumeTime) ? ResumeTime :
             BeatMath.BeatToSeconds(chart,BeatMath.SecondsToBeat(chart,ResumeTime)+beats);
         public FeastPlates(ChartData chart,TimeStop stop,IReadOnlyList<Trouble> troubles)
@@ -59,7 +63,7 @@ namespace Sakuya.Rhythm
             return (from.x+(to.x-from.x)*p,q*q*from.y+2*q*p*controlY+p*p*to.y);
         }
         public (double x,double y) Position(int index,double time) => time < ResumeTime ? AirPosition(index,time) : ArcPosition(index,DeliveryProgress(time));
-        public double Alpha(double time) => StopPlateMotion.Alpha(time,FadeTime);
+        public double Alpha(double time) => stop.IsFinale ? (time < SongEndTime ? 1 : 0) : StopPlateMotion.Alpha(time,FadeTime);
         public int Nearest(double x,double y,double time)
         {
             int nearest = -1; double distance = double.PositiveInfinity;

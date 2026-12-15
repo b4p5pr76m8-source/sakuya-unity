@@ -12,6 +12,8 @@ namespace Sakuya.Unity.Rhythm
         private readonly string[] countText;
         private int previousNumber = -1;
         private Rect buttonBounds;
+        private readonly CanvasGroup buttonGroup;
+        private bool gameplayInteractive = true;
         public PauseView(Transform parent,RhythmMenuUi ui,RhythmText text,Action pause,
             Action resume,Action retry,Action selectNight)
         {
@@ -21,6 +23,7 @@ namespace Sakuya.Unity.Rhythm
             ui.Fill(control.transform,"PauseLeft",RhythmUnityConfig.PauseLeftStroke,RhythmUnityConfig.MenuGold);
             ui.Fill(control.transform,"PauseRight",RhythmUnityConfig.PauseRightStroke,RhythmUnityConfig.MenuGold);
             button = (RectTransform)control.transform.parent;
+            buttonGroup = button.gameObject.AddComponent<CanvasGroup>();
             modal = RhythmVisualUi.Layer(root,"PauseModal");
             var shade = ui.Fill(modal,"Dim",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize),RhythmUnityConfig.MenuModalDim);
             shade.raycastTarget = true; dim = shade.rectTransform;
@@ -45,6 +48,11 @@ namespace Sakuya.Unity.Rhythm
             for (int i = 1; i < countText.Length; i++) countText[i] = text.Get("pauseCount"+i);
             Hide();
         }
+        public void SetGameplayAlpha(float alpha,bool interactive)
+        {
+            buttonGroup.alpha = alpha; buttonGroup.interactable = interactive;
+            buttonGroup.blocksRaycasts = interactive; gameplayInteractive = interactive;
+        }
         public void Hide() => root.gameObject.SetActive(false);
         public void Present(bool songActive,PauseCountdown countdown)
         {
@@ -62,7 +70,7 @@ namespace Sakuya.Unity.Rhythm
             if (countdown.IsPaused) root.SetAsLastSibling();
         }
         public bool BlocksInput(float x,float y) => root.gameObject.activeSelf &&
-            (modal.gameObject.activeSelf || buttonBounds.Contains(new Vector2(x,y)));
+            (modal.gameObject.activeSelf || gameplayInteractive && buttonBounds.Contains(new Vector2(x,y)));
         public void Fit(RhythmScreenSpace space)
         {
             space.FitViewport(dim);

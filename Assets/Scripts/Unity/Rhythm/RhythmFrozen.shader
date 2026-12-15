@@ -35,8 +35,9 @@ Shader "Sakuya/Rhythm/FrozenUI"
             sampler2D _MainTex;
             fixed4 _Color, _TextureSampleAdd, _FrozenTint;
             float4 _ClipRect;
-            float _RhythmFrozenStrength, _RhythmFrozenRadius, _Silhouette;
+            float _RhythmFrozenStrength, _RhythmFrozenRadius, _RhythmFrozenGold, _Silhouette;
             float4 _RhythmFrozenCenter;
+            float4 _RhythmFrozenAmber, _RhythmFrozenMid, _RhythmFrozenCream;
             v2f vert(appdata v)
             {
                 v2f o; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
@@ -47,7 +48,18 @@ Shader "Sakuya/Rhythm/FrozenUI"
                 fixed4 c = (tex2D(_MainTex,i.uv)+_TextureSampleAdd)*i.color;
                 c.rgb = lerp(c.rgb,i.color.rgb,_Silhouette);
                 float gray = dot(c.rgb,float3(0.299,0.587,0.114));
-                c.rgb = lerp(c.rgb,gray*_FrozenTint.rgb,saturate(_RhythmFrozenStrength) * (1-_Silhouette) * step(distance(i.screen.xy/i.screen.w*_ScreenParams.xy,_RhythmFrozenCenter.xy),_RhythmFrozenRadius));
+                float3 golden = lerp(_RhythmFrozenAmber.rgb,_RhythmFrozenMid.rgb,smoothstep(0.05,0.6,gray));
+                golden = lerp(golden,_RhythmFrozenCream.rgb,smoothstep(0.6,1,gray));
+                // Gold-only depth, measured from the clock in screen space.
+                float2 screenUV = i.screen.xy/i.screen.w;
+                float2 centerUV = _RhythmFrozenCenter.xy/_ScreenParams.xy;
+                float2 farEdge = max(centerUV,1-centerUV);
+                float radial = saturate(length((screenUV-centerUV)/max(farEdge,float2(0.001,0.001))));
+                float depth = lerp(1.15,0.75,smoothstep(0,1,radial));
+                // Preserve depth in shadows, easing it away from linen and white outlines.
+                golden *= lerp(depth,1,smoothstep(0.5,1,gray));
+                float3 frozen = lerp(gray*_FrozenTint.rgb,golden,saturate(_RhythmFrozenGold));
+                c.rgb = lerp(c.rgb,frozen,saturate(_RhythmFrozenStrength) * (1-_Silhouette) * step(distance(i.screen.xy/i.screen.w*_ScreenParams.xy,_RhythmFrozenCenter.xy),_RhythmFrozenRadius));
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a *= UnityGet2DClipping(i.local.xy,_ClipRect);
                 #endif

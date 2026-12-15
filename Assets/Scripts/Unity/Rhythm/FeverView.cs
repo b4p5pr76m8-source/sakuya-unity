@@ -11,6 +11,7 @@ namespace Sakuya.Unity.Rhythm
         public Material RoomMaterial { get; }
         public float FrozenAmount => Mathf.SmoothStep(0,1,strength);
         private readonly CanvasGroup overlay, cutin;
+        private readonly RhythmDisc[] dust = new RhythmDisc[RhythmUnityConfig.DustCount];
         private readonly RectTransform portrait, band;
         private readonly RectTransform nowPrompt = null!;
         private readonly PocketWatchView flyingWatch = null!;
@@ -28,6 +29,9 @@ namespace Sakuya.Unity.Rhythm
             this.chart = chart; stage = (RectTransform)roomRoot;
             RoomMaterial = new Material(art.FrozenShader);
             RoomMaterial.SetColor("_FrozenTint",RhythmUnityConfig.FrozenTint);
+            Shader.SetGlobalColor(RhythmUnityConfig.FrozenAmberColor,RhythmUnityConfig.FrozenAmber);
+            Shader.SetGlobalColor(RhythmUnityConfig.FrozenMidColor,RhythmUnityConfig.FrozenMid);
+            Shader.SetGlobalColor(RhythmUnityConfig.FrozenCreamColor,RhythmUnityConfig.FrozenCream);
             var layer = RhythmVisualUi.Layer(roomRoot,"FrozenWorld");
             overlay = layer.gameObject.AddComponent<CanvasGroup>(); overlay.blocksRaycasts = false;
             // A local seed keeps retries identical and never touches Unity's global random state.
@@ -37,7 +41,7 @@ namespace Sakuya.Unity.Rhythm
                 float x = Next(ref seed)*RhythmUnityConfig.ScreenSize.x, y = Next(ref seed)*RhythmUnityConfig.ScreenSize.y;
                 float r = Mathf.Lerp(RhythmUnityConfig.DustRadiusMin,RhythmUnityConfig.DustRadiusMax,Next(ref seed));
                 var color = Color.white; color.a = RhythmUnityConfig.DustAlpha;
-                RhythmVisualUi.Disc(layer,"Dust"+i,new Vector2(x,y),r,color);
+                dust[i] = RhythmVisualUi.Disc(layer,"Dust"+i,new Vector2(x,y),r,color);
             }
             ripple = RhythmVisualUi.Disc(layer,"WatchRipple",new Vector2((float)RhythmConfig.WatchX,(float)RhythmConfig.WatchY),1,Color.white,null,RhythmUnityConfig.RippleWidth);
             // The layer is moved below notes after all room graphics have been constructed.
@@ -86,7 +90,7 @@ namespace Sakuya.Unity.Rhythm
         public void Clear()
         {
             strength = 0; previousCount = 0; start = double.NegativeInfinity;
-            Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); overlay.alpha = 0;
+            Shader.SetGlobalFloat(RhythmUnityConfig.FrozenGold,0); Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); overlay.alpha = 0;
             if (cutin != null) cutin.alpha = 0;
             if (burstRays != null) burstRays.gameObject.SetActive(false);
             if (burstFlash != null) burstFlash.gameObject.SetActive(false);
@@ -134,6 +138,11 @@ namespace Sakuya.Unity.Rhythm
             var latest = session.TimeStops.Count > 0 ? session.TimeStops[session.TimeStops.Count-1] : null;
             strength = active != null ? 1 : latest == null ? 0 :
                 1-Mathf.Clamp01((float)(time-latest.EndTime)/RhythmUnityConfig.FrozenReturnSeconds);
+            bool golden = (active ?? latest)?.IsFinale == true && strength > 0;
+            Shader.SetGlobalFloat(RhythmUnityConfig.FrozenGold,golden ? 1 : 0);
+            var dustColor = golden ? RhythmUnityConfig.FinaleKnifeGold : Color.white;
+            dustColor.a = RhythmUnityConfig.DustAlpha;
+            for (int i = 0; i < dust.Length; i++) dust[i].color = dustColor;
             float spread = Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.FrozenSpreadSeconds);
             Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,strength);
             // Screen pixels preserve circles on both the extended phone and tablet viewport.
@@ -164,6 +173,6 @@ namespace Sakuya.Unity.Rhythm
             var p = Motion.Arc((a.x,a.y),(b.x,b.y),progress,RhythmUnityConfig.WatchTravelArc);
             return new Vector2((float)p.x,(float)p.y);
         }
-        public void Dispose() { Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); UnityEngine.Object.Destroy(RoomMaterial); }
+        public void Dispose() { Shader.SetGlobalFloat(RhythmUnityConfig.FrozenGold,0); Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); UnityEngine.Object.Destroy(RoomMaterial); }
     }
 }
