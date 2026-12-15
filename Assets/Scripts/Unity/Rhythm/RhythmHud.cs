@@ -11,20 +11,17 @@ namespace Sakuya.Unity.Rhythm
         private RhythmUiFactory ui = null!;
         private RhythmText text = null!;
         private RectTransform root = null!;
-        private TextMeshProUGUI score = null!, combo = null!, offsetNumber = null!;
+        private TextMeshProUGUI score = null!, combo = null!;
         private RectTransform mood = null!, chargePanel = null!;
         private RhythmDisc[] dots = Array.Empty<RhythmDisc>();
         private UnityEngine.UI.Image chargeBorder = null!;
         private UnityEngine.UI.Image[] pinchEdges = null!;
         private RectTransform pinchSpeech = null!, pinchFrame = null!;
         private TextMeshProUGUI recovery = null!;
-        private RhythmArt art = null!;
-        private RectTransform? resultDim;
         private TextMeshProUGUI ready = null!;
-        private GameObject? result;
-        internal void Initialize(RectTransform root, RhythmUiFactory ui, RhythmText text, RhythmArt art)
+        internal void Initialize(RectTransform root, RhythmUiFactory ui, RhythmText text)
         {
-            this.root = root; this.ui = ui; this.text = text; this.art = art;
+            this.root = root; this.ui = ui; this.text = text;
             var m = ui.Panel(root,"Mood",RhythmUnityConfig.MoodPanel);
             ui.Text(m,"Label",RhythmUnityConfig.PanelLabel,text.Get("mood"),RhythmUnityConfig.CaptionSize);
             mood = Bar(m,RhythmUnityConfig.MoodBar,RhythmUnityConfig.Mood);
@@ -99,7 +96,6 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Fit(RhythmScreenSpace space)
         {
-            if (resultDim != null) space.FitViewport(resultDim);
             space.FitViewport(pinchFrame);
             float w = pinchFrame.sizeDelta.x, h = pinchFrame.sizeDelta.y, edge = RhythmUnityConfig.PinchEdgeWidth;
             Rect[] edges = { new Rect(0,0,w,edge), new Rect(0,h-edge,w,edge), new Rect(0,edge,edge,h-2*edge), new Rect(w-edge,edge,edge,h-2*edge) };
@@ -110,53 +106,5 @@ namespace Sakuya.Unity.Rhythm
             }
         }
 
-        public void HideResult() { if (result != null) Destroy(result); result = null; resultDim = null; }
-        public void ShowResult(RhythmSession s, int offset, Action<int> changeOffset, Action retry, Action selectNight, NightAchievement newlyEarned)
-        {
-            HideResult();
-            var layer = RhythmUiFactory.Rect(root.parent,"Result",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize)); result = layer.gameObject;
-            var dim = ui.Image(layer,"Dim",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize),RhythmUnityConfig.Dim); dim.raycastTarget = true; resultDim = dim.rectTransform;
-            Texture2D faceTexture = s.Failed ? art.RemiliaFacePout :
-                s.FinalRank == Rank.S || s.FinalRank == Rank.A ? art.RemiliaFaceHappy : art.RemiliaFaceNormal;
-            var face = RhythmVisualUi.Disc(layer,"RemiliaMask",RhythmUnityConfig.ResultFaceCenter,RhythmUnityConfig.ResultFaceRadius,RhythmUnityConfig.Cream);
-            face.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            float diameter = RhythmUnityConfig.ResultFaceRadius*2;
-            RhythmVisualUi.RawRect(face.transform,"Face",faceTexture,new Rect(0,0,diameter,diameter));
-            RhythmVisualUi.Disc(layer,"GoldFrame",RhythmUnityConfig.ResultFaceCenter,RhythmUnityConfig.ResultFaceRadius,RhythmUnityConfig.Gold,null,RhythmUnityConfig.EpisodeFaceBorder);
-            RhythmUiFactory.Rect(layer,"SpeechTail",RhythmUnityConfig.ResultSpeechTail).gameObject.AddComponent<EpisodeSpeechTail>().raycastTarget = false;
-            var speech = ui.Panel(layer,"Review",RhythmUnityConfig.ResultSpeech);
-            var review = ui.Text(speech,"Body",RhythmUnityConfig.ResultSpeechBody,text.Get(s.Failed ? "reviewFailed" : "review"+s.FinalRank),RhythmUnityConfig.ValueSize);
-            review.textWrappingMode = TextWrappingModes.Normal;
-            review.alignment = TextAlignmentOptions.MidlineLeft;
-            var panel = ui.Panel(layer,"ResultPanel",RhythmUnityConfig.ResultPanel);
-            ui.Text(panel,"Title",RhythmUnityConfig.ResultTitle,text.Get(s.Failed ? "failed" : "result"),RhythmUnityConfig.HeadingSize);
-            string rank = s.Failed ? text.Get("failed") : text.Get("rank"+s.FinalRank);
-            string[] rows = { text.Stat("score",s.Score),text.Stat("perfect",s.PerfectCount),text.Stat("good",s.GoodCount),text.Stat("miss",s.MissCount),text.Stat("maxCombo",s.MaxCombo),text.Stat("rank",rank) };
-            for (int i = 0; i < rows.Length; i++)
-                ui.Text(panel,"Stat"+i,new Rect(RhythmUnityConfig.ResultPadding,RhythmUnityConfig.ResultRowY+i*RhythmUnityConfig.ResultRowStep,RhythmUnityConfig.ResultRowWidth,RhythmUnityConfig.ResultRowStep),rows[i],RhythmUnityConfig.ValueSize);
-            if (newlyEarned != NightAchievement.None)
-            {
-                var achievementPanel = ui.Panel(layer,"NewAchievements",RhythmUnityConfig.ResultAchievementsPanel);
-                int row = 0;
-                foreach (var definition in RhythmAchievements.All)
-                {
-                    if ((newlyEarned & definition.Flag) == 0) continue;
-                    var rect = RhythmUnityConfig.ResultAchievementCell;
-                    rect.x += row%RhythmUnityConfig.NightAchievementColumns*RhythmUnityConfig.ResultAchievementsPanel.width/RhythmUnityConfig.NightAchievementColumns;
-                    rect.y += row/RhythmUnityConfig.NightAchievementColumns*RhythmUnityConfig.ResultAchievementStep;
-                    row++;
-                    var label = ui.Text(achievementPanel,"Achievement"+row,rect,
-                        string.Format(text.Get("achievementNew"),text.Get(definition.TextKey)),RhythmUnityConfig.CaptionSize);
-                    label.textWrappingMode = TextWrappingModes.Normal;
-                }
-            }
-            ui.Text(panel,"OffsetLabel",RhythmUnityConfig.OffsetLabel,text.Get("offset"),RhythmUnityConfig.CaptionSize);
-            offsetNumber = ui.Text(panel,"Offset",RhythmUnityConfig.OffsetNumber,"",RhythmUnityConfig.ValueSize); SetOffset(offset);
-            ui.Button(panel,"Minus",RhythmUnityConfig.MinusButton,text.Get("minus"),() => changeOffset(-RhythmConfig.CalibrationStepMs));
-            ui.Button(panel,"Plus",RhythmUnityConfig.PlusButton,text.Get("plus"),() => changeOffset(RhythmConfig.CalibrationStepMs));
-            ui.Button(panel,"Retry",RhythmUnityConfig.ResultRetryRect,text.Get("retry"),retry);
-            ui.Button(panel,"Title",RhythmUnityConfig.ResultTitleButtonRect,text.Get("selectNight"),selectNight);
-        }
-        public void SetOffset(int value) => offsetNumber.text = string.Format(text.Get("offsetValue"),value);
     }
 }

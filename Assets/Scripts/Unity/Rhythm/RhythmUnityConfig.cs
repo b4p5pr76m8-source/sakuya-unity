@@ -72,12 +72,10 @@ namespace Sakuya.Unity.Rhythm
         public const string BandPath = Chapter1ArtFolder + "cutin/sakuya-cutin-band.png";
         public const string KeyVisualPath = Chapter1ArtFolder + "keyvisual/keyvisual.png";
 
-        public const string SakuyaStandPath = Chapter1ArtFolder + "card/sakuya-stand.png";
-        public const string RemiliaFaceHappyPath = Chapter1ArtFolder + "card/remilia-face-happy.png";
-        public const string RemiliaFacePoutPath = Chapter1ArtFolder + "card/remilia-face-pout.png";
+        public const string RemiliaBigNormalPath = Chapter1ArtFolder + "card/remilia-big/normal.png";
+        public const string RemiliaBigHappyPath = Chapter1ArtFolder + "card/remilia-big/happy.png";
+        public const string RemiliaBigPoutPath = Chapter1ArtFolder + "card/remilia-big/pout.png";
         public const string RemiliaFaceNormalPath = Chapter1ArtFolder + "card/remilia-face-normal.png";
-        public const string PlaqueMainPath = Chapter1ArtFolder + "card/plaque-main.png";
-        public const string PlaqueTagPath = Chapter1ArtFolder + "card/plaque-tag.png";
         public const string FingerTapPath = Chapter1ArtFolder + "card/finger-tap.png";
         public const string FingerHoldPath = Chapter1ArtFolder + "card/finger-hold.png";
         public const string HowToWatchPath = "Assets/Art/UI/watch.png";
@@ -110,7 +108,6 @@ namespace Sakuya.Unity.Rhythm
         public const float ClickSeconds = 0.03f, ClickFrequency = 850, ClickVolume = 0.75f;
         public const int CalibrationScheduleAheadBeats = 4, CalibrationAudioSourceCount = 6;
         public const float CalibrationFlashSeconds = 0.12f, CalibrationRingRadius = 100;
-        public static readonly Rect CalibrationTitleButton = new Rect(710,780,500,80);
         public static readonly Rect CalibrationPanel = new Rect(260,200,1400,680);
         public static readonly Rect CalibrationHeading = new Rect(40,30,1320,90);
         public static readonly Rect CalibrationPrompt = new Rect(40,160,1320,90);
@@ -138,11 +135,6 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Rect ComboPanel = new Rect(1010,30,330,132), FeverPanel = new Rect(1380,30,500,132);
         public static readonly Rect PanelLabel = new Rect(24,12,450,44), PanelValue = new Rect(24,57,300,60);
         public static readonly Rect MoodBar = new Rect(24,78,482,24);
-        public static readonly Rect ResultPanel = new Rect(1000,170,860,800), ResultTitle = new Rect(40,24,780,70);
-        public const float ResultRowY = 110, ResultRowStep = 55, ResultPadding = 40, ResultRowWidth = 780;
-        public static readonly Rect OffsetLabel = new Rect(40,460,780,58), MinusButton = new Rect(145,535,110,70);
-        public static readonly Rect OffsetNumber = new Rect(265,535,330,70), PlusButton = new Rect(605,535,110,70);
-        public static readonly Rect RetryButton = new Rect(300,722,420,64);
         public static readonly Vector2 FeedbackTextSize = new Vector2(300,80);
     }
 }

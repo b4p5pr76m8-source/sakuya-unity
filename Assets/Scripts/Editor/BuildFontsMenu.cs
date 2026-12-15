@@ -12,6 +12,7 @@ namespace Sakuya.Editor
         private static Action<TMP_FontAsset,TMP_FontAsset>? pending;
         [MenuItem("Tools/Sakuya/Build Fonts")]
         public static void Build() => EnsureFonts((heading,body) => {
+            EnsureRhythmMenuFont(); EnsureRhythmMenuLargeHeadingFont(); AssetDatabase.SaveAssets();
             Selection.activeObject=heading;
             Debug.Log("日本語 Dynamic TMP フォントを確認しました: "+UnityConfig.HeadingAsset+", "+UnityConfig.BodyAsset);
         });
@@ -53,14 +54,23 @@ namespace Sakuya.Editor
             var body=EnsureFont(UnityConfig.BodySource,UnityConfig.BodyAsset);
             AssetDatabase.SaveAssets(); ready(heading,body);
         }
-        private static TMP_FontAsset EnsureFont(string source,string path)
+        public static TMP_FontAsset EnsureRhythmMenuFont() => EnsureFont(
+            Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuFontSource,Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuFontPath,
+            Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuFontPointSize,Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuFontPadding,
+            Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuFontAtlasSize);
+        public static TMP_FontAsset EnsureRhythmMenuLargeHeadingFont() => EnsureFont(
+            Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuFontSource,Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuLargeHeadingFontPath,
+            Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuLargeHeadingFontPointSize,Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuLargeHeadingFontPadding,
+            Sakuya.Unity.Rhythm.RhythmUnityConfig.MenuLargeHeadingFontAtlasSize);
+        private static TMP_FontAsset EnsureFont(string source,string path,
+            int pointSize = UnityConfig.FontPointSize,int padding = UnityConfig.FontPadding,int atlasSize = UnityConfig.FontAtlasSize)
         {
             var existing=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
             if(existing!=null) return existing;
             var font=AssetDatabase.LoadAssetAtPath<Font>(source);
             if(font==null) throw new InvalidOperationException("フォントが見つかりません: "+source);
-            var asset=TMP_FontAsset.CreateFontAsset(font,UnityConfig.FontPointSize,UnityConfig.FontPadding,GlyphRenderMode.SDFAA,
-                UnityConfig.FontAtlasSize,UnityConfig.FontAtlasSize,AtlasPopulationMode.Dynamic,true);
+            var asset=TMP_FontAsset.CreateFontAsset(font,pointSize,padding,GlyphRenderMode.SDFAA,
+                atlasSize,atlasSize,AtlasPopulationMode.Dynamic,true);
             if(asset==null) throw new InvalidOperationException("動的フォントを作成できません: "+source);
             asset.name=System.IO.Path.GetFileNameWithoutExtension(path);
             // Outline と Underlay が利用できる SDF シェーダーを、ビルドからも参照する。

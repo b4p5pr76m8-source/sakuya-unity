@@ -1,32 +1,40 @@
 #nullable enable
 using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 namespace Sakuya.Unity.Rhythm
 {
     internal sealed class TitleView
     {
-        private readonly RectTransform root;
-        private readonly UnityEngine.UI.RawImage keyVisual;
-        private readonly RectTransform dim, disclaimerBand;
-        public TitleView(Transform parent, RhythmUiFactory ui, RhythmText text, RhythmArt art, Action start, Action calibrate)
+        private readonly RectTransform root, top, bottom, left, right, fade;
+        private readonly RawImage keyVisual;
+        public TitleView(Transform parent,RhythmMenuUi ui,RhythmText text,RhythmArt art,Action start,Action calibrate)
         {
             root = RhythmVisualUi.Layer(parent,"Title");
             keyVisual = RhythmVisualUi.RawRect(root,"KeyVisual",art.KeyVisual,new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize));
-            var dimImage = ui.Image(root,"Dim",RhythmUnityConfig.TitleDimRect,new Color(0,0,0,RhythmUnityConfig.TitleDimAlpha)); dimImage.raycastTarget = true;
-            dim = dimImage.rectTransform;
-            var heading = ui.Text(root,"Title",RhythmUnityConfig.TitleHeadingRect,text.Get("title"),RhythmUnityConfig.TitleSize,RhythmUnityConfig.Cream);
-            heading.outlineWidth = RhythmUnityConfig.JudgeOutline; heading.outlineColor = RhythmUnityConfig.Ink;
-            ui.Text(root,"Subtitle",RhythmUnityConfig.TitleSubtitleRect,text.Get("subtitle"),RhythmUnityConfig.SubtitleSize,RhythmUnityConfig.Cream);
-            ui.Button(root,"Start",RhythmUnityConfig.StartButtonRect,text.Get("start"),start);
-            ui.Button(root,"Calibration",RhythmUnityConfig.CalibrationTitleButton,text.Get("calibrationTitle"),calibrate);
-            disclaimerBand = ui.Image(root,"DisclaimerBand",RhythmUnityConfig.DisclaimerBandRect,new Color(0,0,0,RhythmUnityConfig.DisclaimerBandAlpha)).rectTransform;
-            ui.Text(root,"Disclaimer",RhythmUnityConfig.DisclaimerRect,text.Get("disclaimer"),RhythmUnityConfig.CaptionSize,RhythmUnityConfig.White);
+            var gradient = RhythmMenuUi.Graphic<MenuGradientGraphic>(keyVisual.transform,"TopFade",new Rect());
+            fade = gradient.rectTransform; gradient.TitleFade = true;
+            top = RhythmMenuUi.Group(root,"Top"); bottom = RhythmMenuUi.Group(root,"Bottom");
+            ui.Heading(top,"Title",RhythmUnityConfig.MenuTitleHeading,text.Get("title"),RhythmUnityConfig.MenuTitleSize,
+                RhythmUnityConfig.MenuTitleGoldWidth,RhythmUnityConfig.MenuTitleRedWidth,RhythmUnityConfig.MenuTitleAngle,false,true,largeFont: false);
+            ui.OutlinedLabel(top,"Subtitle",RhythmUnityConfig.MenuTitleSubtitle,text.Get("subtitle"),RhythmUnityConfig.MenuSubtitleSize,RhythmUnityConfig.MenuGold,RhythmUnityConfig.MenuSubtitleStroke);
+            left = RhythmMenuUi.Group(bottom,"Left"); right = RhythmMenuUi.Group(bottom,"Right");
+            ui.Button(right,"Start",RhythmUnityConfig.MenuTitleStart,text.Get("start"),start,true,RhythmUnityConfig.MenuPrimaryTextSize);
+            ui.Button(left,"Calibration",RhythmUnityConfig.MenuTitleCalibration,text.Get("calibrationTitle"),calibrate,false,RhythmUnityConfig.MenuSmallTextSize);
+            ui.OutlinedLabel(bottom,"Disclaimer",RhythmUnityConfig.MenuDisclaimer,text.Get("disclaimer"),RhythmUnityConfig.MenuDisclaimerSize,RhythmUnityConfig.MenuCream,RhythmUnityConfig.MenuDisclaimerStroke,true);
         }
         public void Fit(RhythmScreenSpace space)
         {
-            space.FitCover(keyVisual,(float)keyVisual.texture.width / keyVisual.texture.height);
-            space.FitFullWidth(dim,RhythmUnityConfig.TitleDimRect);
-            space.FitFullWidth(disclaimerBand,RhythmUnityConfig.DisclaimerBandRect);
+            if (!root.gameObject.activeSelf) return;
+            space.FitCover(keyVisual,(float)keyVisual.texture.width/keyVisual.texture.height);
+            var imageSize = keyVisual.rectTransform.rect.size;
+            fade.sizeDelta = new Vector2(imageSize.x,imageSize.y*RhythmUnityConfig.MenuTitleFadeEnd);
+            RhythmMenuUi.Fit(space,top,true); RhythmMenuUi.Fit(space,bottom);
+            var layout = space.MenuLayout;
+            top.anchoredPosition += new Vector2((float)layout.LeftShift(RhythmUnityConfig.MenuTitleLeftEdge)*(float)layout.Scale+(float)layout.RightShift(RhythmUnityConfig.MenuTitleRightEdge)*(float)layout.Scale,0);
+            left.anchoredPosition = new Vector2((float)layout.LeftShift(RhythmUnityConfig.MenuTitleCalibration.x),0);
+            right.anchoredPosition = new Vector2((float)layout.RightShift(RhythmUnityConfig.MenuTitleStart.xMax),0);
         }
         public void Show(bool value) { root.gameObject.SetActive(value); if (value) root.SetAsLastSibling(); }
     }

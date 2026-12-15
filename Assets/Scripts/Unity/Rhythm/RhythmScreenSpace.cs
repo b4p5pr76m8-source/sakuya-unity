@@ -8,6 +8,25 @@ namespace Sakuya.Unity.Rhythm
     {
         private readonly RectTransform root;
         public RhythmScreenSpace(RectTransform root) { this.root = root; }
+        public Rect Viewport
+        {
+            get
+            {
+                var size = ((RectTransform)root.parent).rect.size;
+                return new Rect((RhythmUnityConfig.ScreenSize-size)/2,size);
+            }
+        }
+        public Sakuya.Rhythm.RhythmMenuLayout MenuLayout
+        {
+            get
+            {
+                var v = Viewport;
+                var safe = Screen.safeArea;
+                float left = Mathf.Clamp(ToLogical(new Vector2(safe.xMin,0)).x-v.x,0,v.width);
+                float right = Mathf.Clamp(ToLogical(new Vector2(safe.xMax,0)).x-v.x,left,v.width);
+                return new Sakuya.Rhythm.RhythmMenuLayout(v.width,v.height,left,right);
+            }
+        }
         public Vector2 ToLogical(Vector2 screen)
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root,screen,null,out var local);

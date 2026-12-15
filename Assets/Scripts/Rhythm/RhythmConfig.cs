@@ -12,6 +12,9 @@ namespace Sakuya.Rhythm
             System.Array.AsReadOnly(new[] { (560.0, 340.0), (1360.0, 340.0), (420.0, 570.0), (1500.0, 570.0),
                 (680.0, 760.0), (1240.0, 760.0), (820.0, 260.0), (1100.0, 260.0) });
         public const double FinaleKnifeExitMargin = 180, FinaleKnifeFlightSeconds = 0.3;
+        public const double MenuWidth = 2340, MenuHeight = 1080, MenuSafePadding = 24;
+        public const double ResultInputDelaySeconds = 0.5;
+        public const double StoryInputDelaySeconds = 0.3;
         public const int HowToPageCount = 3;
         public const int AchievementTimeStopCount = 2;
         public const int DefaultChargeCombo = 6;

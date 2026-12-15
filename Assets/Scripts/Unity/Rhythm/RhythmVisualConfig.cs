@@ -17,53 +17,6 @@ namespace Sakuya.Unity.Rhythm
         public const float ChargeClickSeconds = 0.045f, ChargeClickFrequency = 3200, ChargeClickVolume = 0.65f;
         public static readonly Rect PinchSpeech = new Rect(1030,370,320,100), PinchSpeechBody = new Rect(15,10,290,80);
         public static readonly Rect PinchTail = new Rect(980,420,70,55), MoodRecoveryText = new Rect(400,30,160,70);
-        public const float ResultFaceRadius = 165;
-        public static readonly Vector2 ResultFaceCenter = new Vector2(250,400);
-        public static readonly Rect ResultSpeech = new Rect(480,250,460,320), ResultSpeechBody = new Rect(30,25,400,270);
-        public static readonly Rect ResultSpeechTail = new Rect(405,365,95,70);
-        public const float EpisodeEntranceSeconds = 0.4f, EpisodeSignTravel = 420, EpisodeSakuyaTravel = 760;
-        public const float EpisodeFaceRadius = 80, EpisodeFaceBorder = 8;
-        public const float NightEntranceDelay = 0.08f, NightGlowSeconds = 3, NightGlowMinimum = 0.82f;
-        public static readonly Color LockedNightTint = new Color(0.38f,0.38f,0.38f);
-        public static readonly Color UnearnedAchievement = new Color(0.55f,0.52f,0.48f);
-        public const float NightSignStep = 140;
-        public static readonly Rect NightSignRect = new Rect(120,150,900,120);
-        public static readonly Rect NightSignLabel = new Rect(60,18,780,84);
-        public static readonly Rect ChapterPlaqueRect = new Rect(720,25,480,110);
-        public static readonly Rect ChapterLabelRect = new Rect(760,40,400,80);
-        public static readonly Vector2 EpisodeFaceCenter = new Vector2(1160,850);
-        public static readonly Rect EpisodeSakuyaRect = new Rect(1410,100,480,720);
-        public static readonly Rect EpisodeSpeechRect = new Rect(1270,840,600,90);
-        public static readonly Rect EpisodeSpeechTailRect = new Rect(1220,855,70,55);
-        public static readonly Rect EpisodeSpeechTextRect = new Rect(20,12,560,66);
-        public static readonly Rect EpisodeHowToButton = new Rect(220,950,400,90);
-        public static readonly Rect EpisodeTitleButton = new Rect(1300,950,400,90);
-        public static readonly Rect NightDetailsTitle = new Rect(120,120,1100,100);
-        public static readonly Rect NightDetailsSpeech = new Rect(120,250,1050,280);
-        public static readonly Rect NightDetailsBody = new Rect(40,30,970,220);
-        public static readonly Rect NightDetailsTail = new Rect(1150,340,120,80);
-        public static readonly Rect NightDetailsSakuya = new Rect(1270,160,600,900);
-        public static readonly Rect NightClearCondition = new Rect(120,560,1100,70);
-        public static readonly Rect NightAchievementsPanel = new Rect(120,660,1100,220);
-        public static readonly Rect NightAchievementsTitle = new Rect(30,10,1040,55);
-        public static readonly Rect NightAchievementCell = new Rect(30,80,510,55);
-        public const int NightAchievementColumns = 2;
-        public const float NightAchievementColumnStep = 530, NightAchievementRowStep = 65;
-        public static readonly Rect NightBackButton = new Rect(120,950,400,90);
-        public static readonly Rect NightStartButton = new Rect(710,950,500,90);
-        public static readonly Rect NightHelpButton = new Rect(1300,950,400,90);
-        public static readonly Rect ResultAchievementsPanel = new Rect(100,710,840,260);
-        public static readonly Rect ResultAchievementCell = new Rect(25,20,380,95);
-        public const float ResultAchievementStep = 115;
-        public static readonly Rect HowToPanel = new Rect(240,100,1440,880);
-        public static readonly Rect HowToHeading = new Rect(170,35,1100,85);
-        public static readonly Rect HowToClose = new Rect(1290,30,100,80);
-        public static readonly Rect HowToPicture = new Rect(265,145,340,340);
-        public static readonly Rect HowToFinger = new Rect(805,175,290,290);
-        public static readonly Rect HowToBody = new Rect(100,490,1240,165);
-        public static readonly Rect HowToHint = new Rect(100,660,1240,60);
-        public static readonly Rect HowToPrev = new Rect(150,750,400,90);
-        public static readonly Rect HowToNext = new Rect(890,750,400,90);
         public const string FrozenShaderPath = "Assets/Scripts/Unity/Rhythm/RhythmFrozen.shader";
         public const string FrozenStrength = "_RhythmFrozenStrength";
         public const float RoomFloorY = 870, FeetY = 960, FairyHeight = 300, PlateSize = 110;
@@ -82,7 +35,6 @@ namespace Sakuya.Unity.Rhythm
         public const float CirnoHeight = 210, DaiyouseiHeight = 165, FloatHeight = 7, FloatBeats = 4;
         public const float DaiyouseiOffsetX = 65, DaiyouseiOffsetY = -55;
         public const float DashCatchFraction = 0.45f;
-        public const float TitleDimAlpha = 0.25f, DisclaimerBandAlpha = 0.65f;
         // Match _bg-composite: the chandelier's chain begins at (960,0).
         public static readonly Rect ChandelierRect = new Rect(750,0,420,420);
         public static readonly Rect CandelabraRect = new Rect(1434,665,144,144);
@@ -98,7 +50,6 @@ namespace Sakuya.Unity.Rhythm
         public const int DustCount = 60;
         public const float DustRadiusMin = 1.5f, DustRadiusMax = 3.5f, DustAlpha = 0.6f;
         public const float CutinSlideFraction = 0.45f, CutinTravel = 900, CutinTitleSize = 78;
-        public const float TitleSize = 96, SubtitleSize = 46;
         public const float ChargeGlowBeats = 2, ChargeGlowMinimum = 0.65f;
         public static readonly Rect WindowGlass = new Rect(80,100,195,670);
         // Anchor all three seated poses by the hands, with the lower body behind the table.
@@ -110,12 +61,5 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Rect CutinPortraitRect = new Rect(0,180,1920,720);
         public static readonly Rect CutinTextRect = new Rect(80,440,1000,180);
         public static readonly Rect ChargeReadyRect = new Rect(0,138,500,48);
-        public static readonly Rect TitleDimRect = new Rect(0,0,1920,270);
-        public static readonly Rect TitleHeadingRect = new Rect(100,20,1720,140);
-        public static readonly Rect TitleSubtitleRect = new Rect(100,165,1720,80);
-        public static readonly Rect StartButtonRect = new Rect(710,885,500,90);
-        public static readonly Rect DisclaimerBandRect = new Rect(0,975,1920,105);
-        public static readonly Rect DisclaimerRect = new Rect(100,975,1720,60);
-        public static readonly Rect ResultRetryRect = new Rect(40,650,370,80), ResultTitleButtonRect = new Rect(450,650,370,80);
     }
 }

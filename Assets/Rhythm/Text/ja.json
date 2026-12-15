@@ -1,7 +1,29 @@
 {
   "entries": [
-    { "key": "timeStopNow", "value": "今だ！" },
-    { "key": "finaleBonus", "value": "フィナーレ ＋{0}" },
+    {
+      "key": "resultHeading",
+      "value": "{0}　演奏結果"
+    },
+    {
+      "key": "resultOffset",
+      "value": "ずれの補正　{0} ms"
+    },
+    {
+      "key": "resultAchievements",
+      "value": "実績達成！"
+    },
+    {
+      "key": "resultAchievement",
+      "value": "★ {0}"
+    },
+    {
+      "key": "timeStopNow",
+      "value": "今だ！"
+    },
+    {
+      "key": "finaleBonus",
+      "value": "フィナーレ ＋{0}"
+    },
     {
       "key": "perfect",
       "value": "完璧"
@@ -31,28 +53,12 @@
       "value": "フィーバー"
     },
     {
-      "key": "result",
-      "value": "演奏結果"
-    },
-    {
       "key": "failed",
       "value": "失敗"
     },
     {
       "key": "maxCombo",
       "value": "最大コンボ"
-    },
-    {
-      "key": "rank",
-      "value": "評価"
-    },
-    {
-      "key": "offset",
-      "value": "ずれの補正"
-    },
-    {
-      "key": "offsetValue",
-      "value": "{0} ms"
     },
     {
       "key": "retry",
@@ -65,10 +71,6 @@
     {
       "key": "plus",
       "value": "＋"
-    },
-    {
-      "key": "stat",
-      "value": "{0}  {1}"
     },
     {
       "key": "rankS",
@@ -139,16 +141,8 @@
       "value": "戻る"
     },
     {
-      "key": "episodeNumber",
-      "value": "第一夜"
-    },
-    {
-      "key": "episodeTitle",
-      "value": "咲夜、参ります"
-    },
-    {
       "key": "episodeLine",
-      "value": "咲夜、今夜の晩餐も完璧にね？"
+      "value": "最後まで、わたしのごきげんを\n損ねないでね？"
     },
     {
       "key": "howTo",
@@ -184,15 +178,15 @@
     },
     {
       "key": "howToDishBody",
-      "value": "妖精メイドが転んで料理が飛んでくる！ 外の輪が縮んで、内の輪に重なった瞬間にタップ"
+      "value": "妖精メイドが転んで料理が飛んでくる！\n外の輪が縮んで、内の輪に重なった瞬間にタップ"
     },
     {
       "key": "howToCirnoBody",
-      "value": "チルノが窓を凍らせに来たら、カーテンの印を閉まるまで押し続けて！"
+      "value": "チルノが窓を凍らせに来たら、\nカーテンの印を閉まるまで押し続けて！"
     },
     {
       "key": "howToWatchBody",
-      "value": "6 回続けてうまく叩くとチャージ。『今だ！』が出たら、どこでもタップで時が止まる。止まったら、どこでも叩いてナイフを投げよう"
+      "value": "6 回続けてうまく叩くとチャージ。『今だ！』が出たら、\nどこでもタップで時が止まる。止まったら、\nどこでも叩いてナイフを投げよう"
     },
     {
       "key": "howToCalibrationHint",
@@ -227,16 +221,8 @@
       "value": "？？？"
     },
     {
-      "key": "nightHeading",
-      "value": "{0}　{1}"
-    },
-    {
       "key": "night1Synopsis",
-      "value": "今宵はお嬢様の晩餐会。妖精メイドたちがまた料理をひっくり返しそうですわ……。まあ、問題ありません。時間を止めれば、すべては完璧に。――咲夜、参ります"
-    },
-    {
-      "key": "nightClearCondition",
-      "value": "クリア条件：ごきげんを 0 にせず最後まで"
+      "value": "今宵はお嬢様の晩餐会。\n妖精メイドたちがまた料理を\nひっくり返しそうですわ……。\nまあ、問題ありません。\n時間を止めれば、すべては完璧に。"
     },
     {
       "key": "achievements",
@@ -259,24 +245,8 @@
       "value": "時止めを 2 回成功"
     },
     {
-      "key": "achievementEarned",
-      "value": "★　{0}"
-    },
-    {
-      "key": "achievementUnearned",
-      "value": "☆　{0}"
-    },
-    {
-      "key": "achievementNew",
-      "value": "実績達成！　{0}"
-    },
-    {
-      "key": "nightBack",
-      "value": "もどる"
-    },
-    {
       "key": "nightStart",
-      "value": "スタート"
+      "value": "今夜の晩餐へ"
     },
     {
       "key": "selectNight",
@@ -328,23 +298,127 @@
     },
     {
       "key": "reviewS",
-      "value": "完璧ね。さすがは私のメイド。今夜は褒めてあげるわ"
+      "value": "完璧ね。さすがは私のメイド。\n今夜は褒めてあげるわ"
     },
     {
       "key": "reviewA",
-      "value": "悪くないわ。でも、もう少し優雅にできるでしょう？"
+      "value": "悪くないわ。\nでも、もう少し優雅にできるでしょう？"
     },
     {
       "key": "reviewB",
-      "value": "まあまあね。紅茶が冷める前に終わったことは評価してあげる"
+      "value": "まあまあね。紅茶が冷める前に\n終わったことは評価してあげる"
     },
     {
       "key": "reviewC",
-      "value": "ぎりぎりじゃない。次はもっとちゃんとなさい"
+      "value": "ぎりぎりじゃない。\n次はもっとちゃんとなさい"
     },
     {
       "key": "reviewFailed",
-      "value": "……お腹が空いたわ。咲夜、もう一度やり直しなさい"
+      "value": "……お腹が空いたわ。\n咲夜、もう一度やり直しなさい"
+    },
+    {
+      "key": "nightTitleFirst",
+      "value": "咲夜、"
+    },
+    {
+      "key": "nightTitleSecond",
+      "value": "参<size=75%>ります</size>"
+    },
+    {
+      "key": "ch1-n1StoryLast",
+      "value": "――咲夜、参ります"
+    },
+    {
+      "key": "storyBack",
+      "value": "もどる"
+    },
+    {
+      "key": "howToDots1",
+      "value": "● ○ ○"
+    },
+    {
+      "key": "howToDots2",
+      "value": "○ ● ○"
+    },
+    {
+      "key": "howToDots3",
+      "value": "○ ○ ●"
+    },
+    {
+      "key": "starEarned",
+      "value": "★"
+    },
+    {
+      "key": "starUnearned",
+      "value": "☆"
+    },
+    {
+      "key": "achievementDetails",
+      "value": "{0}　{1}\n　　{2}"
+    },
+    {
+      "key": "achievementClearCondition",
+      "value": "曲を最後まで遊び、失敗しなかった"
+    },
+    {
+      "key": "achievementFullComboCondition",
+      "value": "クリアして、普通の印のミスが 0"
+    },
+    {
+      "key": "achievementRankSCondition",
+      "value": "クリアして、評価が S"
+    },
+    {
+      "key": "achievementTimeStopsCondition",
+      "value": "1 曲のうちに時止めが 2 回起きた（クリアしなくてもよい）"
+    },
+    {
+      "key": "clockHour0",
+      "value": "XII"
+    },
+    {
+      "key": "clockHour1",
+      "value": "I"
+    },
+    {
+      "key": "clockHour2",
+      "value": "II"
+    },
+    {
+      "key": "clockHour3",
+      "value": "III"
+    },
+    {
+      "key": "clockHour4",
+      "value": "IV"
+    },
+    {
+      "key": "clockHour5",
+      "value": "V"
+    },
+    {
+      "key": "clockHour6",
+      "value": "VI"
+    },
+    {
+      "key": "clockHour7",
+      "value": "VII"
+    },
+    {
+      "key": "clockHour8",
+      "value": "VIII"
+    },
+    {
+      "key": "clockHour9",
+      "value": "IX"
+    },
+    {
+      "key": "clockHour10",
+      "value": "X"
+    },
+    {
+      "key": "clockHour11",
+      "value": "XI"
     }
   ]
 }

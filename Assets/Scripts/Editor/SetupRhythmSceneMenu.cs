@@ -65,19 +65,21 @@ namespace Sakuya.Editor
             Cutin = Load<Texture2D>(RhythmUnityConfig.CutinPath),
             Band = Load<Texture2D>(RhythmUnityConfig.BandPath),
             KeyVisual = Load<Texture2D>(RhythmUnityConfig.KeyVisualPath),
-            SakuyaStand = Load<Texture2D>(RhythmUnityConfig.SakuyaStandPath),
-            RemiliaFaceHappy = Load<Texture2D>(RhythmUnityConfig.RemiliaFaceHappyPath),
-            RemiliaFacePout = Load<Texture2D>(RhythmUnityConfig.RemiliaFacePoutPath),
+            SakuyaWink = Load<Texture2D>(RhythmUnityConfig.SakuyaWinkPath),
+            HallBackground = Load<Texture2D>(RhythmUnityConfig.HallBackgroundPath),
+            RemiliaBigNormal = Load<Texture2D>(RhythmUnityConfig.RemiliaBigNormalPath),
+            RemiliaBigHappy = Load<Texture2D>(RhythmUnityConfig.RemiliaBigHappyPath),
+            RemiliaBigPout = Load<Texture2D>(RhythmUnityConfig.RemiliaBigPoutPath),
             RemiliaFaceNormal = Load<Texture2D>(RhythmUnityConfig.RemiliaFaceNormalPath),
-            PlaqueMain = Load<Texture2D>(RhythmUnityConfig.PlaqueMainPath),
-            PlaqueTag = Load<Texture2D>(RhythmUnityConfig.PlaqueTagPath),
             FingerTap = Load<Texture2D>(RhythmUnityConfig.FingerTapPath),
             FingerHold = Load<Texture2D>(RhythmUnityConfig.FingerHoldPath),
             HowToWatch = Load<Texture2D>(RhythmUnityConfig.HowToWatchPath),
             FrozenShader = Load<Shader>(RhythmUnityConfig.FrozenShaderPath)
         };
-        private static void Build()
+        public static void Build()
         {
+            var menuFont = BuildFontsMenu.EnsureRhythmMenuFont();
+            var largeHeadingFont = BuildFontsMenu.EnsureRhythmMenuLargeHeadingFont();
             ImportChapter1ArtMenu.Import();
             RhythmMusicImportSettings.ApplyAll();
             var music = Load<AudioClip>(RhythmUnityConfig.MusicPath);
@@ -98,7 +100,7 @@ namespace Sakuya.Editor
             var module = new GameObject("EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule)).GetComponent<InputSystemUIInputModule>();
             module.AssignDefaultActions();
             var bootstrap = new GameObject("RhythmBootstrap",typeof(SongClock),typeof(RhythmAudio),typeof(RhythmBootstrap)).GetComponent<RhythmBootstrap>();
-            bootstrap.Configure(camera,music,titleMusic,chart,text,font,LoadArt());
+            bootstrap.Configure(camera,music,titleMusic,chart,text,font,menuFont,largeHeadingFont,LoadArt());
             EditorSceneManager.SaveScene(scene,RhythmUnityConfig.ScenePath); AssetDatabase.SaveAssets();
             Selection.activeGameObject = bootstrap.gameObject;
             Debug.Log("Rhythm.unity を作成しました。Play でタイトルが表示されます。");
