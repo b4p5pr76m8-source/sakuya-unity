@@ -1,5 +1,4 @@
 #nullable enable
-using System;
 using Sakuya.Rhythm;
 using TMPro;
 using UnityEngine;
@@ -8,103 +7,127 @@ namespace Sakuya.Unity.Rhythm
 {
     public sealed class RhythmHud : MonoBehaviour
     {
-        private RhythmUiFactory ui = null!;
+        private RhythmArt art = null!;
         private RhythmText text = null!;
-        private RectTransform root = null!;
-        private TextMeshProUGUI score = null!, combo = null!;
-        private RectTransform mood = null!, chargePanel = null!;
-        private RhythmDisc[] dots = Array.Empty<RhythmDisc>();
-        private UnityEngine.UI.Image chargeBorder = null!;
+        private TextMeshProUGUI score = null!, recovery = null!;
+        private TextMeshProUGUI[] combo = null!;
+        private RectTransform comboRoot = null!, mood = null!, ready = null!;
+        private UnityEngine.UI.Image moodImage = null!;
         private UnityEngine.UI.Image[] pinchEdges = null!;
+        private RawImage face = null!;
         private RectTransform pinchSpeech = null!, pinchFrame = null!;
-        private TextMeshProUGUI recovery = null!;
-        private TextMeshProUGUI ready = null!;
-        internal void Initialize(RectTransform root, RhythmUiFactory ui, RhythmText text)
+        private PocketWatchView watch = null!;
+        private int lastScore = -1, lastCombo = -1, lastMood = -1, lastRecovery = -1;
+        private bool lastPinch;
+        internal void Initialize(RectTransform root,RhythmMenuUi ui,RhythmText text,RhythmArt art)
         {
-            this.root = root; this.ui = ui; this.text = text;
-            var m = ui.Panel(root,"Mood",RhythmUnityConfig.MoodPanel);
-            ui.Text(m,"Label",RhythmUnityConfig.PanelLabel,text.Get("mood"),RhythmUnityConfig.CaptionSize);
-            mood = Bar(m,RhythmUnityConfig.MoodBar,RhythmUnityConfig.Mood);
-            var f = ui.Panel(root,"Fever",RhythmUnityConfig.FeverPanel);
-            ui.Text(f,"Label",RhythmUnityConfig.PanelLabel,text.Get("pocketWatch"),RhythmUnityConfig.CaptionSize);
-            chargePanel = f;
-            chargeBorder = f.Find("Border").GetComponent<UnityEngine.UI.Image>();
-            ready = ui.Text(f,"Ready",RhythmUnityConfig.ChargeReadyRect,text.Get("chargeComplete"),RhythmUnityConfig.CaptionSize,RhythmUnityConfig.Gold);
-            ready.outlineWidth = RhythmUnityConfig.JudgeOutline; ready.outlineColor = RhythmUnityConfig.Ink;
-            ready.gameObject.SetActive(false);
-            score = Value("Score","score",RhythmUnityConfig.ScorePanel);
-            combo = Value("Combo","combo",RhythmUnityConfig.ComboPanel);
+            this.art = art; this.text = text;
+            var panel = ui.Box(root,"Mood",RhythmUnityConfig.HudMood,RhythmUnityConfig.HudPanel,RhythmUnityConfig.MenuGold,RhythmUnityConfig.HudBorder);
+            ui.Label(panel,"Label",RhythmUnityConfig.HudMoodLabel,text.Get("mood"),RhythmUnityConfig.HudCaptionSize,RhythmUnityConfig.MenuGold,alignment: TextAlignmentOptions.Left);
+            var bar = ui.Box(panel,"Bar",RhythmUnityConfig.HudMoodBar,RhythmUnityConfig.HudBarBack,RhythmUnityConfig.MenuMutedGold,RhythmUnityConfig.HudBarBorder);
+            moodImage = ui.Fill(bar,"Fill",RhythmUnityConfig.HudMoodFill,RhythmUnityConfig.MenuGold); mood = moodImage.rectTransform;
+            var portrait = RhythmVisualUi.Disc(root,"Face",RhythmUnityConfig.HudFaceCenter,RhythmUnityConfig.HudFaceRadius,RhythmUnityConfig.MenuCream);
+            portrait.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            float diameter = RhythmUnityConfig.HudFaceRadius*2;
+            face = RhythmVisualUi.RawRect(portrait.transform,"Portrait",art.RemiliaFaceNormal,new Rect(0,0,diameter,diameter));
+            RhythmVisualUi.Disc(root,"FaceBorder",RhythmUnityConfig.HudFaceCenter,RhythmUnityConfig.HudFaceRadius,RhythmUnityConfig.MenuGold,width: RhythmUnityConfig.HudFaceBorder);
+            panel = ui.Box(root,"Score",RhythmUnityConfig.HudScore,RhythmUnityConfig.HudPanel,RhythmUnityConfig.MenuGold,RhythmUnityConfig.HudBorder);
+            ui.Label(panel,"Label",RhythmUnityConfig.HudScoreLabel,text.Get("score"),RhythmUnityConfig.HudCaptionSize,RhythmUnityConfig.MenuGold,alignment: TextAlignmentOptions.Left);
+            score = ui.Label(panel,"Value",RhythmUnityConfig.HudScoreValue,"",RhythmUnityConfig.HudScoreSize,alignment: TextAlignmentOptions.Left);
+            comboRoot = RhythmVisualUi.Layer(root,"Combo");
+            var value = ui.Heading(comboRoot,"Value",RhythmUnityConfig.HudComboValue,"",RhythmUnityConfig.HudComboSize,RhythmUnityConfig.HudGoldStroke,RhythmUnityConfig.HudRedStroke,0,shadowOffset: RhythmUnityConfig.HudHeadingShadow);
+            combo = value.GetComponentsInChildren<TextMeshProUGUI>();
+            string digits = text.Get("hudDigits");
+            WarmNumber(score,digits);
+            foreach (var label in combo)
+            {
+                label.alignment = TextAlignmentOptions.TopRight;
+                WarmNumber(label,digits);
+            }
+            ui.Heading(comboRoot,"Label",RhythmUnityConfig.HudComboLabel,text.Get("combo"),RhythmUnityConfig.HudComboLabelSize,RhythmUnityConfig.HudSmallGoldStroke,RhythmUnityConfig.HudSmallRedStroke,0,largeFont: false,shadowOffset: RhythmUnityConfig.HudHeadingShadow);
+            watch = new PocketWatchView(root,art);
+            ready = ui.Heading(root,"Ready",RhythmUnityConfig.HudReady,text.Get("chargeComplete"),RhythmUnityConfig.HudReadySize,RhythmUnityConfig.HudSmallGoldStroke,RhythmUnityConfig.HudSmallRedStroke,0,largeFont: false,shadowOffset: RhythmUnityConfig.HudHeadingShadow);
             pinchFrame = RhythmVisualUi.Layer(root,"PinchFrame");
             pinchEdges = new UnityEngine.UI.Image[4];
-            float w = RhythmUnityConfig.ScreenSize.x, h = RhythmUnityConfig.ScreenSize.y, edge = RhythmUnityConfig.PinchEdgeWidth;
-            Rect[] edges = { new Rect(0,0,w,edge), new Rect(0,h-edge,w,edge), new Rect(0,edge,edge,h-2*edge), new Rect(w-edge,edge,edge,h-2*edge) };
-            for (int i = 0; i < edges.Length; i++) pinchEdges[i] = ui.Image(pinchFrame,"PinchEdge"+i,edges[i],Color.clear);
+            for (int i = 0; i < pinchEdges.Length; i++) pinchEdges[i] = ui.Fill(pinchFrame,"PinchEdge"+i,new Rect(),Color.clear);
             pinchSpeech = RhythmVisualUi.Layer(root,"PinchSpeech");
-            RhythmUiFactory.Rect(pinchSpeech,"Tail",RhythmUnityConfig.PinchTail).gameObject.AddComponent<EpisodeSpeechTail>().raycastTarget = false;
-            var bubble = ui.Panel(pinchSpeech,"Bubble",RhythmUnityConfig.PinchSpeech);
-            ui.Text(bubble,"Line",RhythmUnityConfig.PinchSpeechBody,text.Get("pinchCall"),RhythmUnityConfig.HeadingSize);
-            pinchSpeech.gameObject.SetActive(false);
-            recovery = ui.Text(root,"Recovery",RhythmUnityConfig.MoodRecoveryText,
-                string.Format(text.Get("moodRecovery"),RhythmConfig.TimeStopMoodRecovery),RhythmUnityConfig.HeadingSize,RhythmUnityConfig.Gold);
-            recovery.outlineWidth = RhythmUnityConfig.JudgeOutline; recovery.outlineColor = RhythmUnityConfig.Ink;
-            recovery.gameObject.SetActive(false);
+            RhythmMenuUi.Graphic<HudSpeechTail>(pinchSpeech,"Tail",RhythmUnityConfig.PinchTail);
+            var bubble = ui.Box(pinchSpeech,"Bubble",RhythmUnityConfig.PinchSpeech,RhythmUnityConfig.MenuCream,RhythmUnityConfig.MenuGold,RhythmUnityConfig.HudBorder);
+            ui.Label(bubble,"Line",RhythmUnityConfig.PinchSpeechBody,text.Get("pinchCall"),RhythmUnityConfig.HeadingSize,RhythmUnityConfig.MenuInk);
+            // Tail is drawn last to hide the shared gold edge where it joins the bubble.
+            pinchSpeech.GetChild(0).SetAsLastSibling();
+            recovery = ui.Label(root,"Recovery",RhythmUnityConfig.HudRecovery,"",RhythmUnityConfig.HudReadySize,RhythmUnityConfig.MenuGold,alignment: TextAlignmentOptions.Right);
+            Reset();
         }
-        private RectTransform Bar(Transform parent, Rect rect, Color color)
+        internal static void WarmNumber(TextMeshProUGUI label,string digits)
         {
-            var back = ui.Image(parent,"BarBack",rect,RhythmUnityConfig.BarBack,true);
-            return ui.Image(back.transform,"Fill",new Rect(0,0,rect.width,rect.height),color,true).rectTransform;
+            label.text = digits; label.ForceMeshUpdate(true);
+            label.text = "";
         }
-        private TextMeshProUGUI Value(string name, string key, Rect rect)
+        public void Reset()
         {
-            var p = ui.Panel(root,name,rect);
-            // Each caption fits the narrower score/combo board.
-            var label = RhythmUnityConfig.PanelLabel; label.width = rect.width-2*label.x;
-            ui.Text(p,"Label",label,text.Get(key),RhythmUnityConfig.CaptionSize);
-            var value = RhythmUnityConfig.PanelValue; value.width = label.width;
-            return ui.Text(p,"Value",value,"",RhythmUnityConfig.ValueSize);
+            lastScore = lastCombo = lastMood = lastRecovery = -1;
+            watch.Reset(); ready.gameObject.SetActive(false); comboRoot.gameObject.SetActive(false);
+            pinchSpeech.gameObject.SetActive(false); recovery.gameObject.SetActive(false);
         }
-        public void Present(RhythmSession session, double beat = 0, double songTime = 0)
+        public void Present(RhythmSession session,double beat = 0,double songTime = 0,RemiliaSeatPose seat = RemiliaSeatPose.Normal)
         {
-            if (dots.Length != session.ChargeCombo)
-            {
-                foreach (var dot in dots) Destroy(dot.gameObject);
-                dots = new RhythmDisc[session.ChargeCombo];
-                float width = RhythmUnityConfig.FeverPanel.width-2*RhythmUnityConfig.ChargeDotPadding;
-                float radius = Mathf.Min(RhythmUnityConfig.ChargeDotRadius,width/session.ChargeCombo/2);
-                for (int i = 0; i < dots.Length; i++)
-                    dots[i] = RhythmVisualUi.Disc(chargePanel,"Charge"+i,
-                        new Vector2(RhythmUnityConfig.ChargeDotPadding+width*(i+0.5f)/dots.Length,RhythmUnityConfig.ChargeDotY),radius,RhythmUnityConfig.BarBack);
-            }
-            bool full = session.HasTimeStopRight;
-            bool flash = songTime >= session.LastChargeTime && songTime-session.LastChargeTime < RhythmUnityConfig.ChargeFlashSeconds;
-            ready.gameObject.SetActive(songTime >= session.LastChargeTime && songTime-session.LastChargeTime < RhythmUnityConfig.ChargeMessageSeconds);
-            float glow = RhythmUnityConfig.ChargeGlowMinimum+(1-RhythmUnityConfig.ChargeGlowMinimum)*(1+Mathf.Sin((float)beat*Mathf.PI*2/RhythmUnityConfig.ChargeGlowBeats))/2;
-            float anticipation = (float)session.AnticipationProgress(songTime);
-            float pulse = 1-Mathf.Repeat((float)beat,1);
-            chargeBorder.color = full ? Color.Lerp(RhythmUnityConfig.Gold,Color.white,flash ? 1 : Mathf.Clamp01(glow+anticipation*pulse)) : RhythmUnityConfig.Ink;
-            for (int i = 0; i < dots.Length; i++)
-                dots[i].color = i < session.ChargeStreak ? (flash ? Color.white : RhythmUnityConfig.Gold) : RhythmUnityConfig.BarBack;
+            watch.Present(session,beat,songTime);
+            ready.gameObject.SetActive(session.HasTimeStopRight && songTime >= session.LastChargeTime &&
+                songTime-session.LastChargeTime < RhythmUnityConfig.ChargeMessageSeconds);
             pinchSpeech.gameObject.SetActive(songTime >= session.LastPinchTime && songTime-session.LastPinchTime < RhythmUnityConfig.PinchSpeechSeconds);
-            recovery.text = string.Format(text.Get("moodRecovery"),session.LastRecoveryAmount);
+            if (lastRecovery != session.LastRecoveryAmount)
+            {
+                lastRecovery = session.LastRecoveryAmount;
+                recovery.text = string.Format(text.Get("moodRecovery"),lastRecovery);
+            }
             recovery.gameObject.SetActive(songTime >= session.LastRecoveryTime && songTime-session.LastRecoveryTime < RhythmUnityConfig.RecoveryMessageSeconds);
             var red = RhythmUnityConfig.PinchTint;
             red.a = session.IsPinch ? Mathf.Lerp(RhythmUnityConfig.PinchAlphaMin,RhythmUnityConfig.PinchAlphaMax,
                 (1+Mathf.Sin((float)beat*Mathf.PI*2/RhythmUnityConfig.PinchPulseBeats))/2) : 0;
             foreach (var edge in pinchEdges) edge.color = red;
-            score.text = session.Score.ToString(); combo.text = session.Combo.ToString();
-            mood.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,RhythmUnityConfig.MoodBar.width*session.Mood/RhythmConfig.InitialMood);
+            if (lastScore != session.Score) { lastScore = session.Score; score.text = lastScore.ToString(); }
+            if (lastCombo != session.Combo)
+            {
+                lastCombo = session.Combo; comboRoot.gameObject.SetActive(lastCombo > 0);
+                string value = lastCombo.ToString();
+                foreach (var label in combo) label.text = value;
+            }
+            if (lastMood != session.Mood || lastPinch != session.IsPinch)
+            {
+                lastMood = session.Mood; lastPinch = session.IsPinch;
+                mood.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,RhythmUnityConfig.HudMoodFill.width*lastMood/RhythmConfig.InitialMood);
+                moodImage.color = lastPinch ? RhythmUnityConfig.HudPinchBar : RhythmUnityConfig.MenuGold;
+            }
+            var expression = RemiliaHudPresentation.Face(session.Mood,session.IsPinch,seat);
+            var texture = expression == RemiliaHudFace.Pout ? art.RemiliaFacePout : expression == RemiliaHudFace.Happy ? art.RemiliaFaceHappy : art.RemiliaFaceNormal;
+            if (face.texture != texture) face.texture = texture;
         }
         public void Fit(RhythmScreenSpace space)
         {
             space.FitViewport(pinchFrame);
             float w = pinchFrame.sizeDelta.x, h = pinchFrame.sizeDelta.y, edge = RhythmUnityConfig.PinchEdgeWidth;
-            Rect[] edges = { new Rect(0,0,w,edge), new Rect(0,h-edge,w,edge), new Rect(0,edge,edge,h-2*edge), new Rect(w-edge,edge,edge,h-2*edge) };
-            for (int i = 0; i < edges.Length; i++)
-            {
-                pinchEdges[i].rectTransform.anchoredPosition = new Vector2(edges[i].x,-edges[i].y);
-                pinchEdges[i].rectTransform.sizeDelta = edges[i].size;
-            }
+            FitEdge(pinchEdges[0].rectTransform,0,0,w,edge);
+            FitEdge(pinchEdges[1].rectTransform,0,h-edge,w,edge);
+            FitEdge(pinchEdges[2].rectTransform,0,edge,edge,h-2*edge);
+            FitEdge(pinchEdges[3].rectTransform,w-edge,edge,edge,h-2*edge);
         }
-
+        private static void FitEdge(RectTransform rt,float x,float y,float width,float height)
+        { rt.anchoredPosition = new Vector2(x,-y); rt.sizeDelta = new Vector2(width,height); }
+    }
+    public sealed class HudSpeechTail : MaskableGraphic
+    {
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear(); var r = rectTransform.rect;
+            Triangle(vh,new Vector2(r.xMin,r.center.y),new Vector2(r.xMax,r.yMax),new Vector2(r.xMax,r.yMin),RhythmUnityConfig.MenuGold);
+            float inset = RhythmUnityConfig.HudBorder;
+            Triangle(vh,new Vector2(r.xMin+inset*2,r.center.y),new Vector2(r.xMax,r.yMax-inset),new Vector2(r.xMax,r.yMin+inset),RhythmUnityConfig.MenuCream);
+        }
+        private static void Triangle(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Color color)
+        {
+            int n = vh.currentVertCount;
+            vh.AddVert(a,color,Vector2.zero); vh.AddVert(b,color,Vector2.zero); vh.AddVert(c,color,Vector2.zero); vh.AddTriangle(n,n+1,n+2);
+        }
     }
 }

@@ -6,10 +6,12 @@ namespace Sakuya.Unity.Rhythm
     // Matches the SVG's 1000-unit face, concentric circles and sixty tick marks.
     public sealed class MenuClockGraphic : MaskableGraphic
     {
+        internal float FaceAlpha = 1;
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
-            Disc(vh,RhythmUnityConfig.MenuDialFaceRadius,RhythmUnityConfig.MenuDialRed);
+            var face = RhythmUnityConfig.MenuDialRed; face.a *= FaceAlpha;
+            Disc(vh,RhythmUnityConfig.MenuDialFaceRadius,face);
             Ring(vh,RhythmUnityConfig.MenuDialRimRadius,RhythmUnityConfig.MenuDialRimWidth);
             Ring(vh,RhythmUnityConfig.MenuDialInnerRadius,RhythmUnityConfig.MenuDialInnerWidth);
             int perHour = RhythmUnityConfig.MenuDialTicks/RhythmUnityConfig.MenuDialHours;

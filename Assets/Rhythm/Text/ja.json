@@ -253,8 +253,12 @@
       "value": "夜を選ぶ"
     },
     {
-      "key": "pauseSymbol",
-      "value": "⏸"
+      "key": "pauseHeading",
+      "value": "ひと休み"
+    },
+    {
+      "key": "hudDigits",
+      "value": "0123456789"
     },
     {
       "key": "pauseContinue",
@@ -279,10 +283,6 @@
     {
       "key": "pauseCount1",
       "value": "1"
-    },
-    {
-      "key": "pocketWatch",
-      "value": "懐中時計"
     },
     {
       "key": "chargeComplete",

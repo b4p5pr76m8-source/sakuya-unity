@@ -9,14 +9,13 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Vector2 NowPromptCenter = new Vector2(960,-500);
         public const float NowPulseScale = 0.08f;
         public const float ChargeMessageSeconds = 1, PinchSpeechSeconds = 1.5f, RecoveryMessageSeconds = 1;
-        public const float ChargeDotRadius = 13, ChargeDotY = 90, ChargeDotPadding = 32;
-        public const float ChargeFlashSeconds = 0.3f, WatchGlowWidth = 24, WatchGlowAlpha = 0.65f;
+        public const float WatchGlowWidth = 24, WatchGlowAlpha = 0.65f;
         public const float PinchEdgeWidth = 35, PinchPulseBeats = 2, PinchAlphaMin = 0.2f, PinchAlphaMax = 0.65f;
         public static readonly Color PinchTint = new Color(0.9f,0.04f,0.08f);
         public const float CutinMuteFadeSeconds = 0.05f;
         public const float ChargeClickSeconds = 0.045f, ChargeClickFrequency = 3200, ChargeClickVolume = 0.65f;
         public static readonly Rect PinchSpeech = new Rect(1030,370,320,100), PinchSpeechBody = new Rect(15,10,290,80);
-        public static readonly Rect PinchTail = new Rect(980,420,70,55), MoodRecoveryText = new Rect(400,30,160,70);
+        public static readonly Rect PinchTail = new Rect(980,420,70,55);
         public const string FrozenShaderPath = "Assets/Scripts/Unity/Rhythm/RhythmFrozen.shader";
         public const string FrozenStrength = "_RhythmFrozenStrength";
         public const float RoomFloorY = 870, FeetY = 960, FairyHeight = 300, PlateSize = 110;
@@ -50,7 +49,6 @@ namespace Sakuya.Unity.Rhythm
         public const int DustCount = 60;
         public const float DustRadiusMin = 1.5f, DustRadiusMax = 3.5f, DustAlpha = 0.6f;
         public const float CutinSlideFraction = 0.45f, CutinTravel = 900, CutinTitleSize = 78;
-        public const float ChargeGlowBeats = 2, ChargeGlowMinimum = 0.65f;
         public static readonly Rect WindowGlass = new Rect(80,100,195,670);
         // Anchor all three seated poses by the hands, with the lower body behind the table.
         public static readonly Vector2 RemiliaHands = new Vector2(512,730);
@@ -60,6 +58,5 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Rect CutinBandRect = new Rect(0,180,1920,720);
         public static readonly Rect CutinPortraitRect = new Rect(0,180,1920,720);
         public static readonly Rect CutinTextRect = new Rect(80,440,1000,180);
-        public static readonly Rect ChargeReadyRect = new Rect(0,138,500,48);
     }
 }

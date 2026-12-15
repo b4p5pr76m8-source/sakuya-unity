@@ -15,20 +15,7 @@ namespace Sakuya.Unity.Rhythm
             background.color = new Color(RhythmUnityConfig.MenuRoomBrightness,RhythmUnityConfig.MenuRoomBrightness,RhythmUnityConfig.MenuRoomBrightness);
             veil = RhythmMenuUi.Graphic<MenuGradientGraphic>(root,"Veil",new Rect()).rectTransform;
             var design = RhythmMenuUi.Group(root,"Design");
-            var dial = RhythmMenuUi.Graphic<MenuClockGraphic>(design,"ClockFace",RhythmUnityConfig.MenuDial).rectTransform;
-            float dialScale = RhythmUnityConfig.MenuDial.width/RhythmUnityConfig.MenuDialUnits;
-            for (int i = 0; i < RhythmUnityConfig.MenuDialHours; i++)
-            {
-                float a = i*Mathf.PI*2/RhythmUnityConfig.MenuDialHours;
-                Vector2 center = RhythmUnityConfig.MenuDial.size/2 + new Vector2(Mathf.Sin(a),-Mathf.Cos(a))*RhythmUnityConfig.MenuDialNumeralRadius*dialScale;
-                float size = RhythmUnityConfig.MenuDialNumeralSize*dialScale;
-                var label = ui.Label(dial,"Hour"+i,new Rect(center.x-size,center.y-size,size*2,size*2),text.Get("clockHour"+i),size,RhythmUnityConfig.MenuGold);
-                var rt = label.rectTransform; rt.pivot = RhythmUnityConfig.Center;
-                rt.anchoredPosition = new Vector2(center.x,-center.y); rt.localRotation = Quaternion.Euler(0,0,-i*360f/RhythmUnityConfig.MenuDialHours);
-            }
-            dial.pivot = RhythmUnityConfig.Center;
-            dial.anchoredPosition += new Vector2(dial.sizeDelta.x/2,-dial.sizeDelta.y/2);
-            dial.localRotation = Quaternion.Euler(0,0,RhythmUnityConfig.MenuDialAngle);
+            RhythmClockFace.Create(design,ui,text,RhythmUnityConfig.MenuDial,RhythmUnityConfig.MenuDialAngle);
             Design = design;
         }
         public void Fit(RhythmScreenSpace space)

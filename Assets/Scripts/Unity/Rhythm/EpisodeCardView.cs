@@ -6,23 +6,6 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace Sakuya.Unity.Rhythm
 {
-    // Runtime-only geometry, using the same stencil-capable UI base as the existing rings.
-    public sealed class EpisodeSpeechTail : MaskableGraphic
-    {
-        protected override void OnPopulateMesh(VertexHelper vh)
-        {
-            vh.Clear(); Rect r = rectTransform.rect;
-            Triangle(vh,new Vector2(r.xMin,r.center.y),new Vector2(r.xMax,r.yMax),new Vector2(r.xMax,r.yMin),RhythmUnityConfig.Ink);
-            float inset = RhythmUnityConfig.PanelBorder*2;
-            Triangle(vh,new Vector2(r.xMin+inset,r.center.y),new Vector2(r.xMax,r.yMax-inset),new Vector2(r.xMax,r.yMin+inset),RhythmUnityConfig.Cream);
-        }
-        private static void Triangle(VertexHelper vh, Vector2 a, Vector2 b, Vector2 c, Color color)
-        {
-            int start = vh.currentVertCount;
-            vh.AddVert(a,color,Vector2.zero); vh.AddVert(b,color,Vector2.zero); vh.AddVert(c,color,Vector2.zero);
-            vh.AddTriangle(start,start+1,start+2);
-        }
-    }
     internal sealed class EpisodeCardView
     {
         private readonly RectTransform root, design, left, selection, story, headingMotion, sakuya, speech;

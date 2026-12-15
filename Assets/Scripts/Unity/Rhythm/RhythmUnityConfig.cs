@@ -86,15 +86,13 @@ namespace Sakuya.Unity.Rhythm
         public const string CalibrationKey = "Sakuya.Rhythm.CalibrationMs";
         public const int Seed = 42, MouseId = -1, ZId = -2, XId = -3;
         public const double ScheduleLead = 0.5;
-        public const float PauseSafeMargin = 40, PauseNumberSize = 180;
-        public const int PauseSymbolCodePoint = 0x23F8;
-        public static readonly Rect PauseLeftStroke = new Rect(32,22,12,32), PauseRightStroke = new Rect(56,22,12,32);
-        public static readonly Rect PauseButton = new Rect(1780,182,100,76);
-        public static readonly Rect PausePanel = new Rect(580,310,760,460);
-        public static readonly Rect PauseContinue = new Rect(60,50,640,100);
-        public static readonly Rect PauseRetry = new Rect(60,180,640,100);
-        public static readonly Rect PauseSelectNight = new Rect(60,310,640,100);
-        public static readonly Rect PauseNumber = new Rect(710,350,500,380);
+        public const float PauseSafeMargin = 40, PauseNumberSize = 270;
+        public static readonly Rect PauseLeftStroke = new Rect(28,26,14,40), PauseRightStroke = new Rect(58,26,14,40);
+        public static readonly Rect PauseButton = new Rect(1784,40,100,100);
+        public static readonly Rect PauseContinue = new Rect(680,384,560,108);
+        public static readonly Rect PauseRetry = new Rect(680,524,560,108);
+        public static readonly Rect PauseSelectNight = new Rect(680,654,560,108);
+        public static readonly Rect PauseNumber = new Rect(820,396,280,270);
         public const float FrozenCutoff = 800, NormalCutoff = 22000, FrozenVolume = 0.7f;
         public const int SampleRate = 44100;
         public const float TickSeconds = 0.025f, TickFrequency = 2200, SoundVolume = 0.22f;
@@ -131,10 +129,6 @@ namespace Sakuya.Unity.Rhythm
         public static readonly Color Cream = new Color(1,0.94f,0.79f), Ink = new Color(0.2f,0.12f,0.16f);
         public static readonly Color Shadow = new Color(0.08f,0.03f,0.06f,0.7f), Mood = new Color(0.35f,0.65f,0.4f);
         public static readonly Color BarBack = new Color(0.3f,0.22f,0.25f), Dim = new Color(0,0,0,0.55f);
-        public static readonly Rect MoodPanel = new Rect(40,30,530,132), ScorePanel = new Rect(610,30,360,132);
-        public static readonly Rect ComboPanel = new Rect(1010,30,330,132), FeverPanel = new Rect(1380,30,500,132);
-        public static readonly Rect PanelLabel = new Rect(24,12,450,44), PanelValue = new Rect(24,57,300,60);
-        public static readonly Rect MoodBar = new Rect(24,78,482,24);
         public static readonly Vector2 FeedbackTextSize = new Vector2(300,80);
     }
 }

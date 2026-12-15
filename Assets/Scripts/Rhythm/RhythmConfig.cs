@@ -18,6 +18,12 @@ namespace Sakuya.Rhythm
         public const int HowToPageCount = 3;
         public const int AchievementTimeStopCount = 2;
         public const int DefaultChargeCombo = 6;
+        public const int HappyMood = 80;
+        public const double WatchRiseSeconds = 0.2, WatchDrainSeconds = 0.3, WatchSettleSeconds = 0.5;
+        public const double WatchIdleWave = 2, WatchRiseWave = 6, WatchWaveSpeed = 2, WatchRearWaveOffset = 3;
+        public const double WatchLiquidRadius = 58, WatchParticleTravel = 100, WatchParticleSpeed = 12, WatchParticleSpacing = 17;
+        public const double WatchBurstExpansion = 0.5;
+        public const double WatchGlowBeats = 2, WatchGlowMinimum = 0.65, WatchChargeFlashSeconds = 0.3;
         public const int PinchMood = 30, TimeStopMoodRecovery = 30;
         public const double AnticipationBeats = 8, RecoverySmileBeats = 1;
         public const double FeverCutInBeats = 1, FeverFrozenBeats = 8;

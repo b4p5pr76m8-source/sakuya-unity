@@ -28,6 +28,7 @@ namespace Sakuya.Unity.Rhythm
         private double reactionEnd, poseChangedAt, lastMiss = double.NegativeInfinity;
         private int deliveryIndex;
         private Texture? previousRemilia;
+        public RemiliaSeatPose SeatPose { get; private set; }
         private bool grumpy;
         private int combo;
         public TroubleView(Chapter1RoomView room, RhythmArt art, Material material)
@@ -45,6 +46,7 @@ namespace Sakuya.Unity.Rhythm
                 for (int i = layer.childCount-1; i >= 0; i--)
                     if (layer.GetChild(i) != serve.transform) UnityEngine.Object.Destroy(layer.GetChild(i).gameObject);
             serve.gameObject.SetActive(false); deliveryIndex = 0; lastMiss = double.NegativeInfinity;
+            SeatPose = RemiliaSeatPose.Normal;
             items.Clear(); reactionEnd = 0; combo = 0; previousRemilia = null; remilia.gameObject.SetActive(false);
         }
         private Item Create(Trouble t, ChartData chart)
@@ -114,7 +116,11 @@ namespace Sakuya.Unity.Rhythm
                 RhythmVisualUi.Place(serve,art.SakuyaServe,(float)center.x,(float)center.y,RhythmUnityConfig.ServeHeight,flip: flip);
             }
             bool recovered = session.IsRecoverySmile(songTime);
-            Texture2D remiliaPose = recovered || yummy ? art.RemiliaYummy : world < reactionEnd ? (grumpy ? art.RemiliaGrumpy : art.RemiliaEat) : art.RemiliaSit;
+            var pose = recovered || yummy ? RemiliaSeatPose.Happy : world < reactionEnd ?
+                (grumpy ? RemiliaSeatPose.Pout : RemiliaSeatPose.Eating) : RemiliaSeatPose.Normal;
+            SeatPose = RemiliaHudPresentation.Seat(session.IsPinch,pose);
+            Texture2D remiliaPose = SeatPose == RemiliaSeatPose.Happy ? art.RemiliaYummy :
+                SeatPose == RemiliaSeatPose.Pout ? art.RemiliaGrumpy : SeatPose == RemiliaSeatPose.Eating ? art.RemiliaEat : art.RemiliaSit;
             if (previousRemilia != remiliaPose) { previousRemilia = remiliaPose; poseChangedAt = world; }
             bool standing = remiliaPose == art.RemiliaGrumpy;
             float bounce = (float)Motion.Pulse((world-poseChangedAt)/RhythmUnityConfig.RemiliaReactionHopSeconds)*RhythmUnityConfig.RemiliaReactionHop;

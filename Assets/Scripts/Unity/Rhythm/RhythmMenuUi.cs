@@ -15,6 +15,12 @@ namespace Sakuya.Unity.Rhythm
         private readonly List<Material> materials = new List<Material>();
         public RhythmMenuUi(RhythmUiFactory ui,TMP_FontAsset headingFont,TMP_FontAsset largeHeadingFont)
         { this.ui = ui; this.headingFont = headingFont; this.largeHeadingFont = largeHeadingFont; }
+        public void WarmGameplayText(RhythmText text)
+        {
+            string glyphs = text.Get("hudDigits")+text.Get("combo")+text.Get("chargeComplete")+text.Get("pauseHeading")+
+                text.Get("pauseCount3")+text.Get("pauseCount2")+text.Get("pauseCount1");
+            headingFont.TryAddCharacters(glyphs); largeHeadingFont.TryAddCharacters(glyphs);
+        }
         public static RectTransform Group(Transform parent,string name) => RhythmUiFactory.Rect(parent,name,new Rect(Vector2.zero,RhythmUnityConfig.MenuSize));
         public static T Graphic<T>(Transform parent,string name,Rect bounds) where T : MaskableGraphic
         {
@@ -61,7 +67,7 @@ namespace Sakuya.Unity.Rhythm
             material.SetFloat(ShaderUtilities.ID_WeightNormal,0);
             material.SetFloat(ShaderUtilities.ID_WeightBold,0);
             material.SetFloat(ShaderUtilities.ID_FaceDilate,width*font.faceInfo.pointSize/(label.fontSize*material.GetFloat(ShaderUtilities.ID_GradientScale)));
-            label.fontSharedMaterial = material; label.extraPadding = true; label.UpdateMeshPadding();
+            label.fontSharedMaterial = material; label.extraPadding = false; label.UpdateMeshPadding();
         }
         public UnityEngine.UI.Image Fill(Transform parent,string name,Rect bounds,Color color) => ui.Image(parent,name,bounds,color);
         public UnityEngine.UI.Image[] Border(Transform parent,Vector2 size,Color color,float width)
@@ -92,14 +98,14 @@ namespace Sakuya.Unity.Rhythm
             Fill(rt,"Fill",new Rect(width,width,bounds.width-2*width,bounds.height-2*width),fill);
             return rt;
         }
-        public UnityEngine.UI.Button Button(Transform parent,string name,Rect bounds,string label,Action action,bool primary = false,float size = RhythmUnityConfig.MenuSecondaryTextSize,Color? border = null,Color? fill = null)
+        public UnityEngine.UI.Button Button(Transform parent,string name,Rect bounds,string label,Action action,bool primary = false,float size = RhythmUnityConfig.MenuSecondaryTextSize,Color? border = null,Color? fill = null,float borderWidth = RhythmUnityConfig.MenuBorder,float drop = RhythmUnityConfig.MenuButtonDrop)
         {
             var rt = RhythmUiFactory.Rect(parent,name,bounds);
-            if (primary) Fill(rt,"Drop",new Rect(0,RhythmUnityConfig.MenuButtonDrop,bounds.width,bounds.height),RhythmUnityConfig.MenuButtonEdge);
+            if (primary) Fill(rt,"Drop",new Rect(0,drop,bounds.width,bounds.height),RhythmUnityConfig.MenuButtonEdge);
             var hit = Fill(rt,"Hit",new Rect(Vector2.zero,bounds.size),primary ? border ?? RhythmUnityConfig.MenuGold : Color.clear); hit.raycastTarget = true;
             if (!primary)
             {
-                float b = RhythmUnityConfig.MenuBorder;
+                float b = borderWidth;
                 Border(hit.transform,bounds.size,border ?? RhythmUnityConfig.MenuGold,b);
                 Fill(hit.transform,"Red",new Rect(b,b,bounds.width-2*b,bounds.height-2*b),fill ?? RhythmUnityConfig.MenuRed);
             }
@@ -107,7 +113,7 @@ namespace Sakuya.Unity.Rhythm
             Label(hit.transform,"Label",new Rect(Vector2.zero,bounds.size),label,size,primary ? RhythmUnityConfig.MenuInk : RhythmUnityConfig.MenuCream);
             button.onClick.AddListener(() => action()); return button;
         }
-        public RectTransform Heading(Transform parent,string name,Rect bounds,string value,float size,float goldWidth,float redWidth,float angle,bool rich = false,bool centeredRotation = false,float shadowSize = 0,float shadowTopOffset = 0,bool largeFont = true)
+        public RectTransform Heading(Transform parent,string name,Rect bounds,string value,float size,float goldWidth,float redWidth,float angle,bool rich = false,bool centeredRotation = false,float shadowSize = 0,float shadowTopOffset = 0,bool largeFont = true,Vector2? shadowOffset = null)
         {
             var rt = RhythmUiFactory.Rect(parent,name,bounds);
             // CSS rotates around the bottom left. Moving the pivot must preserve the unrotated rect.
@@ -125,7 +131,11 @@ namespace Sakuya.Unity.Rhythm
                 var font = largeFont ? largeHeadingFont : headingFont;
                 var face = font.faceInfo;
                 rect.y += (layerSize-(face.ascentLine-face.descentLine)*layerSize/face.pointSize)/2;
-                if (i == 0) rect.position += new Vector2(RhythmUnityConfig.MenuHeadingShadow.x,-RhythmUnityConfig.MenuHeadingShadow.y+shadowTopOffset);
+                if (i == 0)
+                {
+                    var shadow = shadowOffset ?? RhythmUnityConfig.MenuHeadingShadow;
+                    rect.position += new Vector2(shadow.x,-shadow.y+shadowTopOffset);
+                }
                 var t = Label(rt,"Layer"+i,rect,value,layerSize,colors[i],false,TextAlignmentOptions.TopLeft);
                 t.font = font;
                 t.richText = rich;

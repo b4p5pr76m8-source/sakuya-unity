@@ -7,56 +7,65 @@ namespace Sakuya.Unity.Rhythm
 {
     internal sealed class PauseView
     {
-        private readonly RectTransform root, button, modal, dim, menu;
-        private readonly TextMeshProUGUI number;
-        private readonly RhythmText text;
+        private readonly RectTransform root, button, modal, dim, menu, count;
+        private readonly TextMeshProUGUI[] numbers;
+        private readonly string[] countText;
+        private int previousNumber = -1;
         private Rect buttonBounds;
-        public PauseView(Transform parent, RhythmUiFactory ui, RhythmText text, Action pause,
-            Action resume, Action retry, Action selectNight)
+        public PauseView(Transform parent,RhythmMenuUi ui,RhythmText text,Action pause,
+            Action resume,Action retry,Action selectNight)
         {
-            this.text = text;
             root = RhythmVisualUi.Layer(parent,"Pause");
-            var control = ui.Button(root,"PauseButton",RhythmUnityConfig.PauseButton,text.Get("pauseSymbol"),pause);
-            var label = control.GetComponentInChildren<TextMeshProUGUI>();
-            // The bundled Japanese fonts do not contain the pause symbol. Draw its two
-            // strokes as UI geometry when the localized symbol has no font glyph.
-            if (label.text.Length == 1 && label.text[0] == RhythmUnityConfig.PauseSymbolCodePoint &&
-                !label.font.HasCharacters(label.text,out uint[] _,true,true))
-            {
-                label.gameObject.SetActive(false);
-                ui.Image(control.transform,"PauseLeft",RhythmUnityConfig.PauseLeftStroke,RhythmUnityConfig.Ink);
-                ui.Image(control.transform,"PauseRight",RhythmUnityConfig.PauseRightStroke,RhythmUnityConfig.Ink);
-            }
+            var control = ui.Button(root,"PauseButton",RhythmUnityConfig.PauseButton,"",pause,
+                fill: RhythmUnityConfig.HudPanel,borderWidth: RhythmUnityConfig.HudBorder);
+            ui.Fill(control.transform,"PauseLeft",RhythmUnityConfig.PauseLeftStroke,RhythmUnityConfig.MenuGold);
+            ui.Fill(control.transform,"PauseRight",RhythmUnityConfig.PauseRightStroke,RhythmUnityConfig.MenuGold);
             button = (RectTransform)control.transform.parent;
             modal = RhythmVisualUi.Layer(root,"PauseModal");
-            var shade = ui.Image(modal,"Dim",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize),RhythmUnityConfig.Dim);
+            var shade = ui.Fill(modal,"Dim",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize),RhythmUnityConfig.MenuModalDim);
             shade.raycastTarget = true; dim = shade.rectTransform;
-            menu = ui.Panel(modal,"Menu",RhythmUnityConfig.PausePanel);
-            ui.Button(menu,"Continue",RhythmUnityConfig.PauseContinue,text.Get("pauseContinue"),resume);
-            ui.Button(menu,"Retry",RhythmUnityConfig.PauseRetry,text.Get("pauseRetry"),retry);
-            ui.Button(menu,"SelectNight",RhythmUnityConfig.PauseSelectNight,text.Get("pauseSelectNight"),selectNight);
-            number = ui.Text(modal,"Countdown",RhythmUnityConfig.PauseNumber,"",RhythmUnityConfig.PauseNumberSize,RhythmUnityConfig.Cream);
-            number.outlineWidth = RhythmUnityConfig.JudgeOutline; number.outlineColor = RhythmUnityConfig.Ink;
+            menu = RhythmVisualUi.Layer(modal,"Menu");
+            RhythmClockFace.Create(menu,ui,text,RhythmUnityConfig.PauseDial,RhythmUnityConfig.MenuDialAngle);
+            ui.Heading(menu,"Heading",RhythmUnityConfig.PauseHeading,text.Get("pauseHeading"),RhythmUnityConfig.PauseHeadingSize,
+                RhythmUnityConfig.HudGoldStroke,RhythmUnityConfig.HudRedStroke,0,largeFont: false,shadowOffset: RhythmUnityConfig.HudHeadingShadow);
+            ui.Button(menu,"Continue",RhythmUnityConfig.PauseContinue,text.Get("pauseContinue"),resume,true,RhythmUnityConfig.PausePrimaryTextSize,drop: RhythmUnityConfig.HudButtonDrop);
+            ui.Button(menu,"Retry",RhythmUnityConfig.PauseRetry,text.Get("pauseRetry"),retry,size: RhythmUnityConfig.PauseButtonTextSize,borderWidth: RhythmUnityConfig.HudBorder);
+            ui.Button(menu,"SelectNight",RhythmUnityConfig.PauseSelectNight,text.Get("pauseSelectNight"),selectNight,size: RhythmUnityConfig.PauseButtonTextSize,borderWidth: RhythmUnityConfig.HudBorder);
+            count = RhythmVisualUi.Layer(modal,"Count");
+            RhythmClockFace.Create(count,ui,text,RhythmUnityConfig.PauseCountDial,faceAlpha: RhythmUnityConfig.PauseCountdownFaceAlpha);
+            var heading = ui.Heading(count,"Countdown",RhythmUnityConfig.PauseNumber,"",RhythmUnityConfig.PauseNumberSize,
+                RhythmUnityConfig.HudGoldStroke,RhythmUnityConfig.HudRedStroke,0,shadowOffset: RhythmUnityConfig.HudHeadingShadow);
+            numbers = heading.GetComponentsInChildren<TextMeshProUGUI>();
+            foreach (var number in numbers)
+            {
+                number.alignment = TextAlignmentOptions.Top;
+                RhythmHud.WarmNumber(number,text.Get("hudDigits"));
+            }
+            countText = new string[RhythmConfig.ResumeCountdownCount+1];
+            for (int i = 1; i < countText.Length; i++) countText[i] = text.Get("pauseCount"+i);
             Hide();
         }
         public void Hide() => root.gameObject.SetActive(false);
-        public void Present(bool songActive, PauseCountdown countdown)
+        public void Present(bool songActive,PauseCountdown countdown)
         {
             root.gameObject.SetActive(songActive);
             button.gameObject.SetActive(!countdown.IsPaused);
             modal.gameObject.SetActive(countdown.IsPaused);
             menu.gameObject.SetActive(!countdown.IsCountingDown);
             dim.gameObject.SetActive(!countdown.IsCountingDown);
-            number.gameObject.SetActive(countdown.IsCountingDown);
-            if (countdown.IsCountingDown) number.text = text.Get("pauseCount"+countdown.Number);
+            count.gameObject.SetActive(countdown.IsCountingDown);
+            if (countdown.IsCountingDown && previousNumber != countdown.Number)
+            {
+                previousNumber = countdown.Number;
+                foreach (var number in numbers) number.text = countText[previousNumber];
+            }
             if (countdown.IsPaused) root.SetAsLastSibling();
         }
-        public bool BlocksInput(float x, float y) => root.gameObject.activeSelf &&
+        public bool BlocksInput(float x,float y) => root.gameObject.activeSelf &&
             (modal.gameObject.activeSelf || buttonBounds.Contains(new Vector2(x,y)));
         public void Fit(RhythmScreenSpace space)
         {
             space.FitViewport(dim);
-            // Keep the button below the existing HUD and inside both the logical stage and the safe area.
             Vector2 safeTopRight = space.ToLogical(new Vector2(Screen.safeArea.xMax,Screen.safeArea.yMax));
             buttonBounds = RhythmUnityConfig.PauseButton;
             buttonBounds.x = Mathf.Min(buttonBounds.x,safeTopRight.x-RhythmUnityConfig.PauseSafeMargin-buttonBounds.width);
