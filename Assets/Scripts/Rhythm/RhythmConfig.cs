@@ -17,10 +17,27 @@ namespace Sakuya.Rhythm
             System.Array.AsReadOnly(new[] { (690.0,800.0), (845.0,800.0), (1075.0,800.0), (1230.0,800.0) });
         public const int FinaleKnifeBonus = 100;
         public const int MaxKnives = 16, KnifeScore = 150, FinaleBonusMultiplier = 2;
-        public const double KnifeOriginX = 960, KnifeOriginY = 540, KnifeThrowSeconds = 0.1;
-        public static readonly System.Collections.Generic.IReadOnlyList<(double x, double y)> AutoKnifePositions =
-            System.Array.AsReadOnly(new[] { (560.0, 340.0), (1360.0, 340.0), (420.0, 570.0), (1500.0, 570.0),
-                (680.0, 760.0), (1240.0, 760.0), (820.0, 260.0), (1100.0, 260.0) });
+        public const int FeastPlateCount = 12;
+        public const double FeastLeadBeats = 2, FeastLaunchSpacingBeats = 0.125;
+        public const double FeastTravelSeconds = 0.3, FeastServeBeats = 2;
+        public const double FeastLeftFairyX = 190, FeastRightFairyX = 1730;
+        public const double FeastLeftFallenX = 400, FeastRightFallenX = 1520;
+        public const double FeastArcLift = 60;
+        public const double ThrowCenterX = 960, ThrowCenterY = 520, ThrowHeight = 470;
+        public const double ThrowArtSize = 1024, ThrowHandX = 900, ThrowHandY = 530;
+        public const double KnifeOriginX = ThrowCenterX + (ThrowHandX-ThrowArtSize/2)*ThrowHeight/ThrowArtSize;
+        public const double KnifeOriginY = ThrowCenterY + (ThrowHandY-ThrowArtSize/2)*ThrowHeight/ThrowArtSize;
+        public const double KnifeThrowSeconds = 0.1, FeastKnifeBackoff = 62;
+        public static readonly System.Collections.Generic.IReadOnlyList<(double x, double y)> FeastAirPlaces =
+            System.Array.AsReadOnly(new[] { (250.0,400.0),(430.0,270.0),(610.0,400.0),(330.0,570.0),(700.0,240.0),(540.0,600.0),
+                (1220.0,240.0),(1310.0,420.0),(1490.0,270.0),(1670.0,400.0),(1390.0,600.0),(1590.0,580.0) });
+        public static readonly System.Collections.Generic.IReadOnlyList<(double x, double y)> FeastTablePlaces =
+            System.Array.AsReadOnly(new[] { (580.0,772.0),(590.0,838.0),(735.0,838.0),(680.0,772.0),(780.0,772.0),(885.0,842.0),
+                (1035.0,842.0),(1140.0,772.0),(1185.0,838.0),(1340.0,772.0),(1240.0,772.0),(1330.0,838.0) });
+        public static readonly System.Collections.Generic.IReadOnlyList<double> FeastAutoBeats =
+            System.Array.AsReadOnly(new[] { 1.0,2,3,4,5,6,6.25,6.5,6.75,7,7.25,7.5 });
+        public static readonly System.Collections.Generic.IReadOnlyList<int> FeastAutoOrder =
+            System.Array.AsReadOnly(new[] { 0,6,1,7,2,8,3,9,4,10,5,11 });
         public const double FinaleKnifeExitMargin = 180, FinaleKnifeFlightSeconds = 0.3;
         public const double MenuWidth = 2340, MenuHeight = 1080, MenuSafePadding = 24;
         public const double ResultInputDelaySeconds = 0.5;

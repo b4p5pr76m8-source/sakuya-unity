@@ -42,13 +42,19 @@ namespace Sakuya.Unity.Rhythm
         public const string SpillPuddingPath = Chapter1ArtFolder + "props/spill-pudding.png";
         public const string SakuyaThrowPath = Chapter1ArtFolder + "chars/sakuya/pose-throw.png";
         public const string KnifeFlyPath = Chapter1ArtFolder + "props/knife-fly.png";
-        public const float FinaleKnifeSize = 180, FinaleThrowHeight = 460;
+        public const float FinaleKnifeSize = 150, FinaleThrowHeight = (float)RhythmConfig.ThrowHeight;
         public const float KnifeSparkRadius = 22, KnifeSparkSeconds = 0.12f;
         public const float KnifeImpactFrequency = 2400, KnifeImpactSeconds = 0.045f, KnifeImpactVolume = 0.45f;
-        // Hand at (900,530) in the 1024px pose artwork meets the logic's throw origin.
-        public static readonly Vector2 FinaleThrowPosition = new Vector2(
-            (float)RhythmConfig.KnifeOriginX - (900 - 512) * FinaleThrowHeight / 1024,
-            (float)RhythmConfig.KnifeOriginY - (530 - 512) * FinaleThrowHeight / 1024);
+        public static readonly Vector2 FinaleThrowPosition = new Vector2((float)RhythmConfig.ThrowCenterX,(float)RhythmConfig.ThrowCenterY);
+        public const float FeastPlateWidth = 160, FeastBackWidth = 125, FeastFrontWidth = 145, FeastFrontRowY = 800;
+        public const float FeastFallenHeight = 320, FeastFallenCenterY = 850, FeastFairyHeight = 340;
+        public const float FeastFairyCenterY = 805, FeastServeHeight = 470;
+        public static readonly Vector2 FeastServeCenter = new Vector2(420,600);
+        public const int FeastFairyCount = 4, FeastTableRowCount = 3, FeastPathSegments = 96;
+        public const float FeastHaloRadius = 68, FeastHaloWidth = 4, FeastHaloAlpha = 0.45f, FeastHaloOffsetY = -5;
+        public const float FeastDotLength = 4, FeastDotGap = 18, FeastGuideWidth = 5, FeastGuideAlpha = 0.8f;
+        public const float FeastTailWidth = 16, FeastTailCoreWidth = 5, FeastTailAlpha = 0.55f;
+        public const float FeastTailFraction = 0.45f;
         public static readonly Color FinaleKnifeGold = new Color(1,0.85f,0.45f);
         public const float FinaleFlashSeconds = 0.15f, FinaleFlashAlpha = 0.8f, FinaleMessageSeconds = 1.2f;
         public static readonly Rect FinaleMessageRect = new Rect(460,260,1000,120);

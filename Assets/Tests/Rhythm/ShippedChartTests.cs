@@ -81,6 +81,38 @@ namespace Sakuya.Rhythm.Tests
         }
 
         [Test]
+        public void Both_real_first_night_showcases_build_and_complete_twelve_plate_feasts()
+        {
+            var chart = JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),
+                "Assets/Rhythm/Charts/sakuya-theme-game.json")),new JsonSerializerOptions { IncludeFields = true })!;
+            foreach (double showcase in new[] {80.0,256.0})
+                foreach (double lead in new[] {9.0,5.0})
+                {
+                    var session = new RhythmSession(chart,42,1);
+                    // Keep the real chart and tempos; isolate the two charge timing paths.
+                    foreach (var n in session.Notes) n.Status = NoteStatus.Hit;
+                    var charge = session.Notes.First(n => n.Kind == NoteKind.Tap);
+                    charge.Status = NoteStatus.Pending;
+                    charge.CloseTime = BeatMath.BeatToSeconds(chart,showcase-lead);
+                    session.Step(charge.CloseTime,new[] {new PointerEvent(1,PointerPhase.Down,charge.X,charge.Y,charge.CloseTime)});
+                    double start = BeatMath.BeatToSeconds(chart,showcase);
+                    session.Step(start,new[] {new PointerEvent(1,PointerPhase.Down,0,0,start)});
+                    var stop = session.TimeStops.Single(); var feast = stop.Feast!;
+                    Assert.That(stop.TargetBeat,Is.EqualTo(showcase)); Assert.That(feast,Is.Not.Null);
+                    session.Step(stop.EndTime,System.Array.Empty<PointerEvent>());
+                    Assert.That(feast.HitCount,Is.EqualTo(12)); Assert.That(session.Knives.Count,Is.EqualTo(12));
+                    Assert.That(session.Knives.All(k => k.Automatic && k.ImpactTime < stop.EndTime),Is.True);
+                    Assert.That(session.Knives.Select(k => k.PlateIndex),Is.EqualTo(RhythmConfig.FeastAutoOrder));
+                    for (int i = 0; i < 12; i++)
+                    {
+                        var p = feast.Position(i,stop.EndTime+0.3);
+                        Assert.That(p.x,Is.EqualTo(RhythmConfig.FeastTablePlaces[i].x).Within(1e-7));
+                        Assert.That(p.y,Is.EqualTo(RhythmConfig.FeastTablePlaces[i].y).Within(1e-7));
+                    }
+                }
+        }
+
+        [Test]
         public void Every_half_beat_charge_in_shipped_song_gets_a_stop_by_next_showcase_end()
         {
             var chart = JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),

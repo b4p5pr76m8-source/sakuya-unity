@@ -34,20 +34,8 @@ namespace Sakuya.Rhythm
             this.chart = chart; this.stop = stop;
             for (int i = 0; i < plates.Length; i++) plates[i] = new TidyPlate(i);
             Plates = Array.AsReadOnly(plates);
-            bool left = true, right = true;
-            double end = BeatMath.BeatToSeconds(chart,stop.TargetBeat+RhythmConfig.NowWindowBeats);
-            foreach (var t in troubles)
-            {
-                // Reserve the side for the charted trouble including its possible tail;
-                // future player judgements must not make the decorative fairy pop in/out.
-                // Cirno occupies the left window for the hold and its punishment tail.
-                if (t.State == TroubleState.Removed) continue;
-                double visibleEnd = t.CloseTime + RhythmConfig.MissWindow + RhythmConfig.PunishmentSeconds +
-                    (t.Kind == "cirno" ? t.BeatSeconds*RhythmConfig.HoldBeats : 0);
-                if (t.StartTime > end || visibleEnd < PreparationTime) continue;
-                if (t.Kind == "cirno" || t.FacesRight) left = false; else right = false;
-            }
-            ShowLeftFairy = left; ShowRightFairy = right;
+            (ShowLeftFairy,ShowRightFairy) = StopPlateMotion.FairySides(troubles,PreparationTime,
+                BeatMath.BeatToSeconds(chart,stop.TargetBeat+RhythmConfig.NowWindowBeats));
         }
         public double LaunchTime(int index) => BeatMath.BeatToSeconds(chart,
             stop.TargetBeat-RhythmConfig.TidyLeadBeats+index*RhythmConfig.TidyLaunchSpacingBeats);
@@ -59,15 +47,8 @@ namespace Sakuya.Rhythm
             double beat = BeatMath.SecondsToBeat(chart,frozenTime);
             double launch = stop.TargetBeat-RhythmConfig.TidyLeadBeats+index*RhythmConfig.TidyLaunchSpacingBeats;
             var target = RhythmConfig.TidyAirPlaces[index];
-            if (beat < launch+RhythmConfig.TidyLaunchBeats)
-            {
-                bool left = index < RhythmConfig.TidyPlateCount/2;
-                var hand = (left ? RhythmConfig.TidyLeftFairyX+RhythmConfig.FairyHandForward : RhythmConfig.TidyRightFairyX-RhythmConfig.FairyHandForward,
-                    RhythmConfig.FloorY-RhythmConfig.FairyHandHeight);
-                return Motion.Arc(hand,target,(beat-launch)/RhythmConfig.TidyLaunchBeats,RhythmConfig.TidyLaunchArc);
-            }
-            double drift = Motion.Float(beat-launch-RhythmConfig.TidyLaunchBeats,RhythmConfig.TidyDriftBeats)*RhythmConfig.TidyDriftPixels;
-            return (target.x,target.y+drift);
+            return StopPlateMotion.Air(target,beat-launch,index < RhythmConfig.TidyPlateCount/2,
+                RhythmConfig.TidyLeftFairyX,RhythmConfig.TidyRightFairyX);
         }
         public double DeliveryProgress(int index,double time)
         {
@@ -85,7 +66,7 @@ namespace Sakuya.Rhythm
             if (time < plate.CollectedTime) return AirPosition(index,time);
             return Motion.Arc(plate.CatchPosition,RhythmConfig.TidyTablePlaces[index],DeliveryProgress(index,time),0);
         }
-        public double Alpha(double time) => 1-Motion.Clamp((time-FadeTime)/RhythmConfig.TidyFadeSeconds);
+        public double Alpha(double time) => StopPlateMotion.Alpha(time,FadeTime);
         public TidyPlate? LatestAt(double time)
         {
             TidyPlate? latest = null;
@@ -104,8 +85,7 @@ namespace Sakuya.Rhythm
             for (int i = 0; i < plates.Length; i++)
             {
                 if (!double.IsPositiveInfinity(plates[i].CollectedTime)) continue;
-                var p = AirPosition(i,time); double dx = p.x-x, dy = p.y-y;
-                double d = dx*dx+dy*dy;
+                double d = StopPlateMotion.DistanceSquared(AirPosition(i,time),x,y);
                 if (d < distance) { distance = d; nearest = i; }
             }
             return nearest >= 0 && Collect(nearest,time,false);

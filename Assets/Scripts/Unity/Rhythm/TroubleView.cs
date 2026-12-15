@@ -105,7 +105,7 @@ namespace Sakuya.Unity.Rhythm
                 { serving = item; latestArrival = arrival; }
             }
             // The center delivery uses only the flying dish to keep Remilia's face clear.
-            bool showServe = !SmallServing(session,songTime) && serving != null && serving.Destination.x != RhythmUnityConfig.RemiliaHandsPosition.x;
+            bool showServe = !StopServing(session,songTime) && serving != null && serving.Destination.x != RhythmUnityConfig.RemiliaHandsPosition.x;
             serve.gameObject.SetActive(showServe);
             if (showServe && serving != null)
             {
@@ -165,12 +165,13 @@ namespace Sakuya.Unity.Rhythm
                 else PresentCirno(item,troubleTime,elapsed,visible,removed);
             }
         }
-        private static bool SmallServing(RhythmSession session,double time)
+        private static bool StopServing(RhythmSession session,double time)
         {
             for (int i = 0; i < session.TimeStops.Count; i++)
             {
                 var stop = session.TimeStops[i];
-                if (stop.Tidy != null && time >= stop.EndTime && time < stop.Tidy.FairyEndTime) return true;
+                if (time >= stop.EndTime && ((stop.Tidy != null && time < stop.Tidy.FairyEndTime) ||
+                    (stop.Feast != null && time < stop.Feast.ServeEndTime))) return true;
             }
             return false;
         }

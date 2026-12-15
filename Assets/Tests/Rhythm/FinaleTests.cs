@@ -31,12 +31,16 @@ namespace Sakuya.Rhythm.Tests
             var s = new RhythmSession(c,42,1); Hit(s,At(s,NoteKind.Tap)); Trigger(s,c,24,delta); return s;
         }
         [TestCase(0,0)] [TestCase(1920,1080)] [TestCase(960,540)] [TestCase(700,420)]
-        public void Every_frozen_world_down_throws_at_its_position_without_judgement(double x, double y)
+        public void Every_frozen_world_down_targets_nearest_plate_without_judgement(double x, double y)
         {
             var c = Chart(); var s = Frozen(c); s.TakeEvents();
-            double time = T(c,25.3); s.Step(time,new[] { Down(time,x,y) });
+            double time = T(c,25.3);
+            var feast = s.TimeStops[0].Feast!; int nearest = feast.Nearest(x,y,time);
+            s.Step(time,new[] { Down(time,x,y) });
             var k = s.Knives.Last();
-            Assert.That(k.X,Is.EqualTo(x)); Assert.That(k.Y,Is.EqualTo(y)); Assert.That(k.Automatic,Is.False);
+            Assert.That(k.PlateIndex,Is.EqualTo(nearest));
+            var target = feast.AirPosition(nearest,time);
+            Assert.That(Math.Sqrt((target.x-k.X)*(target.x-k.X)+(target.y-k.Y)*(target.y-k.Y)),Is.EqualTo(62).Within(1e-8)); Assert.That(k.Automatic,Is.False);
             Assert.That(s.Score,Is.EqualTo(300 + s.Knives.Count * RhythmConfig.KnifeScore));
             Assert.That(s.TakeEvents(),Is.Empty);
             Assert.That(s.Combo,Is.EqualTo(1)); Assert.That(s.MaxCombo,Is.EqualTo(1));
@@ -73,38 +77,33 @@ namespace Sakuya.Rhythm.Tests
         public void Cap_includes_automatic_throws_and_ignored_downs_do_not_score()
         {
             var c = Chart(); var s = Frozen(c);
-            var inputs = Enumerable.Range(0,30).Select(i => Down(T(c,25.1 + i * 0.01),i,i)).ToArray();
+            var inputs = Enumerable.Range(0,30).Select(i => Down(T(c,26.1 + i * 0.01),i,i)).ToArray();
             s.Step(T(c,32.9),inputs);
             Assert.That(s.Knives.Count,Is.EqualTo(RhythmConfig.MaxKnives));
             Assert.That(s.Knives.Count(k => k.Automatic),Is.EqualTo(1));
             Assert.That(s.Score,Is.EqualTo(300 + RhythmConfig.MaxKnives * RhythmConfig.KnifeScore));
         }
         [Test]
-        public void Without_player_throws_automatic_fires_every_beat_and_cycles_fixed_positions()
+        public void Without_player_throws_all_twelve_plates_are_hit_before_resume()
         {
             var c = Chart(); var s = Frozen(c);
             Advance(s,T(c,33)+0.001);
-            Assert.That(s.Knives.Count,Is.EqualTo(8));
-            Assert.That(s.Knives.All(k => k.Automatic),Is.True);
+            Assert.That(s.Knives.Count,Is.EqualTo(12));
+            Assert.That(s.Knives.All(k => k.Automatic && k.ImpactTime < T(c,33)),Is.True);
             Assert.That(s.Knives.Select(k => k.CreatedTime),
-                Is.EqualTo(Enumerable.Range(25,8).Select(beat => T(c,beat))));
-            for (int i = 0; i < s.Knives.Count; i++)
-            {
-                var pos = RhythmConfig.AutoKnifePositions[i % RhythmConfig.AutoKnifePositions.Count];
-                Assert.That(s.Knives[i].X,Is.EqualTo(pos.x)); Assert.That(s.Knives[i].Y,Is.EqualTo(pos.y));
-            }
+                Is.EqualTo(RhythmConfig.FeastAutoBeats.Select(beat => T(c,25+beat))));
+            Assert.That(s.Knives.Select(k => k.PlateIndex),Is.EqualTo(RhythmConfig.FeastAutoOrder));
+            Assert.That(s.TimeStops[0].Feast!.HitCount,Is.EqualTo(12));
         }
-        [TestCase(26)] [TestCase(26.3)] [TestCase(26.999)]
-        public void Player_throw_suppresses_only_the_next_automatic_beat(double tapBeat)
+        [TestCase(1)] [TestCase(5)] [TestCase(12)]
+        public void Player_hits_reduce_automatic_count_to_the_twelve_plate_minimum(int manual)
         {
             var c = Chart(); var s = Frozen(c);
-            s.Step(T(c,tapBeat),new[] { Down(T(c,tapBeat)) });
-            Advance(s,T(c,27)+0.001);
-            Assert.That(s.Knives.Count(k => !k.Automatic),Is.EqualTo(1));
-            Assert.That(s.Knives.Any(k => k.Automatic && k.CreatedTime == T(c,27)),Is.False);
-            Advance(s,T(c,28)+0.001);
-            Assert.That(s.Knives.Last().Automatic,Is.True);
-            Assert.That(s.Knives.Last().CreatedTime,Is.EqualTo(T(c,28)));
+            s.Step(T(c,25.5),Enumerable.Range(0,manual).Select(i => Down(T(c,25.1+i*0.01))).ToArray());
+            Advance(s,T(c,33));
+            Assert.That(s.Knives.Count(k => k.Automatic),Is.EqualTo(12-manual));
+            Assert.That(s.Knives.Select(k => k.PlateIndex).Distinct().Count(),Is.EqualTo(12));
+            Assert.That(s.TimeStops[0].Feast!.HitCount,Is.EqualTo(12));
         }
         [TestCase(false,false)] [TestCase(true,false)] [TestCase(true,true)]
         public void Every_stop_releases_once_and_finale_doubles_bonus_instead_of_knives(bool previous, bool reverse)
@@ -114,7 +113,7 @@ namespace Sakuya.Rhythm.Tests
             Hit(s,At(s,NoteKind.Tap,1)); Trigger(s,c,48);
             int before = s.Knives.Count;
             s.Step(T(c,49.2),new[] { Down(T(c,49.2)) });
-            Assert.That(s.Knives.Count,Is.EqualTo(before + 2)); // One automatic + one tap, even when doubled.
+            Assert.That(s.Knives.Count,Is.EqualTo(before + 1)); // Before the first automatic deadline.
             Assert.That(s.Knives.Last().Golden,Is.EqualTo(previous));
             Advance(s,T(c,57)-0.001);
             int score = s.Score, count = s.FinaleKnifeCount;
@@ -167,7 +166,7 @@ namespace Sakuya.Rhythm.Tests
             Hit(s,At(s,NoteKind.Tap,1)); Trigger(s,c,48);
             s.Step(T(c,56.9),Enumerable.Range(0,30).Select(i => Down(T(c,49.1+i*0.01))).ToArray());
             Assert.That(s.Knives.Count,Is.EqualTo(2 * RhythmConfig.MaxKnives));
-            Assert.That(s.Knives[RhythmConfig.MaxKnives].X,Is.EqualTo(RhythmConfig.AutoKnifePositions[0].x));
+            Assert.That(s.Knives[RhythmConfig.MaxKnives].PlateIndex,Is.EqualTo(s.Knives[0].PlateIndex));
             Assert.That(s.FinaleKnifeCount,Is.EqualTo(RhythmConfig.MaxKnives));
         }
         [Test]
@@ -198,12 +197,12 @@ namespace Sakuya.Rhythm.Tests
         public void Flight_stops_at_target_then_exits_outward_in_point_three_seconds(double x, double y)
         {
             var k = FinaleKnife.At(x,y,1,0,10,false,false);
-            Assert.That(k.Position(1).x,Is.EqualTo(RhythmConfig.KnifeOriginX));
-            Assert.That(k.Position(1).y,Is.EqualTo(RhythmConfig.KnifeOriginY));
-            Assert.That(k.Position(1.05).x,Is.EqualTo((x + RhythmConfig.KnifeOriginX)/2).Within(1e-6));
+            Assert.That(k.Position(1).x,Is.EqualTo(k.OriginX));
+            Assert.That(k.Position(1).y,Is.EqualTo(k.OriginY));
+            Assert.That(k.Position(1.05).x,Is.EqualTo((x + k.OriginX)/2).Within(1e-6));
             Assert.That(k.Position(1.101).x,Is.EqualTo(x).Within(1e-6));
             Assert.That(k.Position(9).y,Is.EqualTo(y).Within(1e-6));
-            Assert.That(k.DirectionX * (x - RhythmConfig.KnifeOriginX) + k.DirectionY * (y - RhythmConfig.KnifeOriginY),Is.GreaterThanOrEqualTo(0));
+            Assert.That(k.DirectionX * (x - k.OriginX) + k.DirectionY * (y - k.OriginY),Is.GreaterThanOrEqualTo(0));
             Assert.That(k.DirectionX*k.DirectionX+k.DirectionY*k.DirectionY,Is.EqualTo(1).Within(1e-9));
             var end = k.Position(10.301);
             Assert.That(end.x < 0 || end.x > RhythmConfig.ScreenWidth || end.y < 0 || end.y > RhythmConfig.ScreenHeight,Is.True);

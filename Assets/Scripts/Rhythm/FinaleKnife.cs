@@ -5,6 +5,10 @@ namespace Sakuya.Rhythm
     // Logical coordinates: upper-left origin, clockwise angle from the right.
     public readonly struct FinaleKnife
     {
+        public double OriginX { get; }
+        public double OriginY { get; }
+        public bool FacesLeft { get; }
+        public int PlateIndex { get; }
         public double X { get; }
         public double Y { get; }
         public double DirectionX { get; }
@@ -17,32 +21,36 @@ namespace Sakuya.Rhythm
         public bool Golden { get; }
         public double ImpactTime => Math.Min(ReleaseTime,CreatedTime + RhythmConfig.KnifeThrowSeconds);
         private FinaleKnife(double x, double y, double dx, double dy, double time,
-            int section, double release, bool automatic, bool golden)
+            int section, double release, bool automatic, bool golden, double originX, bool facesLeft, int plateIndex)
         {
+            OriginX = originX; OriginY = RhythmConfig.KnifeOriginY; FacesLeft = facesLeft; PlateIndex = plateIndex;
             X = x; Y = y; DirectionX = dx; DirectionY = dy; CreatedTime = time;
             SectionIndex = section; ReleaseTime = release; Automatic = automatic; Golden = golden;
         }
 
         public static FinaleKnife At(double x, double y, double time, int section,
-            double releaseTime, bool automatic, bool golden)
+            double releaseTime, bool automatic, bool golden, int plateIndex = -1)
         {
-            double dx = x - RhythmConfig.KnifeOriginX, dy = y - RhythmConfig.KnifeOriginY;
+            bool facesLeft = x < RhythmConfig.ThrowCenterX;
+            double originX = facesLeft ? 2*RhythmConfig.ThrowCenterX-RhythmConfig.KnifeOriginX : RhythmConfig.KnifeOriginX;
+            double dx = x - originX, dy = y - RhythmConfig.KnifeOriginY;
             double length = Math.Sqrt(dx * dx + dy * dy);
             // A tap at the throw origin points upward, deterministically.
             if (length == 0) { dx = 0; dy = -1; } else { dx /= length; dy /= length; }
-            return new FinaleKnife(x,y,dx,dy,time,section,releaseTime,automatic,golden);
+            if (plateIndex >= 0) { x -= dx*RhythmConfig.FeastKnifeBackoff; y -= dy*RhythmConfig.FeastKnifeBackoff; }
+            return new FinaleKnife(x,y,dx,dy,time,section,releaseTime,automatic,golden,originX,facesLeft,plateIndex);
         }
 
         public (double x, double y) Position(double songTime)
         {
             double p = Motion.Clamp((songTime - CreatedTime) / RhythmConfig.KnifeThrowSeconds);
-            double x = RhythmConfig.KnifeOriginX + (X - RhythmConfig.KnifeOriginX) * p;
-            double y = RhythmConfig.KnifeOriginY + (Y - RhythmConfig.KnifeOriginY) * p;
+            double x = OriginX + (X - OriginX) * p;
+            double y = OriginY + (Y - OriginY) * p;
             if (songTime < ReleaseTime) return (x,y);
             // A throw just before release continues from its current position without jumping.
             p = Motion.Clamp((ReleaseTime - CreatedTime) / RhythmConfig.KnifeThrowSeconds);
-            x = RhythmConfig.KnifeOriginX + (X - RhythmConfig.KnifeOriginX) * p;
-            y = RhythmConfig.KnifeOriginY + (Y - RhythmConfig.KnifeOriginY) * p;
+            x = OriginX + (X - OriginX) * p;
+            y = OriginY + (Y - OriginY) * p;
             double margin = RhythmConfig.FinaleKnifeExitMargin;
             double tx = DirectionX == 0 ? double.PositiveInfinity :
                 ((DirectionX > 0 ? RhythmConfig.ScreenWidth + margin : -margin) - x) / DirectionX;

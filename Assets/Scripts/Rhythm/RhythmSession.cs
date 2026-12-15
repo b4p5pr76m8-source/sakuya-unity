@@ -18,9 +18,9 @@ namespace Sakuya.Rhythm
         public double EndTime { get; internal set; }
         public double RemovalEndTime { get; internal set; }
         public TidyPlates? Tidy { get; internal set; }
+        public FeastPlates? Feast { get; internal set; }
         public int MoodRecovery => Kind == TimeStopKind.Small ? RhythmConfig.SmallTimeStopMoodRecovery : RhythmConfig.TimeStopMoodRecovery;
-        internal int KnifeCount, AutoBeat, AutoPosition;
-        internal double LastPlayerKnifeTime = double.NegativeInfinity;
+        internal int KnifeCount, AutoStep;
         internal bool Recovered;
         internal TimeStop(TimeStopKind kind, double targetBeat, int showcaseIndex = -1)
         { Kind = kind; TargetBeat = targetBeat; ShowcaseIndex = showcaseIndex; }
@@ -291,7 +291,7 @@ namespace Sakuya.Rhythm
                 {
                     showcaseChecked[showcase] = true;
                     if (HasTimeStopRight && PendingTimeStop == null && fevers[showcase].beat + RhythmConfig.NowWindowBeats <= lastNoteBeat)
-                        PendingTimeStop = new TimeStop(TimeStopKind.Large,fevers[showcase].beat,showcase);
+                        PendingTimeStop = CreateLargeStop(fevers[showcase].beat,showcase);
                     continue;
                 }
                 if (PendingTimeStop != null && automaticTime <= time && automaticTime == boundary)
@@ -312,7 +312,7 @@ namespace Sakuya.Rhythm
                     LastRecoveryAmount = stop.MoodRecovery;
                     Mood = Math.Min(RhythmConfig.InitialMood,Mood + LastRecoveryAmount);
                     MoodRecoveryCount++; LastRecoveryTime = recoveryTime;
-                    RecoverySmileEndTime = BeatMath.BeatToSeconds(chart,BeatMath.SecondsToBeat(chart,recoveryTime) + RhythmConfig.RecoverySmileBeats);
+                    RecoverySmileEndTime = BeatMath.BeatToSeconds(chart,BeatMath.SecondsToBeat(chart,recoveryTime) + (stop.Kind == TimeStopKind.Large ? RhythmConfig.FeastServeBeats : RhythmConfig.RecoverySmileBeats));
                     continue;
                 }
                 if (next == null) return;
@@ -349,35 +349,45 @@ namespace Sakuya.Rhythm
             for (int i = 0; i < timeStops.Count; i++)
             {
                 var stop = timeStops[i];
-                if (stop.Kind != TimeStopKind.Large || stop.AutoBeat >= RhythmConfig.FeverFrozenBeats) continue;
-                double candidate = BeatMath.BeatToSeconds(chart,stop.StartBeat +
-                    RhythmConfig.FeverCutInBeats + stop.AutoBeat);
+                if (stop.Feast == null || stop.AutoStep >= RhythmConfig.FeastPlateCount) continue;
+                double candidate = stop.Feast.AutoTime(stop.AutoStep);
                 if (candidate <= time && candidate <= before && candidate < due)
                 { section = i; due = candidate; }
             }
             if (section < 0) return false;
             var active = timeStops[section];
-            double previousBeat = BeatMath.BeatToSeconds(chart,active.StartBeat +
-                RhythmConfig.FeverCutInBeats + active.AutoBeat - 1);
-            active.AutoBeat++;
-            if (active.LastPlayerKnifeTime < previousBeat)
+            int target = active.Feast!.AutomaticTarget(active.AutoStep++);
+            if (target >= 0)
             {
-                var position = RhythmConfig.AutoKnifePositions[active.AutoPosition % RhythmConfig.AutoKnifePositions.Count];
-                if (AddKnife(section,position.x,position.y,due,true)) active.AutoPosition++;
+                var p = active.Feast.AirPosition(target,due);
+                AddKnife(section,p.x,p.y,due,true,target);
             }
             return true;
         }
 
-        private bool AddKnife(int section, double x, double y, double time, bool automatic)
+        private bool AddKnife(int section, double x, double y, double time, bool automatic, int target = -1)
         {
             var stop = timeStops[section];
             if (stop.Kind != TimeStopKind.Large || stop.KnifeCount >= RhythmConfig.MaxKnives) return false;
+            var feast = stop.Feast!;
+            if (target < 0) target = feast.Nearest(x,y,time);
+            if (target >= 0)
+            {
+                var p = feast.AirPosition(target,time); x = p.x; y = p.y;
+                feast.Hit(target,time,automatic);
+            }
             knives.Add(FinaleKnife.At(x,y,time,section,stop.EndTime,automatic,
-                stop.Kind == TimeStopKind.Large && stop.ShowcaseIndex == finaleIndex && FinaleDoubled));
+                stop.Kind == TimeStopKind.Large && stop.ShowcaseIndex == finaleIndex && FinaleDoubled,target));
             stop.KnifeCount++;
-            if (!automatic) stop.LastPlayerKnifeTime = time;
             Score += RhythmConfig.KnifeScore;
             return true;
+        }
+
+        private TimeStop CreateLargeStop(double beat,int showcase)
+        {
+            var stop = new TimeStop(TimeStopKind.Large,beat,showcase);
+            stop.Feast = new FeastPlates(chart,stop,troubles);
+            return stop;
         }
 
         private void ScheduleSmall(double time)
@@ -398,7 +408,7 @@ namespace Sakuya.Rhythm
                 double showcaseBeat = fevers[showcase].beat;
                 if (beat <= showcaseBeat - RhythmConfig.NowLeadBeats + RhythmConfig.BeatTolerance &&
                     showcaseBeat + RhythmConfig.NowWindowBeats <= lastNoteBeat)
-                { PendingTimeStop = new TimeStop(TimeStopKind.Large,showcaseBeat,showcase); return; }
+                { PendingTimeStop = CreateLargeStop(showcaseBeat,showcase); return; }
                 // Too late (or too near the song end) for this showcase: use a later bar.
                 skippedShowcase = showcaseBeat;
                 target = Math.Max(target,(Math.Floor(showcaseBeat / RhythmConfig.BeatsPerBar) + 1) * RhythmConfig.BeatsPerBar);
@@ -435,7 +445,7 @@ namespace Sakuya.Rhythm
                     note.Status = NoteStatus.Removed;
                     var trouble = troubles[note.TroubleId];
                     trouble.State = TroubleState.Removed;
-                    if (stop.Kind == TimeStopKind.Small && trouble.StartTime <= time)
+                    if (trouble.StartTime <= time)
                         trouble.SmallRemoval = stop;
                 }
             }

@@ -200,9 +200,12 @@ namespace Sakuya.Unity.Rhythm
             for (int i = 0; i < session.TimeStops.Count; i++)
             {
                 var stop = session.TimeStops[i];
-                if (stop.Tidy == null) continue;
-                collected += stop.Tidy.CollectedCount;
-                if (time >= stop.EndTime) resumed++;
+                if (stop.Tidy != null)
+                {
+                    collected += stop.Tidy.CollectedCount;
+                    if (time >= stop.EndTime) resumed++;
+                }
+                if (stop.Feast != null && time >= stop.Feast.ArrivalTime) resumed++;
             }
             while (tidyPlayed < collected) { effects.PlayOneShot(tap,RhythmUnityConfig.TapVolume); tidyPlayed++; }
             while (smallResumesPlayed < resumed) { effects.PlayOneShot(perfect,RhythmUnityConfig.PerfectVolume); smallResumesPlayed++; }
