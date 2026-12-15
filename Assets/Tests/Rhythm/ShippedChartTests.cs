@@ -54,6 +54,72 @@ namespace Sakuya.Rhythm.Tests
         }
 
         [Test]
+        public void First_night_small_tidy_and_large_finale_share_the_real_song_timeline()
+        {
+            var chart = JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),
+                "Assets/Rhythm/Charts/sakuya-theme-game.json")),new JsonSerializerOptions { IncludeFields = true })!;
+            var a = new RhythmSession(chart,42); var b = new RhythmSession(chart,42);
+            var inputs = a.Notes.Select(n => new PointerEvent(n.Id,PointerPhase.Down,n.X,n.Y,n.CloseTime))
+                .Concat(a.Notes.Where(n => n.Kind == NoteKind.Hold).Select(n =>
+                    new PointerEvent(n.Id,PointerPhase.Up,n.X,n.Y,n.CloseTime+n.HoldSeconds))).OrderBy(e => e.Time).ToArray();
+            double end = BeatMath.BeatToSeconds(chart,chart.lengthBeats);
+            a.Step(end,inputs);
+            foreach (var e in inputs) b.Step(e.Time,new[] { e });
+            b.Step(end,System.Array.Empty<PointerEvent>());
+            Assert.That(a.Failed,Is.False); Assert.That(a.Score,Is.EqualTo(b.Score));
+            Assert.That(a.TimeStops.Select(x => x.Kind),Is.EqualTo(b.TimeStops.Select(x => x.Kind)));
+            Assert.That(a.TimeStops.Any(x => x.Kind == TimeStopKind.Large),Is.True);
+            foreach (var stop in a.TimeStops.Where(x => x.Tidy != null))
+            {
+                Assert.That(stop.EndTime,Is.EqualTo(BeatMath.BeatToSeconds(chart,stop.TargetBeat+4)));
+                Assert.That(stop.Tidy!.CollectedCount,Is.EqualTo(4));
+                Assert.That(a.Knives.Any(k => k.CreatedTime >= stop.StartTime && k.CreatedTime < stop.EndTime),Is.False);
+                Assert.That(a.Notes.Any(n => n.Status != NoteStatus.Removed && n.CloseTime >= stop.StartTime &&
+                    n.CloseTime <= stop.RemovalEndTime && n.Kind == NoteKind.Tap),Is.False);
+                for (int i = 0; i < 4; i++) Assert.That(stop.Tidy.Position(i,stop.EndTime),Is.EqualTo(RhythmConfig.TidyTablePlaces[i]));
+            }
+        }
+
+        [Test]
+        public void Every_half_beat_charge_in_shipped_song_gets_a_stop_by_next_showcase_end()
+        {
+            var chart = JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),
+                "Assets/Rhythm/Charts/sakuya-theme-game.json")),new JsonSerializerOptions { IncludeFields = true })!;
+            double lastNoteBeat = chart.events.Where(e => e.kind == "dish" || e.kind == "cirno").Max(e => e.beat);
+            // Include the reported fractional-beat regression as well as the full half-beat sweep.
+            var chargeBeats = Enumerable.Range(0,(int)(chart.lengthBeats * 2) + 1).Select(i => i * 0.5)
+                .Concat(new[] {72.03});
+            foreach (double beat in chargeBeats)
+            {
+                var session = new RhythmSession(chart,42,1);
+                // Isolate a charge at any song time without altering the shipped chart's
+                // tempos, showcases or last-note cutoff, or causing unrelated misses.
+                foreach (var note in session.Notes) note.Status = NoteStatus.Hit;
+                var chargeNote = session.Notes.First(n => n.Kind == NoteKind.Tap);
+                chargeNote.Status = NoteStatus.Pending;
+                chargeNote.CloseTime = BeatMath.BeatToSeconds(chart,beat);
+                session.Step(chargeNote.CloseTime,new[] {new PointerEvent(chargeNote.Id,PointerPhase.Down,
+                    chargeNote.X,chargeNote.Y,chargeNote.CloseTime)});
+                Assert.That(session.ChargeEarnedCount,Is.EqualTo(1),$"Charge at beat {beat}");
+
+                double nextShowcase = chart.fevers.Where(f => f.beat > beat).Select(f => f.beat)
+                    .DefaultIfEmpty(double.PositiveInfinity).Min();
+                double deadline = System.Math.Min(lastNoteBeat,nextShowcase + RhythmConfig.FeverSectionBeats);
+                double earliestTarget = System.Math.Ceiling((beat + RhythmConfig.NowLeadBeats) /
+                    RhythmConfig.BeatsPerBar) * RhythmConfig.BeatsPerBar;
+                if (earliestTarget > lastNoteBeat && session.PendingTimeStop == null) continue;
+                if (session.PendingTimeStop == null)
+                {
+                    session.Step(BeatMath.BeatToSeconds(chart,deadline),System.Array.Empty<PointerEvent>());
+                    Assert.That(session.TimeStops,Is.Not.Empty,$"Unscheduled charge at beat {beat}");
+                    Assert.That(session.TimeStops[0].TargetBeat,Is.LessThanOrEqualTo(deadline),$"Charge at beat {beat}");
+                }
+                else
+                    Assert.That(session.PendingTimeStop.TargetBeat,Is.LessThanOrEqualTo(deadline),$"Charge at beat {beat}");
+            }
+        }
+
+        [Test]
         public void Short_accent_map_is_the_exact_requested_splice()
         {
             var original = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(),"docs/charts/sakuya-theme-accents.json"))).RootElement;

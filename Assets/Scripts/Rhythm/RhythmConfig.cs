@@ -3,8 +3,18 @@ namespace Sakuya.Rhythm
 {
     public static class RhythmConfig
     {
-        public const double NowWindowBeats = 2, NowLeadBeats = 2, BeatsPerBar = 4, SmallFrozenBeats = 4;
-        public const int SmallTimeStopMoodRecovery = 15, SmallMaxKnives = 8;
+        public const double NowWindowBeats = 2, NowLeadBeats = 2, BeatsPerBar = 4, SmallStopBeats = 4;
+        public const int SmallTimeStopMoodRecovery = 15, TidyScore = 150, TidyPlateCount = 4;
+        public const double TidyLeadBeats = 2, TidyLaunchSpacingBeats = 0.5, TidyLaunchBeats = 0.5;
+        public const double TidyAutoLeadBeats = 1, TidyAutoSpacingBeats = 0.25;
+        public const double TidyCatchSeconds = 0.1, TidyTravelSeconds = 0.15, TidyStayBeats = 4, TidyFadeSeconds = 0.2;
+        public const double RemovedPlateTravelSeconds = 0.3, RemovedPlateArc = 100;
+        public const double TidyDriftPixels = 8, TidyDriftBeats = 4, TidyLaunchArc = 90;
+        public const double TidyLeftFairyX = 330, TidyRightFairyX = 1600;
+        public static readonly System.Collections.Generic.IReadOnlyList<(double x, double y)> TidyAirPlaces =
+            System.Array.AsReadOnly(new[] { (430.0,430.0), (690.0,270.0), (1230.0,270.0), (1500.0,470.0) });
+        public static readonly System.Collections.Generic.IReadOnlyList<(double x, double y)> TidyTablePlaces =
+            System.Array.AsReadOnly(new[] { (690.0,800.0), (845.0,800.0), (1075.0,800.0), (1230.0,800.0) });
         public const int FinaleKnifeBonus = 100;
         public const int MaxKnives = 16, KnifeScore = 150, FinaleBonusMultiplier = 2;
         public const double KnifeOriginX = 960, KnifeOriginY = 540, KnifeThrowSeconds = 0.1;

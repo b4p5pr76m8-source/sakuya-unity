@@ -5,6 +5,7 @@ Shader "Sakuya/Rhythm/FrozenUI"
         [PerRendererData] _MainTex ("Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _FrozenTint ("Frozen tint", Color) = (0.72,0.84,1,1)
+        _Silhouette ("Colored silhouette", Range(0,1)) = 0
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -30,21 +31,23 @@ Shader "Sakuya/Rhythm/FrozenUI"
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; float4 local : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
+            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; float4 local : TEXCOORD1; float4 screen : TEXCOORD2; UNITY_VERTEX_OUTPUT_STEREO };
             sampler2D _MainTex;
             fixed4 _Color, _TextureSampleAdd, _FrozenTint;
             float4 _ClipRect;
-            float _RhythmFrozenStrength;
+            float _RhythmFrozenStrength, _RhythmFrozenRadius, _Silhouette;
+            float4 _RhythmFrozenCenter;
             v2f vert(appdata v)
             {
                 v2f o; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.local = v.vertex; o.vertex = UnityObjectToClipPos(v.vertex); o.uv = v.uv; o.color = v.color*_Color; return o;
+                o.local = v.vertex; o.vertex = UnityObjectToClipPos(v.vertex); o.screen = ComputeScreenPos(o.vertex); o.uv = v.uv; o.color = v.color*_Color; return o;
             }
             fixed4 frag(v2f i) : SV_Target
             {
                 fixed4 c = (tex2D(_MainTex,i.uv)+_TextureSampleAdd)*i.color;
+                c.rgb = lerp(c.rgb,i.color.rgb,_Silhouette);
                 float gray = dot(c.rgb,float3(0.299,0.587,0.114));
-                c.rgb = lerp(c.rgb,gray*_FrozenTint.rgb,saturate(_RhythmFrozenStrength));
+                c.rgb = lerp(c.rgb,gray*_FrozenTint.rgb,saturate(_RhythmFrozenStrength) * (1-_Silhouette) * step(distance(i.screen.xy/i.screen.w*_ScreenParams.xy,_RhythmFrozenCenter.xy),_RhythmFrozenRadius));
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a *= UnityGet2DClipping(i.local.xy,_ClipRect);
                 #endif

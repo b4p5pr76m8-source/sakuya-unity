@@ -48,14 +48,47 @@ namespace Sakuya.Rhythm.Tests
             Tap(s,Time(c,24));
             Assert.That(s.TimeStops.Single().Kind,Is.EqualTo(TimeStopKind.Large));
         }
-        [Test]
-        public void Right_earned_after_showcase_eligibility_waits_for_next_showcase()
+        [TestCase(16.03)]
+        [TestCase(17)]
+        [TestCase(22)]
+        [TestCase(16 - RhythmConfig.BeatTolerance / 2)]
+        [TestCase(22 + RhythmConfig.BeatTolerance / 2)]
+        public void Right_earned_with_enough_lead_schedules_current_showcase(double chargeBeat)
         {
-            var c = Chart(); c.events[5].beat = 17;
+            var c = Chart(); c.events[5].beat = chargeBeat;
             c.fevers = new[] { new FeverSection { beat = 24 },new FeverSection { beat = 56 } };
             var s = new RhythmSession(c,42); Fill(s);
-            Advance(s,Time(c,27)); Assert.That(s.TimeStopCount,Is.Zero);
-            Advance(s,Time(c,48)); Assert.That(s.PendingTimeStop!.TargetBeat,Is.EqualTo(56));
+            Assert.That(s.PendingTimeStop!.Kind,Is.EqualTo(TimeStopKind.Large));
+            Assert.That(s.PendingTimeStop.TargetBeat,Is.EqualTo(24));
+            Tap(s,Time(c,24));
+            Assert.That(s.TimeStops.Single().Kind,Is.EqualTo(TimeStopKind.Large));
+            Assert.That(s.TimeStops.Single().StartBeat,Is.EqualTo(24).Within(Epsilon));
+        }
+        [TestCase(23)]
+        [TestCase(22 + RhythmConfig.BeatTolerance * 2)]
+        public void Right_earned_too_late_skips_showcase_and_starts_small_on_later_bar(double chargeBeat)
+        {
+            var c = Chart(); c.events[5].beat = chargeBeat;
+            c.fevers = new[] { new FeverSection { beat = 24 },new FeverSection { beat = 56 } };
+            var s = new RhythmSession(c,42); Fill(s);
+            Assert.That(s.PendingTimeStop!.Kind,Is.EqualTo(TimeStopKind.Small));
+            Assert.That(s.PendingTimeStop.TargetBeat,Is.EqualTo(28));
+            Advance(s,Time(c,24)); Assert.That(s.TimeStops,Is.Empty);
+            Tap(s,Time(c,28));
+            Assert.That(s.TimeStops.Single().Kind,Is.EqualTo(TimeStopKind.Small));
+            Assert.That(s.TimeStops.Single().StartBeat,Is.EqualTo(28).Within(Epsilon));
+        }
+        [Test]
+        public void Showcase_too_near_last_note_falls_back_to_small_after_showcase()
+        {
+            var c = Chart(); c.events[5].beat = 20; c.events[6].beat = 28;
+            c.fevers = new[] { new FeverSection { beat = 27 } };
+            var s = new RhythmSession(c,42); Fill(s);
+            Assert.That(s.PendingTimeStop!.Kind,Is.EqualTo(TimeStopKind.Small));
+            Assert.That(s.PendingTimeStop.TargetBeat,Is.EqualTo(28));
+            Advance(s,Time(c,27)); Assert.That(s.TimeStops,Is.Empty);
+            Tap(s,Time(c,28));
+            Assert.That(s.TimeStops.Single().Kind,Is.EqualTo(TimeStopKind.Small));
         }
         [TestCase(-0.24,0,0)] [TestCase(0.7,1920,1080)] [TestCase(0,700,420)]
         public void Anywhere_in_window_starts_immediately_and_consumes_down(double delta, double x, double y)
@@ -80,7 +113,7 @@ namespace Sakuya.Rhythm.Tests
         [Test]
         public void Removal_is_inclusive_actual_start_to_end_plus_six_and_keeps_finished_and_active_hold()
         {
-            var c = Chart(Item(7.4,"cirno"),Item(8),Item(13,"cirno"),Item(19),Item(19.1),Item(7.6));
+            var c = Chart(Item(7.4,"cirno"),Item(8),Item(13,"cirno"),Item(18),Item(18.1),Item(7.6));
             var s = new RhythmSession(c,42); Fill(s);
             Hit(s,s.Notes[6]); // Hold already in progress when the window opens.
             Hit(s,s.Notes[11],-0.1); // Judged just before window, stays judged.
@@ -90,9 +123,9 @@ namespace Sakuya.Rhythm.Tests
             foreach (var n in s.Notes.Skip(7).Take(3)) Assert.That(n.Status,Is.EqualTo(NoteStatus.Removed));
             Assert.That(s.Notes[10].Status,Is.EqualTo(NoteStatus.Pending));
             Advance(s,Time(c,10)); Assert.That(s.Notes[6].Status,Is.EqualTo(NoteStatus.Hit));
-            Hit(s,s.Notes[10]); Assert.That(s.Notes[10].CloseTime,Is.EqualTo(Time(c,19.1)));
+            Hit(s,s.Notes[10]); Assert.That(s.Notes[10].CloseTime,Is.EqualTo(Time(c,18.1)));
         }
-        [TestCase(false,4,15,8)] [TestCase(true,8,30,16)]
+        [TestCase(false,4,15,0)] [TestCase(true,8,30,16)]
         public void Length_recovery_and_knife_cap_follow_kind_and_actual_start(bool large, int beats, int recovery, int cap)
         {
             var c = Chart(Item(7)); if (large) c.fevers = new[] { new FeverSection { beat = 24 } };
@@ -100,13 +133,14 @@ namespace Sakuya.Rhythm.Tests
             double start = Time(c,large ? 24 : 8)+0.1; Tap(s,start);
             var stop = s.TimeStops.Single(); int before = s.Mood;
             Assert.That(before,Is.EqualTo(95));
-            Assert.That(stop.CutInEndTime-start,Is.EqualTo(0.5).Within(Epsilon));
-            Assert.That(stop.EndTime-start,Is.EqualTo((beats+1)*0.5).Within(Epsilon));
+            Assert.That(stop.CutInEndTime-start,Is.EqualTo(large ? 0.5 : 0).Within(Epsilon));
+            Assert.That(stop.EndTime,Is.EqualTo(large ? start+(beats+1)*0.5 : Time(c,12)).Within(Epsilon));
             s.Step(stop.EndTime-0.01,Enumerable.Range(0,30).Select(i => new PointerEvent(i,PointerPhase.Down,30,40,stop.CutInEndTime+0.01+i*0.005)).ToArray());
             Assert.That(s.Knives.Count,Is.EqualTo(cap)); Assert.That(s.Mood,Is.EqualTo(before));
             Advance(s,stop.EndTime+0.001);
             Assert.That(s.LastRecoveryAmount,Is.EqualTo(recovery)); Assert.That(s.Mood,Is.EqualTo(100));
-            Assert.That(s.KnifeReleases.Single().Count,Is.EqualTo(cap));
+            if (large) Assert.That(s.KnifeReleases.Single().Count,Is.EqualTo(cap));
+            else { Assert.That(s.KnifeReleases,Is.Empty); Assert.That(stop.Tidy!.CollectedCount,Is.EqualTo(4)); }
             Assert.That(s.MoodRecoveryCount,Is.EqualTo(1));
         }
         [Test]
@@ -170,7 +204,7 @@ namespace Sakuya.Rhythm.Tests
             var c = Chart();
             c.events = Enumerable.Range(1,20).Select(i => Item(i))
                 .Concat(Enumerable.Range(70,6).Select(i => Item(i))).Concat(new[] { Item(90) }).ToArray();
-            if (large) c.fevers = new[] { new FeverSection { beat = 44 } };
+            if (large) c.fevers = new[] { new FeverSection { beat = 40 } };
             var s = new RhythmSession(c,42);
             Advance(s,Time(c,14.6));
             Assert.That(s.Mood,Is.EqualTo(30)); Assert.That(s.PinchEntryCount,Is.EqualTo(1));
@@ -181,19 +215,21 @@ namespace Sakuya.Rhythm.Tests
             Assert.That(s.PinchEntryCount,Is.EqualTo(2));
         }
         [Test]
-        public void Automatic_small_throws_each_frozen_beat_and_late_frame_uses_actual_schedule()
+        public void Automatic_small_tidy_uses_four_quarter_beats_and_late_frame_uses_actual_schedule()
         {
             var c = Chart(); var s = new RhythmSession(c,42); Fill(s);
             Advance(s,Time(c,20));
             Assert.That(s.TimeStops.Single().StartBeat,Is.EqualTo(10).Within(Epsilon));
-            Assert.That(s.Knives.Count,Is.EqualTo(4)); Assert.That(s.Knives.All(k => k.Automatic),Is.True);
-            Assert.That(s.Knives.Select(k => k.CreatedTime),Is.EqualTo(Enumerable.Range(11,4).Select(b => Time(c,b))));
-            Assert.That(s.KnifeReleases.Single().IsFinale,Is.False); Assert.That(s.FinaleBonus,Is.Zero);
+            Assert.That(s.Knives,Is.Empty);
+            var tidy = s.TimeStops.Single().Tidy!;
+            Assert.That(tidy.Plates.All(p => p.Automatic),Is.True);
+            Assert.That(tidy.Plates.Select(p => p.CollectedTime),Is.EqualTo(Enumerable.Range(0,4).Select(i => Time(c,11+i*0.25))));
+            Assert.That(s.KnifeReleases,Is.Empty); Assert.That(s.FinaleBonus,Is.Zero);
         }
         [Test]
         public void Mixed_small_and_large_stops_are_identical_for_batched_and_incremental_inputs()
         {
-            var c = Chart(Enumerable.Range(50,6).Select(b => Item(b)).ToArray());
+            var c = Chart(Enumerable.Range(54,6).Select(b => Item(b)).ToArray());
             c.fevers = new[] { new FeverSection { beat = 80 } };
             c.tempos = new[] { new TempoPoint { beat = 0,bpm = 120 },new TempoPoint { beat = 12,bpm = 180 },new TempoPoint { beat = 82,bpm = 90 } };
             var batch = new RhythmSession(c,42); var live = new RhythmSession(c,42);

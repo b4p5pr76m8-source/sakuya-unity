@@ -11,6 +11,23 @@ namespace Sakuya.Rhythm
         public string Kind = "";
         public double StartTime, CloseTime, BeatSeconds, TargetX, TargetY;
         public TroubleState State;
+        public TimeStop? SmallRemoval { get; internal set; }
+        public (double x,double y) RemovedPlateAt(double songTime)
+        {
+            var stop = SmallRemoval;
+            if (stop == null) return PlateAt(songTime);
+            var from = PlateAt(stop.StartTime);
+            var nearest = RhythmConfig.TidyTablePlaces[0];
+            double distance = double.PositiveInfinity;
+            for (int i = 0; i < RhythmConfig.TidyTablePlaces.Count; i++)
+            {
+                var p = RhythmConfig.TidyTablePlaces[i];
+                double dx = p.x-from.x, dy = p.y-from.y;
+                double d = dx*dx+dy*dy;
+                if (d < distance) { distance = d; nearest = p; }
+            }
+            return Motion.Arc(from,nearest,(songTime-stop.EndTime)/RhythmConfig.RemovedPlateTravelSeconds,RhythmConfig.RemovedPlateArc);
+        }
         internal double StumbleTime, HoldEndTime, FrostEndTime;
         internal bool IsHolding;
 

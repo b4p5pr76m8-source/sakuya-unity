@@ -6,6 +6,9 @@ namespace Sakuya.Unity.Rhythm
 {
     internal sealed class PocketWatchView
     {
+        private readonly RectTransform root;
+        private readonly CanvasGroup opacity;
+        private readonly RawImage body, gloss;
         private readonly PocketWatchPresentation motion = new PocketWatchPresentation();
         private readonly RawImage glow, burstGlow;
         private readonly WatchRaysGraphic rays;
@@ -14,6 +17,9 @@ namespace Sakuya.Unity.Rhythm
         private readonly WatchHandsGraphic hands;
         public PocketWatchView(Transform root,RhythmArt art)
         {
+            this.root = RhythmVisualUi.Layer(root,"PocketWatch");
+            opacity = this.root.gameObject.AddComponent<CanvasGroup>(); opacity.blocksRaycasts = false;
+            root = this.root;
             glow = RhythmVisualUi.RawRect(root,"WatchGlow",art.HudWatchGlow,RhythmUnityConfig.HudWatchArt);
             glow.rectTransform.pivot = RhythmUnityConfig.WatchArtPivot;
             glow.rectTransform.anchoredPosition = new Vector2(RhythmUnityConfig.HudWatchCenter.x,-RhythmUnityConfig.HudWatchCenter.y);
@@ -21,13 +27,30 @@ namespace Sakuya.Unity.Rhythm
             burstGlow.rectTransform.pivot = RhythmUnityConfig.WatchArtPivot;
             burstGlow.rectTransform.anchoredPosition = glow.rectTransform.anchoredPosition;
             rays = RhythmMenuUi.Graphic<WatchRaysGraphic>(root,"WatchRays",RhythmUnityConfig.HudWatchRays);
-            RhythmVisualUi.RawRect(root,"WatchBody",art.HudWatchBody,RhythmUnityConfig.HudWatchArt);
+            body = RhythmVisualUi.RawRect(root,"WatchBody",art.HudWatchBody,RhythmUnityConfig.HudWatchArt);
             water = RhythmMenuUi.Graphic<WatchWaterGraphic>(root,"WatchLight",RhythmUnityConfig.HudWatchDial);
             ticks = RhythmMenuUi.Graphic<WatchTicksGraphic>(root,"WatchTicks",RhythmUnityConfig.HudWatchDial);
             hands = RhythmMenuUi.Graphic<WatchHandsGraphic>(root,"WatchHands",RhythmUnityConfig.HudWatchDial);
-            RhythmVisualUi.RawRect(root,"WatchGloss",art.HudWatchGloss,RhythmUnityConfig.HudWatchArt);
+            gloss = RhythmVisualUi.RawRect(root,"WatchGloss",art.HudWatchGloss,RhythmUnityConfig.HudWatchArt);
         }
-        public void Reset() => motion.Reset();
+        public void Reset() { motion.Reset(); opacity.alpha = 1; root.gameObject.SetActive(true); root.localScale = Vector3.one; root.anchoredPosition = Vector2.zero; }
+        public void SetFlight(Vector2 center,float scale,bool flying)
+        {
+            root.localScale = Vector3.one*scale;
+            root.anchoredPosition = new Vector2(center.x,-center.y)-
+                new Vector2(RhythmUnityConfig.HudWatchCenter.x,-RhythmUnityConfig.HudWatchCenter.y)*scale;
+            CropChain(body,flying); CropChain(gloss,flying);
+        }
+        public void Alpha(float alpha) => opacity.alpha = alpha;
+        public void Visible(bool visible) => root.gameObject.SetActive(visible);
+        private static void CropChain(RawImage image,bool cropped)
+        {
+            var rect = RhythmUnityConfig.HudWatchArt;
+            float removed = cropped ? RhythmUnityConfig.HudWatchCenter.y-RhythmUnityConfig.WatchChainCutAbove-rect.y : 0;
+            image.rectTransform.anchoredPosition = new Vector2(rect.x,-rect.y-removed);
+            image.rectTransform.sizeDelta = new Vector2(rect.width,rect.height-removed);
+            image.uvRect = new Rect(0,0,1,1-removed/rect.height);
+        }
         public void Present(RhythmSession session,double beat,double time)
         {
             var frame = motion.Sample(time,beat,session.HasTimeStopRight,session.ChargeStreak,session.ChargeCombo,
@@ -84,12 +107,18 @@ namespace Sakuya.Unity.Rhythm
     }
     public sealed class WatchRaysGraphic : MaskableGraphic
     {
+        private bool burst;
+        internal void ConfigureBurst() { burst = true; SetVerticesDirty(); }
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear(); var center = rectTransform.rect.center;
-            for (int i = 0; i < RhythmUnityConfig.WatchTicks; i++)
-                WatchMesh.Line(vh,center,WatchMesh.Direction(i*360f/RhythmUnityConfig.WatchTicks+RhythmUnityConfig.WatchRayOffset),
-                    RhythmUnityConfig.WatchRayInner,i%2 == 0 ? RhythmUnityConfig.WatchRayMajor : RhythmUnityConfig.WatchRayMinor,RhythmUnityConfig.WatchRayWidth,Color.white);
+            int count = burst ? RhythmUnityConfig.StopBurstRayCount : RhythmUnityConfig.WatchTicks;
+            for (int i = 0; i < count; i++)
+                WatchMesh.Line(vh,center,WatchMesh.Direction(i*360f/count+(burst ? RhythmUnityConfig.StopBurstRayAngle : RhythmUnityConfig.WatchRayOffset)),
+                    burst ? RhythmUnityConfig.StopBurstRayInner : RhythmUnityConfig.WatchRayInner,
+                    burst ? (i%2 == 0 ? RhythmUnityConfig.StopBurstRayMajor : RhythmUnityConfig.StopBurstRayMinor) :
+                    (i%2 == 0 ? RhythmUnityConfig.WatchRayMajor : RhythmUnityConfig.WatchRayMinor),
+                    burst ? RhythmUnityConfig.StopBurstRayWidth : RhythmUnityConfig.WatchRayWidth,Color.white);
         }
         // The static white mesh is tinted without invalidating its vertices.
         internal void Tint(Color tint) => canvasRenderer.SetColor(tint);

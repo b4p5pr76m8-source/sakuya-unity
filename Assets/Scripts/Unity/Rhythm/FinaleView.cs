@@ -39,7 +39,7 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Present(RhythmSession session, double time, RhythmScreenSpace space)
         {
-            throwing.gameObject.SetActive(session.IsFrozen(time) && !session.IsCutIn(time));
+            throwing.gameObject.SetActive(session.ActiveFeverAt(time)?.Kind == TimeStopKind.Large && !session.IsCutIn(time));
             while (knives.Count < session.Knives.Count)
             {
                 var image = RhythmVisualUi.Raw(layer,"FinaleKnife" + knives.Count,art.KnifeFly);

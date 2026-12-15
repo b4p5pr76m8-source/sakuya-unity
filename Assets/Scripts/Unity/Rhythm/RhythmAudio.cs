@@ -14,7 +14,7 @@ namespace Sakuya.Unity.Rhythm
         private AudioClip tick = null!, tap = null!, perfect = null!, click = null!, chargeClick = null!;
         private AudioClip finaleWhoosh = null!;
         private AudioClip knifeImpact = null!;
-        private int releasesPlayed;
+        private int releasesPlayed, tidyPlayed, smallResumesPlayed;
         private readonly System.Collections.Generic.HashSet<int> impactsPlayed = new System.Collections.Generic.HashSet<int>();
         private AudioSource[] metronome = Array.Empty<AudioSource>();
         private double metronomeStart;
@@ -163,7 +163,7 @@ namespace Sakuya.Unity.Rhythm
         }
         public double Play()
         {
-            releasesPlayed = 0; impactsPlayed.Clear();
+            releasesPlayed = tidyPlayed = smallResumesPlayed = 0; impactsPlayed.Clear();
             music.Stop(); effects.Stop(); lastTick = int.MinValue; lastCharge = 0;
             music.volume = 1; lowPass.cutoffFrequency = RhythmUnityConfig.NormalCutoff;
             scheduled = UnityEngine.AudioSettings.dspTime + RhythmUnityConfig.ScheduleLead;
@@ -196,6 +196,16 @@ namespace Sakuya.Unity.Rhythm
                 if (time < knife.ImpactTime || !impactsPlayed.Add(i)) continue;
                 if (time < knife.ReleaseTime) effects.PlayOneShot(knifeImpact,RhythmUnityConfig.KnifeImpactVolume);
             }
+            int collected = 0, resumed = 0;
+            for (int i = 0; i < session.TimeStops.Count; i++)
+            {
+                var stop = session.TimeStops[i];
+                if (stop.Tidy == null) continue;
+                collected += stop.Tidy.CollectedCount;
+                if (time >= stop.EndTime) resumed++;
+            }
+            while (tidyPlayed < collected) { effects.PlayOneShot(tap,RhythmUnityConfig.TapVolume); tidyPlayed++; }
+            while (smallResumesPlayed < resumed) { effects.PlayOneShot(perfect,RhythmUnityConfig.PerfectVolume); smallResumesPlayed++; }
             bool frozen = session.IsFrozen(time);
             lowPass.cutoffFrequency = frozen ? RhythmUnityConfig.FrozenCutoff : RhythmUnityConfig.NormalCutoff;
             if (session.IsCutIn(time))
@@ -219,7 +229,7 @@ namespace Sakuya.Unity.Rhythm
                 if (e.Result == Judgement.Perfect) effects.PlayOneShot(perfect,RhythmUnityConfig.PerfectVolume);
             }
         }
-        public void Stop() { metronomePlaying = false; foreach (var source in metronome) source.Stop(); music.Stop(); effects.Stop(); }
+        public void Stop() { lowPass.cutoffFrequency = RhythmUnityConfig.NormalCutoff; music.volume = 1; metronomePlaying = false; foreach (var source in metronome) source.Stop(); music.Stop(); effects.Stop(); }
         private void OnDestroy()
         { if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
     }

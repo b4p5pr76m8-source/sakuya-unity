@@ -105,7 +105,7 @@ namespace Sakuya.Unity.Rhythm
                 { serving = item; latestArrival = arrival; }
             }
             // The center delivery uses only the flying dish to keep Remilia's face clear.
-            bool showServe = serving != null && serving.Destination.x != RhythmUnityConfig.RemiliaHandsPosition.x;
+            bool showServe = !SmallServing(session,songTime) && serving != null && serving.Destination.x != RhythmUnityConfig.RemiliaHandsPosition.x;
             serve.gameObject.SetActive(showServe);
             if (showServe && serving != null)
             {
@@ -146,7 +146,7 @@ namespace Sakuya.Unity.Rhythm
                 if (troubleTime < t.StartTime) continue;
                 if (!items.TryGetValue(t.Id,out var item))
                 {
-                    if (t.State == TroubleState.Removed) continue;
+                    if (t.State == TroubleState.Removed && t.SmallRemoval == null) continue;
                     item = Create(t,chart);
                 }
                 bool removed = t.State == TroubleState.Removed;
@@ -156,9 +156,45 @@ namespace Sakuya.Unity.Rhythm
                 double tail = t.Kind == "dish" && t.State == TroubleState.Resolved ?
                     RhythmUnityConfig.PlateDeliverySeconds + t.BeatSeconds*RhythmUnityConfig.PlateStayBeats + RhythmUnityConfig.PlateFadeSeconds : RhythmUnityConfig.TroubleTail;
                 visible &= double.IsNaN(item.End) || elapsed < tail;
+                if (t.Kind == "dish" && t.SmallRemoval != null)
+                {
+                    PresentSmallRemoved(item,songTime);
+                    continue;
+                }
                 if (t.Kind == "dish") PresentDish(item,troubleTime,troubleBeat,elapsed,visible);
                 else PresentCirno(item,troubleTime,elapsed,visible,removed);
             }
+        }
+        private static bool SmallServing(RhythmSession session,double time)
+        {
+            for (int i = 0; i < session.TimeStops.Count; i++)
+            {
+                var stop = session.TimeStops[i];
+                if (stop.Tidy != null && time >= stop.EndTime && time < stop.Tidy.FairyEndTime) return true;
+            }
+            return false;
+        }
+        private void PresentSmallRemoved(Item item,double time)
+        {
+            var t = item.Trouble; var stop = t.SmallRemoval!;
+            if (time < stop.EndTime)
+            {
+                PresentDish(item,stop.StartTime,stop.StartBeat,0,true);
+                return;
+            }
+            double elapsed = time-stop.EndTime;
+            var p = t.RemovedPlateAt(time);
+            var plate = item.Plate!; var fairy = item.Fairy!;
+            plate.gameObject.SetActive(elapsed < RhythmConfig.RemovedPlateTravelSeconds);
+            RhythmVisualUi.Place(plate,FoodTexture(item.Food,false),(float)p.x,(float)p.y,RhythmUnityConfig.PlateSize,
+                1-(float)Motion.Clamp(elapsed/RhythmConfig.RemovedPlateTravelSeconds));
+            double retreat = Motion.Clamp(elapsed/RhythmUnityConfig.FairyRetreatSeconds);
+            fairy.gameObject.SetActive(retreat < 1);
+            double direction = t.FacesRight ? 1 : -1;
+            double x = t.FairyAt(stop.StartTime).x-direction*RhythmUnityConfig.FairyRetreatDistance*retreat;
+            RhythmVisualUi.Feet(fairy,art.FairyWalk1,(float)x,RhythmUnityConfig.FeetY,RhythmUnityConfig.FairyHeight,!t.FacesRight);
+            fairy.rectTransform.localRotation = Quaternion.identity;
+            RhythmVisualUi.Alpha(fairy,(float)(1-retreat));
         }
         private void PresentDish(Item item, double world, double beat, double elapsed, bool visible)
         {

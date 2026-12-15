@@ -73,6 +73,9 @@ namespace Sakuya.Unity.Rhythm
         public void Present(RhythmSession session,double beat = 0,double songTime = 0,RemiliaSeatPose seat = RemiliaSeatPose.Normal)
         {
             watch.Present(session,beat,songTime);
+            var pending = session.PendingTimeStop;
+            bool flying = pending != null && beat >= pending.TargetBeat-RhythmConfig.HalfBeat;
+            watch.Visible(!flying);
             ready.gameObject.SetActive(session.HasTimeStopRight && songTime >= session.LastChargeTime &&
                 songTime-session.LastChargeTime < RhythmUnityConfig.ChargeMessageSeconds);
             pinchSpeech.gameObject.SetActive(songTime >= session.LastPinchTime && songTime-session.LastPinchTime < RhythmUnityConfig.PinchSpeechSeconds);

@@ -13,14 +13,19 @@ namespace Sakuya.Unity.Rhythm
         private readonly CanvasGroup overlay, cutin;
         private readonly RectTransform portrait, band;
         private readonly RectTransform nowPrompt = null!;
+        private readonly PocketWatchView flyingWatch = null!;
+        private readonly RawImage[] trail = new RawImage[RhythmUnityConfig.FlyingTrailCount];
+        private readonly RectTransform stage;
+        private readonly WatchRaysGraphic burstRays = null!;
+        private readonly RhythmDisc burstFlash = null!;
         private readonly ChartData chart;
         private readonly RhythmDisc ripple;
         private int previousCount;
-        private double start, lastTime;
+        private double start;
         private float strength;
         public FeverView(Transform roomRoot, RhythmArt art, ChartData chart)
         {
-            this.chart = chart;
+            this.chart = chart; stage = (RectTransform)roomRoot;
             RoomMaterial = new Material(art.FrozenShader);
             RoomMaterial.SetColor("_FrozenTint",RhythmUnityConfig.FrozenTint);
             var layer = RhythmVisualUi.Layer(roomRoot,"FrozenWorld");
@@ -41,7 +46,7 @@ namespace Sakuya.Unity.Rhythm
         }
         private static float Next(ref uint seed) { seed = unchecked(seed*1664525u+1013904223u); return (seed >> 8)/(float)16777216; }
         // Cut-in is created after HUD, independently of the frozen-world layer.
-        public FeverView(Transform roomRoot, Transform cutinRoot, RhythmUiFactory ui, RhythmText text, RhythmArt art, ChartData chart)
+        public FeverView(Transform roomRoot, Transform cutinRoot, RhythmUiFactory ui, RhythmMenuUi menuUi, RhythmText text, RhythmArt art, ChartData chart)
             : this(roomRoot,art,chart)
         {
             var layer = RhythmVisualUi.Layer(cutinRoot,"FeverCutin");
@@ -55,15 +60,22 @@ namespace Sakuya.Unity.Rhythm
             var label = ui.Text(layer,"TimeStop",RhythmUnityConfig.CutinTextRect,text.Get("timeStop"),RhythmUnityConfig.CutinTitleSize,RhythmUnityConfig.White);
             label.outlineWidth = RhythmUnityConfig.JudgeOutline; label.outlineColor = RhythmUnityConfig.Ink;
             cutin.alpha = 0;
-            nowPrompt = RhythmUiFactory.Rect(cutinRoot,"NowPrompt",RhythmUnityConfig.NowPromptRect);
-            nowPrompt.pivot = RhythmUnityConfig.Center;
-            nowPrompt.anchoredPosition = RhythmUnityConfig.NowPromptCenter;
-            var group = nowPrompt.gameObject.AddComponent<CanvasGroup>(); group.blocksRaycasts = false;
-            var watch = RhythmVisualUi.RawRect(nowPrompt,"Watch",art.HowToWatch,RhythmUnityConfig.NowWatchRect);
-            watch.raycastTarget = false;
-            var now = ui.Text(nowPrompt,"Now",RhythmUnityConfig.NowTextRect,text.Get("timeStopNow"),RhythmUnityConfig.CutinTitleSize,RhythmUnityConfig.Gold);
-            now.outlineWidth = RhythmUnityConfig.JudgeOutline; now.outlineColor = RhythmUnityConfig.Ink;
+            for (int i = 0; i < trail.Length; i++)
+            {
+                trail[i] = RhythmVisualUi.Raw(cutinRoot,"WatchTrail"+i,art.HudWatchGlow);
+                trail[i].color = RhythmUnityConfig.WatchGlowColor;
+            }
+            float burstSize = RhythmUnityConfig.StopBurstRayMajor*2;
+            var center = RhythmUnityConfig.FlyingWatchCenter;
+            burstRays = RhythmMenuUi.Graphic<WatchRaysGraphic>(cutinRoot,"StopBurstRays",
+                new Rect(center.x-burstSize/2,center.y-burstSize/2,burstSize,burstSize));
+            burstRays.ConfigureBurst();
+            burstFlash = RhythmVisualUi.Disc(cutinRoot,"StopBurstFlash",center,RhythmUnityConfig.StopBurstFlashRadius,Color.white);
+            flyingWatch = new PocketWatchView(cutinRoot,art);
+            nowPrompt = menuUi.Heading(cutinRoot,"Now",RhythmUnityConfig.NowTextRect,text.Get("timeStopNow"),
+                RhythmUnityConfig.NowTextSize,RhythmUnityConfig.NowGoldStroke,RhythmUnityConfig.NowRedStroke,0,clampDilate: true);
             nowPrompt.gameObject.SetActive(false);
+            flyingWatch.Visible(false);
         }
         public void PlaceOverlayBefore(Transform notes)
         {
@@ -73,22 +85,64 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Clear()
         {
-            strength = 0; previousCount = 0; lastTime = 0; start = double.NegativeInfinity;
+            strength = 0; previousCount = 0; start = double.NegativeInfinity;
             Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); overlay.alpha = 0;
             if (cutin != null) cutin.alpha = 0;
+            if (burstRays != null) burstRays.gameObject.SetActive(false);
+            if (burstFlash != null) burstFlash.gameObject.SetActive(false);
             if (nowPrompt != null) nowPrompt.gameObject.SetActive(false);
+            if (flyingWatch != null) { flyingWatch.Reset(); flyingWatch.Visible(false); }
+            foreach (var image in trail) if (image != null) image.gameObject.SetActive(false);
         }
         public void Present(RhythmSession session, double time)
         {
+            double currentBeat = BeatMath.SecondsToBeat(chart,time);
+            var pending = session.PendingTimeStop;
+            bool flying = pending != null && currentBeat >= pending.TargetBeat-RhythmConfig.HalfBeat;
             nowPrompt.gameObject.SetActive(session.IsNowWindow(time));
-            float pulse = (float)Motion.Pulse(BeatMath.SecondsToBeat(chart,time) % 1);
-            nowPrompt.localScale = Vector3.one * (1 + pulse * RhythmUnityConfig.NowPulseScale);
             if (session.TimeStopCount != previousCount) start = session.LastTimeStopTime;
             previousCount = session.TimeStopCount;
-            float delta = (float)Math.Max(0,time-lastTime); lastTime = time;
-            strength = Mathf.MoveTowards(strength,session.IsFrozen(time) || session.IsCutIn(time) ? 1 : 0,delta/RhythmUnityConfig.FrozenFadeSeconds);
-            Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,Mathf.SmoothStep(0,1,strength));
-            overlay.alpha = Mathf.SmoothStep(0,1,strength);
+            bool burst = time >= start && time-start < RhythmUnityConfig.WatchBurstSeconds;
+            float burstAlpha = burst ? 1-Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.WatchBurstSeconds) : 0;
+            burstRays.gameObject.SetActive(burst); burstFlash.gameObject.SetActive(burst);
+            var rayColor = RhythmUnityConfig.WatchRayColor; rayColor.a = burstAlpha;
+            burstRays.Tint(rayColor);
+            RhythmVisualUi.Alpha(burstFlash,burstAlpha*RhythmUnityConfig.StopBurstFlashAlpha);
+            flyingWatch.Alpha(flying ? 1 : burstAlpha);
+            flyingWatch.Present(session,currentBeat,time);
+            flyingWatch.Visible(flying || burst);
+            if (flying || burst)
+            {
+                float progress = flying ? Mathf.Clamp01((float)((currentBeat-pending!.TargetBeat+RhythmConfig.HalfBeat)/RhythmConfig.HalfBeat)) : 1;
+                var c = Flight(progress);
+                float scale = Mathf.Lerp(1,RhythmUnityConfig.FlyingWatchScale,progress);
+                if (flying) scale *= 1+(float)Motion.Pulse(currentBeat%1)*RhythmUnityConfig.NowPulseScale*progress;
+                flyingWatch.SetFlight(c,scale,true);
+            }
+            for (int i = 0; i < trail.Length; i++)
+            {
+                var image = trail[i]; image.gameObject.SetActive(flying || burst);
+                if (!flying && !burst) continue;
+                float p = (i+1f)/(trail.Length+1);
+                var c = flying ? Flight(p*Mathf.Clamp01((float)((currentBeat-pending!.TargetBeat+RhythmConfig.HalfBeat)/RhythmConfig.HalfBeat))) : RhythmUnityConfig.FlyingWatchCenter;
+                float alpha = flying ? p*RhythmUnityConfig.FlyingTrailAlpha : 1-Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.WatchBurstSeconds);
+                float size = RhythmUnityConfig.HudWatchArt.width*(burst ? RhythmUnityConfig.WatchBurstScale : p);
+                RhythmVisualUi.Place(image,(Texture)image.texture,c.x,c.y,size,burst ? alpha/trail.Length : alpha);
+                image.rectTransform.pivot = RhythmUnityConfig.WatchArtPivot;
+            }
+            var active = session.ActiveFeverAt(time);
+            var latest = session.TimeStops.Count > 0 ? session.TimeStops[session.TimeStops.Count-1] : null;
+            strength = active != null ? 1 : latest == null ? 0 :
+                1-Mathf.Clamp01((float)(time-latest.EndTime)/RhythmUnityConfig.FrozenReturnSeconds);
+            float spread = Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.FrozenSpreadSeconds);
+            Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,strength);
+            // Screen pixels preserve circles on both the extended phone and tablet viewport.
+            var center = RectTransformUtility.WorldToScreenPoint(null,stage.TransformPoint(
+                new Vector3(RhythmUnityConfig.FlyingWatchCenter.x,-RhythmUnityConfig.FlyingWatchCenter.y,0)));
+            Shader.SetGlobalVector(RhythmUnityConfig.FrozenCenter,new Vector4(center.x,center.y,0,0));
+            float farX = Mathf.Max(center.x,Screen.width-center.x), farY = Mathf.Max(center.y,Screen.height-center.y);
+            Shader.SetGlobalFloat(RhythmUnityConfig.FrozenRadius,spread*Mathf.Sqrt(farX*farX+farY*farY));
+            overlay.alpha = FrozenAmount;
             float elapsed = (float)(time-start);
             float beat = (float)(session.CutInEndTime-session.LastTimeStopTime);
             cutin.alpha = session.IsCutIn(time) ? 1 : 0;
@@ -101,8 +155,14 @@ namespace Sakuya.Unity.Rhythm
             float wave = Mathf.Clamp01(elapsed/RhythmUnityConfig.RippleSeconds);
             float radius = Mathf.Lerp((float)RhythmConfig.WatchTargetRadius,RhythmUnityConfig.RippleRadius,wave);
             ripple.rectTransform.sizeDelta = Vector2.one*radius*2;
-            ripple.rectTransform.anchoredPosition = new Vector2((float)RhythmConfig.WatchX-radius,-(float)RhythmConfig.WatchY+radius);
+            ripple.rectTransform.anchoredPosition = new Vector2(RhythmUnityConfig.FlyingWatchCenter.x-radius,-RhythmUnityConfig.FlyingWatchCenter.y+radius);
             RhythmVisualUi.Alpha(ripple,1-wave);
+        }
+        private static Vector2 Flight(float progress)
+        {
+            var a = RhythmUnityConfig.HudWatchCenter; var b = RhythmUnityConfig.FlyingWatchCenter;
+            var p = Motion.Arc((a.x,a.y),(b.x,b.y),progress,RhythmUnityConfig.WatchTravelArc);
+            return new Vector2((float)p.x,(float)p.y);
         }
         public void Dispose() { Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,0); UnityEngine.Object.Destroy(RoomMaterial); }
     }
