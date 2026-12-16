@@ -89,12 +89,13 @@ namespace Sakuya.Rhythm
                 from = LevelAt(session.LastWatchDrainTime); target = 0;
                 changedAt = lastDrain = session.LastWatchDrainTime; duration = RhythmConfig.WatchDrainSeconds;
             }
-            if (session.LastTimeStopTime > lastStop && time >= session.LastTimeStopTime)
+            if (session.LastWatchBurstTime > lastStop && time >= session.LastWatchBurstTime)
             {
                 from = target = 1; duration = 0;
             }
+            // The kung-fu finale pops the same watch without stopping time.
             return Sample(time,beat,false,(int)System.Math.Round(session.WatchLevel*RhythmConfig.TowerNoteCount),
-                RhythmConfig.TowerNoteCount,session.LastTimeStopTime,double.NegativeInfinity,0);
+                RhythmConfig.TowerNoteCount,session.LastWatchBurstTime,double.NegativeInfinity,0);
         }
         // Logical y points up. Both water surfaces are clipped to the circle by the mesh.
         public static double Surface(double x,double time,PocketWatchFrame frame,bool rear = false)

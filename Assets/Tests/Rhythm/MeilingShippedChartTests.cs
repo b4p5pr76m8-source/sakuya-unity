@@ -28,11 +28,12 @@ namespace Sakuya.Rhythm.Tests
                 new TowerSection {beat=40,plates=5,fromLeft=true},
                 new TowerSection {beat=108,plates=8,fromLeft=false},
                 new TowerSection {beat=160,plates=12,fromLeft=true} },
-            MeilingFinale = new MeilingFinaleSection {beat=236} };
+            MeilingFinale = new MeilingFinaleSection {beat=234} };
         }
         private static ChartDraftSection Section(double start,double end,double density) =>
             new ChartDraftSection { StartBeat=start, EndBeat=end, Density=density, OnBeatOnly=true, MaxOneBeatRun=4 };
-        private static ChartData Load() => JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),
+        private static int FinaleBonus(RhythmSession s) => s.KungFu!.Bonus;
+        internal static ChartData Load() => JsonSerializer.Deserialize<ChartData>(File.ReadAllText(Path.Combine(Root(),
             "Assets/Rhythm/Charts/meiling-theme-game.json")),new JsonSerializerOptions{IncludeFields=true})!;
         [Test]
         public void Shipped_chart_preserves_the_plan_and_drafting_uses_the_slide_path()
@@ -62,7 +63,8 @@ namespace Sakuya.Rhythm.Tests
                     Is.EqualTo((int)Math.Round((section.EndBeat-section.StartBeat)*section.Density,MidpointRounding.AwayFromZero)));
             Assert.That(actual.events.All(e => Plan().Sections.Any(s => e.beat>=s.StartBeat && e.beat<s.EndBeat)),Is.True);
             Assert.That(actual.towers!.Select(t => (t.beat,t.plates,t.fromLeft)),Is.EqualTo(new[]{(40.0,5,true),(108.0,8,false),(160.0,12,true)}));
-            Assert.That(actual.meilingFinale!.beat,Is.EqualTo(236));
+            Assert.That(actual.meilingFinale!.beat,Is.EqualTo(234));
+            Assert.That(actual.events.All(e=>e.beat+RhythmConfig.HoldBeats<218 || e.kind=="dish" && e.beat<218),Is.True);
             var session=new RhythmSession(actual,42,NightCatalog.All[1]);
             for(int i=1;i<session.Notes.Count;i++)
             {
@@ -87,11 +89,12 @@ namespace Sakuya.Rhythm.Tests
             foreach(var e in inputs) b.Step(e.Time,new[]{e}); b.Step(end,Array.Empty<PointerEvent>());
             Assert.That(a.Failed,Is.False); Assert.That(a.Finished,Is.True); Assert.That(a.MissCount,Is.Zero);
             Assert.That(a.Combo,Is.EqualTo(73)); Assert.That(a.MaxCombo,Is.EqualTo(73)); Assert.That(a.PerfectCount,Is.EqualTo(73));
-            Assert.That(a.Accuracy,Is.EqualTo(1)); Assert.That(a.Score,Is.EqualTo(73*300+25*100));
+            Assert.That(a.Accuracy,Is.EqualTo(1)); Assert.That(FinaleBonus(a),Is.EqualTo(3200));
+            Assert.That(a.Score,Is.EqualTo(73*300+25*100+a.KungFu!.SupportedCount*200+(16-a.KungFu.SupportedCount)*50+3200));
             Assert.That(a.TimeStopCount,Is.EqualTo(3)); Assert.That(a.TimeStops.All(t => t.Kind==TimeStopKind.Tower),Is.True);
             Assert.That(a.Towers.All(t => t.State==MeilingTowerState.Supported),Is.True);
             Assert.That(a.ChargeEarnedCount,Is.Zero); Assert.That(a.Notes.Any(n => n.Status==NoteStatus.Removed),Is.False);
-            Assert.That(a.BowStartTime,Is.EqualTo(BeatMath.BeatToSeconds(chart,278)));
+            Assert.That(a.BowStartTime,Is.EqualTo(BeatMath.BeatToSeconds(chart,272)));
             Assert.That(a.Score,Is.EqualTo(b.Score)); Assert.That(a.Mood,Is.EqualTo(b.Mood));
             Assert.That(a.TimeStops.Select(t => (t.StartTime,t.EndTime)),Is.EqualTo(b.TimeStops.Select(t => (t.StartTime,t.EndTime))));
             var achievements=RhythmAchievements.Evaluate(a);

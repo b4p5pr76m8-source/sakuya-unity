@@ -56,7 +56,7 @@ namespace Sakuya.Rhythm.Tests
             var first=NightCatalog.All[0]; var second=NightCatalog.All[1];
             Assert.That(first.UsesComboCharge,Is.True); Assert.That(second.UsesComboCharge,Is.False);
             Assert.That(first.ChargeCombo,Is.EqualTo(6)); Assert.That(second.Playable,Is.True);
-            Assert.That(first.BowBeats,Is.EqualTo(6)); Assert.That(second.BowBeats,Is.EqualTo(6));
+            Assert.That(first.BowBeats,Is.EqualTo(6)); Assert.That(second.BowBeats,Is.EqualTo(12));
             Assert.That(first.StoryKey,Is.EqualTo("night1Synopsis")); Assert.That(first.StoryLastLineKey,Is.EqualTo("ch1-n1StoryLast"));
             Assert.That(second.StoryKey,Is.EqualTo("night2Synopsis")); Assert.That(second.StoryLastLineKey,Is.EqualTo("ch1-n2StoryLast"));
             Assert.That(FoodCourse.AtJudgementBeat(58,second),Is.EqualTo(FoodKind.Soup));

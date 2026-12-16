@@ -1,7 +1,7 @@
 #nullable enable
 namespace Sakuya.Rhythm
 {
-    public static class RhythmConfig
+    public static partial class RhythmConfig
     {
         public const double TowerServeX = 400, TowerServeY = 620;
         public const double TowerCaptionGap = 16, TowerCallTop = 450, TowerCrashCallTop = 610;

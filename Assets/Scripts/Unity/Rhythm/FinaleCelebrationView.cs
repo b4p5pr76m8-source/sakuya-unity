@@ -38,20 +38,36 @@ namespace Sakuya.Unity.Rhythm
             light.gameObject.SetActive(false); confetti.gameObject.SetActive(false);
             title.gameObject.SetActive(false); bonus.gameObject.SetActive(false); displayedBonus = -1;
         }
+        // Headings are pivoted at their bottom left.
+        private static void Arrange(RectTransform rt,Rect home,Vector2? center)
+        {
+            float scale = center.HasValue ? RhythmUnityConfig.KungFuTitleScale : 1;
+            rt.localScale = Vector3.one*scale;
+            rt.anchoredPosition = center.HasValue ? new Vector2(center.Value.x-home.width*scale/2,-center.Value.y-home.height*scale/2) :
+                new Vector2(home.x,-home.y-home.height);
+        }
+        public void PlaceBelow(Transform stage) => stage.SetSiblingIndex(confetti.transform.GetSiblingIndex());
         public void Present(RhythmSession session,double time,RhythmScreenSpace space)
         {
             FeastPlates? feast = null;
             for (int i = session.TimeStops.Count-1; i >= 0; i--)
                 if (session.TimeStops[i].IsFinale) { feast = session.TimeStops[i].Feast; break; }
-            bool visible = !session.Failed && !session.Finished && feast != null && time >= feast.ResumeTime && time < feast.SongEndTime;
+            var kungFu = session.KungFu != null && session.KungFu.Climaxed ? session.KungFu : null;
+            double start = kungFu?.ClimaxTime ?? feast?.ResumeTime ?? 0, end = kungFu?.SongEndTime ?? feast?.SongEndTime ?? 0;
+            double messageStart = kungFu?.ClimaxTime ?? feast?.ArrivalTime ?? 0, messageEnd = kungFu?.TitleEndTime ?? feast?.MessageEndTime ?? 0;
+            int points = kungFu?.Bonus ?? session.FinaleBonus;
+            bool visible = !session.Failed && !session.Finished && (feast != null || kungFu != null) && time >= start && time < end;
             light.gameObject.SetActive(visible); confetti.gameObject.SetActive(visible);
-            bool message = visible && time >= feast!.ArrivalTime && time < feast.MessageEndTime;
+            bool message = visible && time >= messageStart && time < messageEnd;
             title.gameObject.SetActive(message); bonus.gameObject.SetActive(message);
-            if (!visible || feast == null) return;
-            confetti.Present(session.Seed,time-feast.ResumeTime,space.Viewport);
-            if (message && displayedBonus != session.FinaleBonus)
+            if (!visible) return;
+            // Beside Meiling's pose, never over her face.
+            Arrange(title,RhythmUnityConfig.FinaleTitleRect,kungFu != null ? RhythmUnityConfig.KungFuTitleCenter : (Vector2?)null);
+            Arrange(bonus,RhythmUnityConfig.FinaleBonusRect,kungFu != null ? RhythmUnityConfig.KungFuBonusCenter : (Vector2?)null);
+            confetti.Present(session.Seed,time-start,space.Viewport);
+            if (message && displayedBonus != points)
             {
-                displayedBonus = session.FinaleBonus;
+                displayedBonus = points;
                 string value = string.Format(bonusFormat,displayedBonus);
                 foreach (var label in bonusLayers) label.text = value;
             }

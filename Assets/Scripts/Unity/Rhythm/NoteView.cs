@@ -82,7 +82,12 @@ namespace Sakuya.Unity.Rhythm
             var points=tower.PathPoints;
             Ribbon(vh,points,RhythmUnityConfig.TowerPathBorder,RhythmUnityConfig.TowerPathInk);
             Ribbon(vh,points,RhythmUnityConfig.TowerPathGoldWidth,RhythmUnityConfig.TowerPathGold);
-            Ribbon(vh,points,RhythmUnityConfig.TowerPathCore,RhythmUnityConfig.TowerPathRed,tower);
+            Ribbon(vh,points,RhythmUnityConfig.TowerPathCore,RhythmUnityConfig.TowerPathRed,point =>
+            {
+                int sample=tower.PathSampleIndex(point);
+                return sample>=tower.Samples.Count ? (Color?)null :
+                    tower.Samples[sample].tracked ? RhythmUnityConfig.TowerTracked : RhythmUnityConfig.TowerPathMissed;
+            });
             for(int i=0;i<points.Count;i+=RhythmUnityConfig.TowerDotStep)
             {
                 var p=points[i];
@@ -115,22 +120,14 @@ namespace Sakuya.Unity.Rhythm
             Ring(vh,p,radius,width,RhythmUnityConfig.TowerTargetWhite);
         }
         // Adjacent quads share their miter vertices. Opaque layers have no alpha seams at bends.
-        internal static void Ribbon(VertexHelper vh,IReadOnlyList<(double x,double y)> points,float width,Color color,MeilingTower? tower=null)
+        internal static void Ribbon(VertexHelper vh,IReadOnlyList<(double x,double y)> points,float width,Color color,Func<int,Color?>? paint=null)
         {
             int paintedEnd=-1;
             Color paintedColor=color;
             for(int i=0;i<points.Count-1;i++)
             {
                 var c=color;
-                if(tower!=null)
-                {
-                    int sample=tower.PathSampleIndex(i);
-                    if(sample<tower.Samples.Count)
-                    {
-                        c=tower.Samples[sample].tracked ? RhythmUnityConfig.TowerTracked : RhythmUnityConfig.TowerPathMissed;
-                        paintedEnd=i+1; paintedColor=c;
-                    }
-                }
+                if(paint?.Invoke(i) is Color painted) { c=painted; paintedEnd=i+1; paintedColor=c; }
                 var a=Point(points,i); var b=Point(points,i+1);
                 var u=Join(points,i)*width/2; var v=Join(points,i+1)*width/2;
                 Quad(vh,a-u,a+u,b+v,b-v,c);
@@ -142,11 +139,7 @@ namespace Sakuya.Unity.Rhythm
             {
                 int i=end==0 ? 0 : points.Count-1;
                 var c=color;
-                if(tower!=null)
-                {
-                    int sample=end==0 ? 0 : RhythmConfig.TowerSampleCount-1;
-                    if(sample<tower.Samples.Count) c=tower.Samples[sample].tracked ? RhythmUnityConfig.TowerTracked : RhythmUnityConfig.TowerPathMissed;
-                }
+                if(paint?.Invoke(i) is Color painted) c=painted;
                 Ring(vh,Point(points,i),width/2,width,c);
             }
         }
@@ -160,7 +153,7 @@ namespace Sakuya.Unity.Rhythm
             var average=(n+m).normalized;
             return average/Vector2.Dot(average,m);
         }
-        private static void Ring(VertexHelper vh, Vector2 center, float radius, float width, Color c, float fraction = 1)
+        internal static void Ring(VertexHelper vh, Vector2 center, float radius, float width, Color c, float fraction = 1)
         {
             int count = Mathf.CeilToInt(RhythmUnityConfig.CircleSegments*fraction);
             for (int i = 0; i < count; i++)

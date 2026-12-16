@@ -255,6 +255,8 @@ namespace Sakuya.Unity.Rhythm
                 if (tower.State == MeilingTowerState.Supported && time >= tower.TransferTime && transfersPlayed.Add(tower.Index))
                     effects.PlayOneShot(towerClink,RhythmUnityConfig.TowerClinkVolume);
             }
+            if (session.KungFu != null && session.KungFu.Climaxed && time >= session.KungFu.ServeArrivalTime && transfersPlayed.Add(-1))
+                effects.PlayOneShot(towerClink,RhythmUnityConfig.TowerClinkVolume);
             while (releasesPlayed < session.KnifeReleases.Count)
             {
                 effects.PlayOneShot(finaleWhoosh,RhythmUnityConfig.FinaleWhooshVolume);
@@ -291,6 +293,12 @@ namespace Sakuya.Unity.Rhythm
             int beat = (int)Math.Floor(BeatMath.SecondsToBeat(chart,time));
             if ((frozen || session.IsAnticipating(time)) && beat != lastTick) effects.PlayOneShot(tick,RhythmUnityConfig.SoundVolume);
             lastTick = beat;
+        }
+        public void PresentFinale(FinaleEvent e)
+        {
+            if (e.Kind == FinaleEventKind.Now) effects.PlayOneShot(finaleWhoosh,RhythmUnityConfig.FinaleWhooshVolume);
+            else if (e.Kind == FinaleEventKind.SelfCaught) effects.PlayOneShot(tap,RhythmUnityConfig.KungFuSelfCatchVolume);
+            else if (e.Kind != FinaleEventKind.AllCaught) effects.PlayOneShot(perfect,RhythmUnityConfig.PerfectVolume);
         }
         public void PresentJudgement(JudgeEvent e, NoteKind noteKind)
         {

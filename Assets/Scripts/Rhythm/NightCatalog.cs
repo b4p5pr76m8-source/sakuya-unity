@@ -37,7 +37,7 @@ namespace Sakuya.Rhythm
             new NightDefinition(2,"ch1-n2","night2","night2Synopsis",true,
                 storyKey: "night2Synopsis", storyLastLineKey: "ch1-n2StoryLast",
                 soup: RhythmConfig.MeilingSoupStartBeat, main: RhythmConfig.MeilingMainStartBeat,
-                dessert: RhythmConfig.MeilingDessertStartBeat, usesComboCharge: false),
+                dessert: RhythmConfig.MeilingDessertStartBeat, bowBeats: RhythmConfig.MeilingBowBeats, usesComboCharge: false),
             new NightDefinition(3,"ch1-n3","night3","",false),
             new NightDefinition(4,"ch1-n4","night4","",false),
             new NightDefinition(5,"ch1-n5","night5","",false)

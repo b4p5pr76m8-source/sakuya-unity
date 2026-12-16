@@ -38,6 +38,7 @@ namespace Sakuya.Unity.Rhythm
         private SakuyaFlashView flashes = null!;
         private FinaleView finale = null!;
         private MeilingTowerView towers = null!;
+        private KungFuView kungFu = null!;
         private SmallStopView smallStop = null!;
         private FeastView feast = null!;
         private FinaleCelebrationView celebration = null!;
@@ -106,6 +107,8 @@ namespace Sakuya.Unity.Rhythm
             celebration.PlaceAround(feast.Root);
             feast.PlaceServeAbove(root);
             celebration.BringTextToFront();
+            kungFu = new KungFuView(root,cutinRoot,menuUi,text,art);
+            celebration.PlaceBelow(kungFu.Root);
             feverView.PlaceOverlayBefore(noteRect);
             smallStop = new SmallStopView(root,art,feverView.RoomMaterial);
             noteRect.SetAsLastSibling();
@@ -151,7 +154,7 @@ namespace Sakuya.Unity.Rhythm
             audioPlayer.PlayTitleMusic();
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); result.Hide();
             ClearPause();
-            towers.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
+            towers.Clear(); kungFu.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
             hudRoot.gameObject.SetActive(false); title.Show(false); episode.Show(true);
             episode.SetHowToOpen(flow.HowToOpen);
             episode.Select(LastPlayedNight());
@@ -224,7 +227,7 @@ namespace Sakuya.Unity.Rhythm
             ended = false; pointers!.Reset(); notes.Clear(); result.Hide();
             title.Show(false); hudRoot.gameObject.SetActive(true); hudGroup.alpha = 1;
             pauseView.SetGameplayAlpha(1,true);
-            towers.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
+            towers.Clear(); kungFu.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
             var night = flow.SelectedNight!;
             chart = charts[night.Id];
             feverView.UseChart(chart);
@@ -250,7 +253,7 @@ namespace Sakuya.Unity.Rhythm
             calibrating = calibrationRunning = false; calibration.Hide();
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); result.Hide();
             ClearPause();
-            towers.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
+            towers.Clear(); kungFu.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
             hudRoot.gameObject.SetActive(false); title.Show(true);
             audioPlayer.PlayTitleMusic();
         }
@@ -280,8 +283,10 @@ namespace Sakuya.Unity.Rhythm
                 if (e.Kind == JudgeEventKind.HoldStarted) continue;
                 notes.Judge(e,time); troubles.Judge(session,chart,e,time); flashes.Judge(session,e,time);
             }
+            foreach (var e in session.TakeFinaleEvents()) audioPlayer.PresentFinale(e);
             troubles.Present(session,chart,time); flashes.Present(session.WorldTime(time)); feverView.Present(session,time);
             smallStop.Present(session,time); towers.Present(session,time);
+            kungFu.Present(session,chart,time,space);
             feast.Present(session,time);
             finale.Present(session,time,space);
             celebration.Present(session,time,space);
@@ -293,7 +298,7 @@ namespace Sakuya.Unity.Rhythm
             if (!session.Finished && !session.Failed) return;
             ended = true; pointers.Reset(); audioPlayer.Stop(); notes.Clear();
             ClearPause();
-            towers.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0); flashes.Clear(); troubles.Clear();
+            towers.Clear(); kungFu.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0); flashes.Clear(); troubles.Clear();
             flow.FinishSong();
             var earned = RhythmAchievements.Evaluate(session);
             var recorded = NightAchievementStore.Record(flow.SelectedNight!.Id,earned);

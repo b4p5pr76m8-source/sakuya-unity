@@ -8,12 +8,13 @@ namespace Sakuya.Unity.Rhythm
     {
         private readonly RectTransform root;
         private readonly BowVignetteGraphic vignette;
-        private readonly RawImage sakuya;
-        private readonly Texture2D art;
+        private readonly RawImage sakuya, meiling;
+        private readonly Texture2D art, guest;
         public BowView(Transform parent,RhythmArt art)
         {
-            root = RhythmVisualUi.Layer(parent,"Bow"); this.art = art.SakuyaBow;
+            root = RhythmVisualUi.Layer(parent,"Bow"); this.art = art.SakuyaBow; guest = art.MeilingBow;
             vignette = RhythmMenuUi.Graphic<BowVignetteGraphic>(root,"BowVignette",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize));
+            meiling = RhythmVisualUi.Raw(root,"MeilingBow",art.MeilingBow);
             sakuya = RhythmVisualUi.Raw(root,"SakuyaBow",art.SakuyaBow); Clear();
         }
         public void Clear() => root.gameObject.SetActive(false);
@@ -27,6 +28,9 @@ namespace Sakuya.Unity.Rhythm
             vignette.Present(space.Viewport,Mathf.Clamp01(elapsed/RhythmUnityConfig.BowDimSeconds));
             RhythmVisualUi.Place(sakuya,art,RhythmUnityConfig.BowCenter.x,
                 RhythmUnityConfig.BowCenter.y+(1-rise)*RhythmUnityConfig.BowRise,RhythmUnityConfig.BowHeight,fade);
+            meiling.gameObject.SetActive(session.KungFu != null);
+            if (session.KungFu != null) RhythmVisualUi.Place(meiling,guest,RhythmUnityConfig.MeilingBowCenter.x,
+                RhythmUnityConfig.MeilingBowCenter.y+(1-rise)*RhythmUnityConfig.BowRise,RhythmUnityConfig.BowHeight,fade);
         }
     }
     public sealed class BowVignetteGraphic : MaskableGraphic

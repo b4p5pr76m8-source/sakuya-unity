@@ -83,18 +83,7 @@ namespace Sakuya.Rhythm
         public bool IsTracking(double time)
         {
             if (time < At(RhythmConfig.TowerTraceStartBeat) || time > At(RhythmConfig.TowerSlowBeat) || time >= CollapseTime) return false;
-            var target = TargetAt(time);
-            int lo=0, hi=pointerHistory.Count;
-            while(lo<hi)
-            {
-                int mid=lo+(hi-lo)/2;
-                if(pointerHistory[mid].time<=time) lo=mid+1; else hi=mid;
-            }
-            if(lo==0) return false;
-            foreach(var p in pointerHistory[lo-1].points)
-                if((p.x-target.x)*(p.x-target.x)+(p.y-target.y)*(p.y-target.y)
-                    <=RhythmConfig.TowerTrackRadius*RhythmConfig.TowerTrackRadius+RhythmConfig.TowerDistanceToleranceSquared) return true;
-            return false;
+            return PointerTrail.IsNear(pointerHistory,time,TargetAt(time));
         }
 
         internal double NextSampleTime => State == MeilingTowerState.Running && samples.Count <

@@ -103,11 +103,16 @@ namespace Sakuya.Unity.Rhythm
         {
             double currentBeat = BeatMath.SecondsToBeat(chart,time);
             var pending = session.PendingTimeStop;
-            bool flying = pending != null && currentBeat >= pending.TargetBeat-RhythmConfig.HalfBeat;
-            nowPrompt.gameObject.SetActive(session.IsNowWindow(time));
+            var kungFu = session.KungFu;
+            bool kungFuWatch = kungFu != null && !session.Failed && time >= kungFu.WatchPopTime && !kungFu.IsPressed;
+            double flightBeat = kungFuWatch ? kungFu!.Beat : pending?.TargetBeat ?? 0;
+            bool flying = kungFuWatch || (pending != null && currentBeat >= flightBeat-RhythmConfig.HalfBeat);
+            nowPrompt.gameObject.SetActive(session.IsNowWindow(time) || (kungFu != null && kungFu.IsNowWindow(time)));
             if (session.TimeStopCount != previousCount) start = session.LastTimeStopTime;
             previousCount = session.TimeStopCount;
             bool towerStop = session.TimeStops.Count > 0 && session.TimeStops[session.TimeStops.Count-1].Tower != null;
+            bool kungFuBurst = kungFu != null && time >= kungFu.PressTime;
+            if (kungFuBurst) { start = kungFu!.PressTime; towerStop = false; }
             bool burst = !towerStop && time >= start && time-start < RhythmUnityConfig.WatchBurstSeconds;
             float burstAlpha = burst ? 1-Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.WatchBurstSeconds) : 0;
             burstRays.gameObject.SetActive(burst); burstFlash.gameObject.SetActive(burst);
@@ -119,7 +124,7 @@ namespace Sakuya.Unity.Rhythm
             flyingWatch.Visible(flying || burst);
             if (flying || burst)
             {
-                float progress = flying ? Mathf.Clamp01((float)((currentBeat-pending!.TargetBeat+RhythmConfig.HalfBeat)/RhythmConfig.HalfBeat)) : 1;
+                float progress = flying ? Mathf.Clamp01((float)((currentBeat-flightBeat+RhythmConfig.HalfBeat)/RhythmConfig.HalfBeat)) : 1;
                 var c = Flight(progress);
                 float scale = Mathf.Lerp(1,RhythmUnityConfig.FlyingWatchScale,progress);
                 if (flying) scale *= 1+(float)Motion.Pulse(currentBeat%1)*RhythmUnityConfig.NowPulseScale*progress;
@@ -130,7 +135,7 @@ namespace Sakuya.Unity.Rhythm
                 var image = trail[i]; image.gameObject.SetActive(flying || burst);
                 if (!flying && !burst) continue;
                 float p = (i+1f)/(trail.Length+1);
-                var c = flying ? Flight(p*Mathf.Clamp01((float)((currentBeat-pending!.TargetBeat+RhythmConfig.HalfBeat)/RhythmConfig.HalfBeat))) : RhythmUnityConfig.FlyingWatchCenter;
+                var c = flying ? Flight(p*Mathf.Clamp01((float)((currentBeat-flightBeat+RhythmConfig.HalfBeat)/RhythmConfig.HalfBeat))) : RhythmUnityConfig.FlyingWatchCenter;
                 float alpha = flying ? p*RhythmUnityConfig.FlyingTrailAlpha : 1-Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.WatchBurstSeconds);
                 float size = RhythmUnityConfig.HudWatchArt.width*(burst ? RhythmUnityConfig.WatchBurstScale : p);
                 RhythmVisualUi.Place(image,(Texture)image.texture,c.x,c.y,size,burst ? alpha/trail.Length : alpha);

@@ -35,7 +35,12 @@ namespace Sakuya.Rhythm
         public IReadOnlyList<MeilingTower> Towers { get; }
         public NightDefinition Night { get; }
         public double LastWatchDrainTime { get; private set; } = double.NegativeInfinity;
-        public double WatchLevel => Night.UsesComboCharge ? PocketWatchPresentation.Target(HasTimeStopRight,ChargeStreak,ChargeCombo) :
+        public MeilingFinale? KungFu { get; }
+        private readonly List<FinaleEvent> finaleEvents = new List<FinaleEvent>();
+        private double playedTime = double.NegativeInfinity;
+        public double LastWatchBurstTime => KungFu == null ? LastTimeStopTime :
+            Math.Max(LastTimeStopTime,KungFu.IsPressed ? KungFu.PressTime : double.NegativeInfinity);
+        public double WatchLevel => KungFu != null && playedTime >= KungFu.EnterTime ? KungFu.WatchLevel(playedTime) : Night.UsesComboCharge ? PocketWatchPresentation.Target(HasTimeStopRight,ChargeStreak,ChargeCombo) :
             towers.Where(t => t.State != MeilingTowerState.Collapsed && !t.StopStarted).Sum(t => t.Hits)/(double)RhythmConfig.TowerNoteCount;
         private readonly List<Note> notes = new List<Note>();
         private readonly List<Trouble> troubles = new List<Trouble>();
@@ -133,7 +138,7 @@ namespace Sakuya.Rhythm
         {
             get
             {
-                if (Failed || PendingTimeStop != null) return double.PositiveInfinity;
+                if (Failed || PendingTimeStop != null || (KungFu != null && !KungFu.Climaxed)) return double.PositiveInfinity;
                 double start = BeatMath.BeatToSeconds(chart,chart.lengthBeats-Night.BowBeats);
                 foreach (var note in notes)
                     start = Math.Max(start,Math.Max(note.CloseTime+RhythmConfig.MissWindow,
@@ -216,6 +221,7 @@ namespace Sakuya.Rhythm
                 var tower = new MeilingTower(chart,section,towers.Count,notes.Count);
                 towers.Add(tower); notes.AddRange(tower.Notes);
             }
+            if (chart.meilingFinale != null && chart.meilingFinale.beat > 0) KungFu = new MeilingFinale(chart);
             if (towers.Count > 0)
             {
                 notes.Sort((a,b) => a.CloseTime.CompareTo(b.CloseTime));
@@ -233,6 +239,7 @@ namespace Sakuya.Rhythm
                 if (input.Phase == PointerPhase.Up) heldPointers.Remove(input.PointerId);
                 else heldPointers[input.PointerId] = (input.X,input.Y);
                 foreach (var tower in towers) tower.RememberPointers(input.Time,heldPointers.Values);
+                KungFu?.RememberPointers(input.Time,heldPointers.Values);
                 // At an exact sample tie, consume this input first. Equal-time inputs keep
                 // caller order, including when successive batches divide that sequence.
                 Advance(input.Time);
@@ -252,6 +259,12 @@ namespace Sakuya.Rhythm
                 }
                 if (input.Phase != PointerPhase.Down) continue;
                 if (scheduledBeforeInput != null && scheduledBeforeInput.StartTime == input.Time) continue;
+                if (KungFu != null && input.Time >= KungFu.EnterTime)
+                {
+                    // The same press can keep holding as the tracing finger.
+                    if (KungFu.IsNowWindow(input.Time)) finaleEvents.Add(KungFu.Press(input.Time));
+                    continue;
+                }
                 if (IsNowWindow(input.Time))
                 {
                     StartFever(input.Time);
@@ -294,6 +307,7 @@ namespace Sakuya.Rhythm
                 else Complete(target, result, input.Time);
             }
             Advance(playTime);
+            playedTime = playTime;
             if (playTime >= finishTime) Finished = true;
         }
 
@@ -348,7 +362,9 @@ namespace Sakuya.Rhythm
                 var sampleTower = towers.OrderBy(t => t.NextSampleTime).FirstOrDefault();
                 double sampleTime = sampleTower?.NextSampleTime ?? double.PositiveInfinity;
                 if (sampleTime > time || (!includeSamples && sampleTime == time)) sampleTime = double.PositiveInfinity;
-                double boundary = Math.Min(sampleTime,Math.Min(towerTime,Math.Min(nextTime,Math.Min(showcaseTime,Math.Min(automaticTime,recoveryTime)))));
+                double finaleTime = KungFu?.NextTime ?? double.PositiveInfinity;
+                if (finaleTime > time || (!includeSamples && finaleTime == time)) finaleTime = double.PositiveInfinity;
+                double boundary = Math.Min(finaleTime,Math.Min(sampleTime,Math.Min(towerTime,Math.Min(nextTime,Math.Min(showcaseTime,Math.Min(automaticTime,recoveryTime))))));
                 if (AdvanceAutoTidy(time,boundary)) continue;
                 if (AdvanceAutoKnife(time,boundary)) continue;
                 // Holds completing exactly at an eligibility boundary earn the right first.
@@ -398,9 +414,28 @@ namespace Sakuya.Rhythm
                     if (segment != null) Complete(segment,result,sampleTime);
                     continue;
                 }
+                if (!double.IsPositiveInfinity(finaleTime) && finaleTime == boundary)
+                { AdvanceFinale(finaleTime); continue; }
                 if (next == null) return;
                 Complete(next, next.Status == NoteStatus.Holding ? next.Result!.Value : Judgement.Miss, nextTime);
             }
+        }
+
+        // The finale rewards points and mood only: combo, accuracy and stops stay untouched.
+        private void AdvanceFinale(double time)
+        {
+            if (!(KungFu!.Advance(time) is FinaleEvent e)) return;
+            if (e.Kind == FinaleEventKind.Caught) Score += RhythmConfig.KungFuCaughtScore;
+            else if (e.Kind == FinaleEventKind.SelfCaught) Score += RhythmConfig.KungFuSelfCaughtScore;
+            else if (e.Kind == FinaleEventKind.Climax)
+            {
+                KungFu.Bonus = RhythmConfig.KungFuBonus*(1+towers.Count(t => t.State == MeilingTowerState.Supported));
+                Score += KungFu.Bonus;
+                LastRecoveryAmount = RhythmConfig.KungFuMoodRecovery;
+                Mood = Math.Min(RhythmConfig.InitialMood,Mood+LastRecoveryAmount);
+                MoodRecoveryCount++; LastRecoveryTime = time; RecoverySmileEndTime = finishTime;
+            }
+            finaleEvents.Add(e);
         }
 
         private bool AdvanceAutoTidy(double time,double before)
@@ -570,6 +605,13 @@ namespace Sakuya.Rhythm
                 Score += result == Judgement.Perfect ? RhythmConfig.PerfectScore : RhythmConfig.GoodScore;
                 if (result == Judgement.Perfect) PerfectCount++; else GoodCount++;
             }
+        }
+
+        public IReadOnlyList<FinaleEvent> TakeFinaleEvents()
+        {
+            FinaleEvent[] result = finaleEvents.ToArray();
+            finaleEvents.Clear();
+            return result;
         }
 
         public IReadOnlyList<JudgeEvent> TakeEvents()

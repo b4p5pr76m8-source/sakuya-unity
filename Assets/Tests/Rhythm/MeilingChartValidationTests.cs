@@ -7,9 +7,9 @@ namespace Sakuya.Rhythm.Tests
     public sealed class MeilingChartValidationTests
     {
         private static ChartData Chart() => new ChartData {lengthBeats=284,tempos=new[]{new TempoPoint{bpm=143}},
-            towers=new[]{new TowerSection{beat=40,plates=5,fromLeft=true}},meilingFinale=new MeilingFinaleSection{beat=236}};
+            towers=new[]{new TowerSection{beat=40,plates=5,fromLeft=true}},meilingFinale=new MeilingFinaleSection{beat=234}};
         [TestCase(35.5,false)] [TestCase(36,true)] [TestCase(57.5,true)] [TestCase(58,false)]
-        [TestCase(219.5,false)] [TestCase(220,true)] [TestCase(283,true)]
+        [TestCase(217.5,false)] [TestCase(218,true)] [TestCase(283,true)]
         public void Reserved_windows_are_half_open(double beat,bool forbidden)
         {
             var c=Chart(); c.events=new[]{new ChartEvent{beat=beat,kind="dish",x=400,y=300}};
@@ -45,7 +45,7 @@ namespace Sakuya.Rhythm.Tests
         [TestCase(0)] [TestCase(1)]
         public void Holds_cannot_reach_into_tower_or_finale(int region)
         {
-            var c=Chart(); c.events=new[]{new ChartEvent{beat=region==0 ? 35 : 219,kind="cirno"}};
+            var c=Chart(); c.events=new[]{new ChartEvent{beat=region==0 ? 35 : 217,kind="cirno"}};
             Assert.That(ChartValidator.Validate(c),Is.Not.Empty);
         }
         [TestCase(15)] [TestCase(236.5)] [TestCase(284)] [TestCase(double.NaN)]

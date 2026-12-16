@@ -23,6 +23,10 @@ namespace Sakuya.Editor
             AssetDatabase.LoadAssetAtPath<T>(path) ?? throw new InvalidOperationException("Missing rhythm asset: "+path);
         private static RhythmArt LoadArt() => new RhythmArt
         {
+            MeilingTrip = Load<Texture2D>(RhythmUnityConfig.MeilingTripPath),
+            MeilingKungFu = Load<Texture2D>(RhythmUnityConfig.MeilingKungFuPath),
+            MeilingBow = Load<Texture2D>(RhythmUnityConfig.MeilingBowPath),
+            MeilingCutin = Load<Texture2D>(RhythmUnityConfig.MeilingCutinPath),
             MeilingCarry = Load<Texture2D>(RhythmUnityConfig.MeilingCarryPath),
             MeilingEmpty = Load<Texture2D>(RhythmUnityConfig.MeilingEmptyPath),
             MeilingCrushed = Load<Texture2D>(RhythmUnityConfig.MeilingCrushedPath),

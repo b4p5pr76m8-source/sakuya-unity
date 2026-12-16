@@ -75,6 +75,7 @@ namespace Sakuya.Unity.Rhythm
             watch.Present(session,beat,songTime);
             var pending = session.PendingTimeStop;
             bool flying = pending != null && beat >= pending.TargetBeat-RhythmConfig.HalfBeat;
+            flying |= session.KungFu != null && songTime >= session.KungFu.WatchPopTime && !session.KungFu.IsPressed;
             watch.Visible(!flying);
             ready.gameObject.SetActive(session.Night.UsesComboCharge && session.HasTimeStopRight && songTime >= session.LastChargeTime &&
                 songTime-session.LastChargeTime < RhythmUnityConfig.ChargeMessageSeconds);

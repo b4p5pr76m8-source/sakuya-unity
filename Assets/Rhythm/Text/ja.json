@@ -453,6 +453,22 @@
       "value": "あれ？"
     },
     {
+      "key": "kungFu1",
+      "value": "蹴り上げ"
+    },
+    {
+      "key": "kungFu2",
+      "value": "回し蹴り"
+    },
+    {
+      "key": "kungFu3",
+      "value": "三段突き"
+    },
+    {
+      "key": "kungFu4",
+      "value": "気の円"
+    },
+    {
       "key": "achievementNightHeading",
       "value": "{0}　実績"
     }
