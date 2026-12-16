@@ -1,7 +1,7 @@
 #nullable enable
 namespace Sakuya.Rhythm
 {
-    public enum PointerPhase { Down, Up }
+    public enum PointerPhase { Down, Up, Move }
 
     public readonly struct PointerEvent
     {

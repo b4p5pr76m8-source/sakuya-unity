@@ -49,9 +49,9 @@ namespace Sakuya.Unity.Rhythm
             SeatPose = RemiliaSeatPose.Normal;
             items.Clear(); reactionEnd = 0; combo = 0; previousRemilia = null; remilia.gameObject.SetActive(false);
         }
-        private Item Create(Trouble t, ChartData chart)
+        private Item Create(Trouble t, ChartData chart, NightDefinition night)
         {
-            var item = new Item { Trouble = t, Food = FoodCourse.AtJudgementBeat(BeatMath.SecondsToBeat(chart,t.CloseTime)) };
+            var item = new Item { Trouble = t, Food = FoodCourse.AtJudgementBeat(BeatMath.SecondsToBeat(chart,t.CloseTime),night) };
             if (t.Kind == "dish")
             {
                 item.Fairy = RhythmVisualUi.Raw(fairyLayer,"Fairy"+t.Id,art.FairyWalk1,material);
@@ -74,9 +74,16 @@ namespace Sakuya.Unity.Rhythm
                 RhythmUnityConfig.ScreenSize.x,RhythmUnityConfig.ScreenSize.y),material);
         public void Judge(RhythmSession session, ChartData chart, JudgeEvent e, double songTime)
         {
-            Note n = session.Notes[e.NoteId]; if (n.TroubleId < 0) return;
+            Note n = session.Notes[e.NoteId];
+            if (n.Tower != null)
+            {
+                if (n.Tower.State == MeilingTowerState.Collapsed)
+                { lastMiss = session.WorldTime(songTime); grumpy = true; reactionEnd = lastMiss+RhythmUnityConfig.ReactionSeconds; }
+                return;
+            }
+            if (n.TroubleId < 0) return;
             Trouble t = session.Troubles[n.TroubleId];
-            if (!items.TryGetValue(t.Id,out var item)) item = Create(t,chart);
+            if (!items.TryGetValue(t.Id,out var item)) item = Create(t,chart,session.Night);
             double world = session.WorldTime(songTime);
             item.End = world; item.EndPlate = t.PlateAt(session.TroubleTime(songTime)); item.EndFairyX = t.FairyAt(session.TroubleTime(songTime)).x;
             if (t.Kind == "dish" && e.Result != Judgement.Miss)
@@ -147,7 +154,7 @@ namespace Sakuya.Unity.Rhythm
                 if (!items.TryGetValue(t.Id,out var item))
                 {
                     if (t.State == TroubleState.Removed && t.SmallRemoval == null) continue;
-                    item = Create(t,chart);
+                    item = Create(t,chart,session.Night);
                 }
                 bool removed = t.State == TroubleState.Removed;
                 var active = session.ActiveFeverAt(songTime);

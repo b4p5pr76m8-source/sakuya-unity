@@ -3,6 +3,47 @@ namespace Sakuya.Rhythm
 {
     public static class RhythmConfig
     {
+        public const double TowerServeX = 400, TowerServeY = 620;
+        public const double TowerCaptionGap = 16, TowerCallTop = 450, TowerCrashCallTop = 610;
+        // Visible regions of punish/meiling.png in its 1024px source canvas.
+        public const double TowerRubblePlateLeft = 294, TowerRubblePlateRight = 754;
+        public const double TowerRubbleFaceLeft = 80, TowerRubbleFaceTop = 620;
+        public const double TowerRubbleFaceRight = 460, TowerRubbleFaceBottom = 950;
+        public const double TowerShardLeftX = -420, TowerShardLeftY = 945;
+        public const double TowerShardRightX = 420, TowerShardRightY = 945;
+        public const double TowerShardFeetX = 150, TowerShardFeetY = 970;
+        public const int TowerLongSurpriseIndex = 2;
+        public const int TowerNoteCount = 4, TowerCollapseMisses = 2, TowerCollapsePenalty = 5, TowerPlateScore = 100;
+        public const double TowerLeadBeats = 4, TowerReservedEndBeats = 18;
+        public const double TowerTraceStartBeat = 2;
+        public static readonly System.Collections.Generic.IReadOnlyList<double> TowerNoteBeats =
+            System.Array.AsReadOnly(new[] { TowerTraceStartBeat, 4.0, 5.0, TowerSlowBeat });
+        public const double TowerTraceBeats = TowerSlowBeat-TowerTraceStartBeat;
+        public const double TowerPathLeadBeats = NoteLeadBeats;
+        public static int TowerSampleCount => (int)System.Math.Round(TowerTraceBeats/TowerSampleBeats);
+        public static int TowerSectionSamples(int index) =>
+            (int)System.Math.Round((TowerNoteBeats[index]-TowerNoteBeats[index-1])/TowerSampleBeats);
+        public const double TowerSlowBeat = 6, TowerStopBeat = 8, TowerResumeBeat = 12;
+        public const double TowerCatchBeat = 9, TowerTransferBeat = 10, TowerServeTailBeats = 2;
+        public const double TowerSurpriseBeats = 4, TowerThirdSurpriseBeats = 12, TowerCallBeats = 1;
+        public const double TowerStartX = 400, TowerSpeed = 277.5, TowerEndX = 1600, TowerHopsPerBeat = 2;
+        public const double TowerBaseTilt = 0.4, TowerLostTiltBeats = 1, TowerReturnTiltBeats = 0.5;
+        public const double MeilingFinaleLeadBeats = 16;
+        public const double MeilingSoupStartBeat = 58, MeilingMainStartBeat = 126, MeilingDessertStartBeat = 192;
+        public const double TowerPathY = 330, TowerSampleBeats = 0.125, TowerTrackRadius = 170;
+        public const double TowerPerfectRatio = 0.8, TowerGoodRatio = 0.5, TowerPathTailSeconds = 0.25;
+        public const double TowerDistanceToleranceSquared = 1e-8;
+        public const int TowerPathSegments = 192, TowerFoodKinds = 4;
+        public const double TowerPlateGap = 40, TowerPlateSpan = 360;
+        public static double TowerGap(int count) => count <= 1 ? 0 : System.Math.Min(TowerPlateGap,TowerPlateSpan/(count-1));
+        public static (double height,double period) TowerWave(int plates) => plates == 5 ? (60,4) : plates == 8 ? (90,8.0/3) : (110,2);
+        public static (double x,double y) TowerPathPosition(int plates,double relativeBeat,bool fromLeft)
+        {
+            var wave = TowerWave(plates);
+            double x = TowerStartX+TowerSpeed*relativeBeat;
+            return (fromLeft ? x : ScreenWidth-x,TowerPathY-wave.height*System.Math.Sin(2*System.Math.PI*relativeBeat/wave.period));
+        }
+
         public const int MenuNightCount = 5;
         public const double MenuNightRadius = 724, MenuNightWidth = 925, MenuNightTop = 160, MenuNightBottom = 878;
         public const double MenuNightLargeHeight = 216, MenuNightSmallHeight = 104, MenuNightFirstGap = 26, MenuNightGap = 20;

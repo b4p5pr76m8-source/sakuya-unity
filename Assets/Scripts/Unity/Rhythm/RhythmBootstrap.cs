@@ -16,6 +16,9 @@ namespace Sakuya.Unity.Rhythm
         [SerializeField] private TextAsset chartJson = null!, textJson = null!;
         [SerializeField] private TMP_FontAsset font = null!, menuFont = null!, largeHeadingFont = null!;
         [SerializeField] private RhythmArt art = new RhythmArt();
+        [SerializeField] private AudioClip secondMusic = null!;
+        [SerializeField] private TextAsset secondChartJson = null!;
+        private readonly Dictionary<string,ChartData> charts = new Dictionary<string,ChartData>();
         private ChartData chart = null!;
         private RhythmSession session = null!;
         private SongClock clock = null!;
@@ -34,6 +37,7 @@ namespace Sakuya.Unity.Rhythm
         private TroubleView troubles = null!;
         private SakuyaFlashView flashes = null!;
         private FinaleView finale = null!;
+        private MeilingTowerView towers = null!;
         private SmallStopView smallStop = null!;
         private FeastView feast = null!;
         private FinaleCelebrationView celebration = null!;
@@ -55,6 +59,8 @@ namespace Sakuya.Unity.Rhythm
         private RectTransform hudRoot = null!;
         public void Configure(Camera camera, AudioClip music, AudioClip titleMusic, TextAsset chart, TextAsset text, TMP_FontAsset font, TMP_FontAsset menuFont, TMP_FontAsset largeHeadingFont, RhythmArt art)
         { stageCamera = camera; this.music = music; this.titleMusic = titleMusic; chartJson = chart; textJson = text; this.font = font; this.menuFont = menuFont; this.largeHeadingFont = largeHeadingFont; this.art = art; }
+        public void ConfigureSecondNight(AudioClip clip,TextAsset chart)
+        { secondMusic = clip; secondChartJson = chart; }
         private void Start()
         {
             QualitySettings.vSyncCount = RhythmUnityConfig.VSyncCount;
@@ -63,17 +69,22 @@ namespace Sakuya.Unity.Rhythm
             // 起動時の向きは LandscapeLeft。以後はビルド設定で許可した横向きに回転する。
             Screen.orientation = ScreenOrientation.AutoRotation;
 #endif
-            if (stageCamera == null || music == null || titleMusic == null || chartJson == null || textJson == null || font == null || menuFont == null || largeHeadingFont == null || !art.IsComplete)
+            if (secondMusic == null || secondChartJson == null || !art.HasTowerArt || stageCamera == null || music == null || titleMusic == null || chartJson == null || textJson == null || font == null || menuFont == null || largeHeadingFont == null || !art.IsComplete)
             { Debug.LogError("Rhythm scene references are missing. Run Tools/Sakuya/Setup Rhythm Scene."); enabled = false; return; }
-            chart = JsonUtility.FromJson<ChartData>(chartJson.text);
-            var errors = ChartValidator.Validate(chart);
-            if (errors.Count != 0)
-            { foreach (string error in errors) Debug.LogError(error); enabled = false; return; }
+            foreach (var pair in new[] { (NightCatalog.All[0].Id,chartJson), (NightCatalog.All[1].Id,secondChartJson) })
+            {
+                var loaded = JsonUtility.FromJson<ChartData>(pair.Item2.text);
+                var errors = ChartValidator.Validate(loaded);
+                if (errors.Count != 0)
+                { foreach (string error in errors) Debug.LogError(error); enabled = false; return; }
+                charts.Add(pair.Item1,loaded);
+            }
+            chart = charts[NightCatalog.All[0].Id];
             clock = GetComponent<SongClock>(); audioPlayer = GetComponent<RhythmAudio>();
             audioPlayer.Initialize(music,titleMusic);
             audioPlayer.SetTitleMusicPaused(clock.IsPaused);
             offset = Mathf.Clamp(PlayerPrefs.GetInt(RhythmUnityConfig.CalibrationKey,RhythmConfig.DefaultCalibrationMs),RhythmConfig.MinCalibrationMs,RhythmConfig.MaxCalibrationMs);
-            var text = new RhythmText(textJson); ui = new RhythmUiFactory(font);
+            var text = new RhythmText(textJson); font.TryAddCharacters(text.AllCharacters); ui = new RhythmUiFactory(font);
             largeHeadingFont.TryAddCharacters(text.Get("rankS")+text.Get("rankA")+text.Get("rankB")+text.Get("rankC")+text.Get("failed"));
             var canvas = new GameObject("RhythmCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)).GetComponent<Canvas>();
             canvas.transform.SetParent(transform,false); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -87,6 +98,7 @@ namespace Sakuya.Unity.Rhythm
             room = new Chapter1RoomView(root,art,feverView.RoomMaterial);
             troubles = new TroubleView(room,art,feverView.RoomMaterial);
             flashes = new SakuyaFlashView(root,room.Outside,art,feverView.RoomMaterial);
+            towers = new MeilingTowerView(root,menuUi,text,art,feverView.RoomMaterial);
             var noteRect = RhythmUiFactory.Rect(root,"Notes",new Rect(Vector2.zero,RhythmUnityConfig.ScreenSize));
             feast = new FeastView(root,art,feverView.RoomMaterial);
             finale = new FinaleView(root,ui,text,art);
@@ -104,7 +116,10 @@ namespace Sakuya.Unity.Rhythm
             bow = new BowView(root,art);
             hud = gameObject.AddComponent<RhythmHud>(); hud.Initialize(hudRoot,menuUi,text,art);
             cutinRoot.SetAsLastSibling();
-            flow = new RhythmScreenFlow(PlayerPrefs.GetInt(RhythmUnityConfig.HowToSeenKey,0) != 0);
+            var seen = new List<string>();
+            foreach (var night in NightCatalog.All)
+                if (night.Playable && PlayerPrefs.GetInt(RhythmUnityConfig.HowToKey(night.Id),0) != 0) seen.Add(night.Id);
+            flow = new RhythmScreenFlow(seen,PlayerPrefs.GetString(RhythmUnityConfig.LastPlayedNightKey,RhythmUnityConfig.FirstNightId));
             title = new TitleView(root,menuUi,text,art,OpenEpisode,BeginCalibration);
             episode = new EpisodeCardView(root,menuUi,text,art,OpenHowTo,SelectNight,ShowTitle,BeginNight,BackToEpisode);
             result = new ResultView(root,menuUi,text,art,ChangeOffset,Retry,OpenEpisode);
@@ -136,10 +151,16 @@ namespace Sakuya.Unity.Rhythm
             audioPlayer.PlayTitleMusic();
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); result.Hide();
             ClearPause();
-            troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
+            towers.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
             hudRoot.gameObject.SetActive(false); title.Show(false); episode.Show(true);
             episode.SetHowToOpen(flow.HowToOpen);
-            episode.Select(flow.SelectedNight!);
+            episode.Select(LastPlayedNight());
+        }
+        private static NightDefinition LastPlayedNight()
+        {
+            string id=PlayerPrefs.GetString(RhythmUnityConfig.LastPlayedNightKey,RhythmUnityConfig.FirstNightId);
+            foreach (var night in NightCatalog.All) if (night.Playable && night.Id==id) return night;
+            return NightCatalog.All[0];
         }
         private void SelectNight(NightDefinition night)
         {
@@ -165,14 +186,14 @@ namespace Sakuya.Unity.Rhythm
         {
             if (!CanUseMenu || !flow.BackToEpisode(Time.realtimeSinceStartupAsDouble-storyOpenedAt)) return;
             audioPlayer.PlayMenuSound(MenuSound.Back);
-            transitions.Begin(MenuTransitionKind.Fade,() => episode.SetStory(false));
+            transitions.Begin(MenuTransitionKind.Fade,() => { episode.Select(LastPlayedNight()); episode.SetStory(false); });
         }
         private void PresentBeforeSong()
         {
             if (flow.Screen == RhythmScreen.Song) transitions.Begin(MenuTransitionKind.Curtain,BeginSong);
             else if (flow.HowToOpen)
             {
-                episode.SetHowToOpen(true); howTo.Show(true);
+                episode.SetHowToOpen(true); howTo.Show(true,flow.HowToPages);
             }
         }
         private void OpenHowTo()
@@ -181,13 +202,13 @@ namespace Sakuya.Unity.Rhythm
             flow.OpenHowTo(Time.realtimeSinceStartupAsDouble-storyOpenedAt);
             if (!flow.HowToOpen) return;
             audioPlayer.PlayMenuSound(MenuSound.Normal);
-            episode.SetHowToOpen(true); howTo.Show(false);
+            episode.SetHowToOpen(true); howTo.Show(false,flow.HowToPages);
         }
         private void CloseHowTo()
         {
             if (!CanUseMenu || !flow.HowToOpen) return;
             flow.CloseHowTo(); howTo.Hide(); episode.SetHowToOpen(false);
-            PlayerPrefs.SetInt(RhythmUnityConfig.HowToSeenKey,1); PlayerPrefs.Save();
+            PlayerPrefs.SetInt(RhythmUnityConfig.HowToKey(flow.SelectedNight!.Id),1); PlayerPrefs.Save();
             if (flow.Screen == RhythmScreen.Song) transitions.Begin(MenuTransitionKind.Curtain,BeginSong);
         }
         private void Retry()
@@ -203,8 +224,14 @@ namespace Sakuya.Unity.Rhythm
             ended = false; pointers!.Reset(); notes.Clear(); result.Hide();
             title.Show(false); hudRoot.gameObject.SetActive(true); hudGroup.alpha = 1;
             pauseView.SetGameplayAlpha(1,true);
-            troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
-            session = new RhythmSession(chart,RhythmUnityConfig.Seed,flow.SelectedNight!.ChargeCombo);
+            towers.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
+            var night = flow.SelectedNight!;
+            chart = charts[night.Id];
+            feverView.UseChart(chart);
+            session = new RhythmSession(chart,RhythmUnityConfig.Seed,night);
+            notes.Bind(session);
+            audioPlayer.UseMusic(night == NightCatalog.All[1] ? secondMusic : music);
+            PlayerPrefs.SetString(RhythmUnityConfig.LastPlayedNightKey,night.Id); PlayerPrefs.Save();
             double latency = AudioOutputLatency.Measure();
             clock.Begin(audioPlayer.Play(),offset,latency);
             if (clock.IsPaused) audioPlayer.SetPaused(true);
@@ -223,7 +250,7 @@ namespace Sakuya.Unity.Rhythm
             calibrating = calibrationRunning = false; calibration.Hide();
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); result.Hide();
             ClearPause();
-            troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
+            towers.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
             hudRoot.gameObject.SetActive(false); title.Show(true);
             audioPlayer.PlayTitleMusic();
         }
@@ -254,10 +281,11 @@ namespace Sakuya.Unity.Rhythm
                 notes.Judge(e,time); troubles.Judge(session,chart,e,time); flashes.Judge(session,e,time);
             }
             troubles.Present(session,chart,time); flashes.Present(session.WorldTime(time)); feverView.Present(session,time);
-            smallStop.Present(session,time);
+            smallStop.Present(session,time); towers.Present(session,time);
             feast.Present(session,time);
             finale.Present(session,time,space);
-            celebration.Present(session,time,space); bow.Present(session,time,space);
+            celebration.Present(session,time,space);
+            bow.Present(session,time,space);
             bool bowing = session.IsBowing(time);
             float hudAlpha = bowing ? 1-Mathf.Clamp01((float)(time-session.BowStartTime)/RhythmUnityConfig.BowFadeSeconds) : 1;
             hudGroup.alpha = hudAlpha; pauseView.SetGameplayAlpha(hudAlpha,!bowing);
@@ -265,7 +293,7 @@ namespace Sakuya.Unity.Rhythm
             if (!session.Finished && !session.Failed) return;
             ended = true; pointers.Reset(); audioPlayer.Stop(); notes.Clear();
             ClearPause();
-            feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0); flashes.Clear(); troubles.Clear();
+            towers.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0); flashes.Clear(); troubles.Clear();
             flow.FinishSong();
             var earned = RhythmAchievements.Evaluate(session);
             var recorded = NightAchievementStore.Record(flow.SelectedNight!.Id,earned);

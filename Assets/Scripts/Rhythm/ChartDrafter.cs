@@ -18,11 +18,15 @@ namespace Sakuya.Rhythm
         public double Density;
         // Maximum number of notes in a half-beat run; 0 and 1 both forbid pairs.
         public int MaxHalfBeatRun;
+        // Zero keeps existing charts unrestricted. Counts notes, not gaps.
+        public int MaxOneBeatRun;
         public bool OnBeatOnly;
     }
 
     public sealed class ChartDraftPlan
     {
+        public TowerSection[] Towers = Array.Empty<TowerSection>();
+        public MeilingFinaleSection? MeilingFinale;
         public double Bpm;
         public double OffsetSeconds;
         public int LengthBeats;
@@ -40,7 +44,9 @@ namespace Sakuya.Rhythm
             Math.Abs(beat / RhythmConfig.HalfBeat - Math.Round(beat / RhythmConfig.HalfBeat)) < RhythmConfig.BeatTolerance;
         private static bool Contains(ChartDraftRange range, double beat) => beat >= range.StartBeat && beat < range.EndBeat;
         private static bool Rest(ChartDraftPlan plan, double beat) => plan.RestRanges.Any(r => Contains(r, beat));
-        private static bool ForbiddenNormal(ChartDraftPlan plan, double beat) => Rest(plan, beat) || plan.FeverBeats.Any(s =>
+        private static bool ForbiddenNormal(ChartDraftPlan plan, double beat) => Rest(plan, beat) ||
+            plan.Towers.Any(t => beat >= t.beat-RhythmConfig.TowerLeadBeats && beat < t.beat+RhythmConfig.TowerReservedEndBeats) ||
+            (plan.MeilingFinale != null && plan.MeilingFinale.beat > 0 && beat >= plan.MeilingFinale.beat-RhythmConfig.MeilingFinaleLeadBeats) || plan.FeverBeats.Any(s =>
             Math.Abs(beat - s) < RhythmConfig.BeatTolerance ||
             (beat >= s + RhythmConfig.FeverSectionBeats && beat < s + RhythmConfig.FeverSectionBeats + RhythmConfig.FeverRecoveryBeats));
 
@@ -50,7 +56,7 @@ namespace Sakuya.Rhythm
             CheckPlan(strength, plan);
             var chart = new ChartData {
                 tempos = new[] { new TempoPoint { bpm = plan.Bpm } }, offsetSeconds = plan.OffsetSeconds,
-                lengthBeats = plan.LengthBeats,
+                lengthBeats = plan.LengthBeats, towers = plan.Towers, meilingFinale = plan.MeilingFinale,
                 fevers = plan.FeverBeats.OrderBy(b => b).Select(b => new FeverSection { beat = b }).ToArray()
             };
             var normals = plan.CirnoBeats.Select(b => new ChartEvent {
@@ -75,7 +81,23 @@ namespace Sakuya.Rhythm
                 }
             }
             normals = normals.OrderBy(e => e.beat).ToList();
-            PlaceDishes(normals, strength);
+            // Fixed tower notes constrain the dish immediately before/after each tower.
+            var fixedNotes = new List<ChartEvent>();
+            var towerPaths = new Dictionary<ChartEvent, ChartEvent[]>();
+            foreach (var tower in plan.Towers)
+            {
+                var path = new ChartEvent[RhythmConfig.TowerNoteCount];
+                for (int i=0;i<RhythmConfig.TowerNoteCount;i++)
+                {
+                    var p = RhythmConfig.TowerPathPosition(tower.plates,RhythmConfig.TowerNoteBeats[i]-RhythmConfig.TowerTraceStartBeat,true);
+                    path[i] = new ChartEvent { beat = tower.beat+RhythmConfig.TowerNoteBeats[i], kind = "tower",
+                        x = tower.fromLeft ? p.x : RhythmConfig.ScreenWidth-p.x, y = p.y };
+                }
+                fixedNotes.AddRange(path);
+                towerPaths.Add(path[0], path);
+            }
+            var placement = normals.Concat(fixedNotes).OrderBy(e => e.beat).ToList();
+            PlaceDishes(placement, strength, towerPaths);
             var events = new List<ChartEvent>(normals);
             foreach (double s in plan.FeverBeats)
             {
@@ -111,12 +133,15 @@ namespace Sakuya.Rhythm
         private static bool RunsAllowed(IEnumerable<double> beats, ChartDraftPlan plan)
         {
             double? previous = null;
-            int run = 1;
+            int run = 1, oneBeatRun = 1;
             foreach (double beat in beats.OrderBy(b => b))
             {
                 run = previous.HasValue && Math.Abs(beat - previous.Value - RhythmConfig.HalfBeat) < RhythmConfig.BeatTolerance
                     ? run + 1 : 1;
+                oneBeatRun = previous.HasValue && Math.Abs(beat - previous.Value - 1) < RhythmConfig.BeatTolerance
+                    ? oneBeatRun + 1 : 1;
                 var section = plan.Sections.First(s => Contains(s, beat));
+                if (section.MaxOneBeatRun > 0 && oneBeatRun > section.MaxOneBeatRun) return false;
                 if (run > Math.Max(1, section.MaxHalfBeatRun)) return false;
                 previous = beat;
             }
@@ -137,19 +162,19 @@ namespace Sakuya.Rhythm
                 plan.LengthBeats > int.MaxValue / RhythmConfig.DraftSamplesPerBeat ||
                 strength.Any(s => !Finite(s) || s < 0 || s > 1))
                 throw new ArgumentException("Invalid tempo, length, or quarter-beat strengths.");
-            if (plan.Sections == null || plan.RestRanges == null || plan.FeverBeats == null || plan.CirnoBeats == null)
+            if (plan.Sections == null || plan.RestRanges == null || plan.FeverBeats == null || plan.CirnoBeats == null || plan.Towers == null)
                 throw new ArgumentException("Plan arrays must not be null.", nameof(plan));
             foreach (var r in plan.Sections.Cast<ChartDraftRange>().Concat(plan.RestRanges))
                 if (r == null || !OnGrid(r.StartBeat) || !OnGrid(r.EndBeat) || r.StartBeat < 0 || r.EndBeat > plan.LengthBeats || r.StartBeat >= r.EndBeat)
                     throw new ArgumentException("Invalid half-open range.", nameof(plan));
             var sections = plan.Sections.OrderBy(s => s.StartBeat).ToArray();
             for (int i = 0; i < sections.Length; i++)
-                if (!Finite(sections[i].Density) || sections[i].Density < 0 || sections[i].Density > 1 / RhythmConfig.HalfBeat || sections[i].MaxHalfBeatRun < 0 ||
+                if (!Finite(sections[i].Density) || sections[i].Density < 0 || sections[i].Density > 1 / RhythmConfig.HalfBeat || sections[i].MaxHalfBeatRun < 0 || sections[i].MaxOneBeatRun < 0 ||
                     (i > 0 && sections[i - 1].EndBeat > sections[i].StartBeat))
                     throw new ArgumentException("Invalid density or overlapping sections.", nameof(plan));
             // Validate fever windows before indexing their samples.
             var skeleton = new ChartData { lengthBeats = plan.LengthBeats, offsetSeconds = plan.OffsetSeconds,
-                tempos = new[] { new TempoPoint { bpm = plan.Bpm } },
+                tempos = new[] { new TempoPoint { bpm = plan.Bpm } }, towers = plan.Towers, meilingFinale = plan.MeilingFinale,
                 fevers = plan.FeverBeats.Select(b => new FeverSection { beat = b }).ToArray() };
             if (ChartValidator.Validate(skeleton).Count != 0) throw new ArgumentException("Invalid fever windows.", nameof(plan));
             var holds = plan.CirnoBeats.OrderBy(b => b).ToArray();
@@ -174,7 +199,8 @@ namespace Sakuya.Rhythm
 
         // Safe positions spread isolated notes across quadrants. Strong runs traverse a
         // circle. Backward reachability ensures that every choice can still reach a hold.
-        private static void PlaceDishes(List<ChartEvent> notes, double[] strength)
+        private static void PlaceDishes(List<ChartEvent> notes, double[] strength,
+            IReadOnlyDictionary<ChartEvent, ChartEvent[]> towerPaths)
         {
             var points = new List<ChartEvent>();
             foreach (double x in new[] { RhythmConfig.DishMinX, RhythmConfig.DraftLeftCircleX,
@@ -187,7 +213,15 @@ namespace Sakuya.Rhythm
             {
                 var group = new Placement { Start = i };
                 groups.Add(group);
-                if (notes[i].kind == "cirno") { group.Options.Add(new[] { notes[i] }); continue; }
+                // A tower is one continuous slide. Only its entry and exit connect
+                // to other placements; its internal checkpoints need no travel check.
+                if (towerPaths.TryGetValue(notes[i], out var towerPath))
+                {
+                    group.Options.Add(towerPath);
+                    i += towerPath.Length - 1;
+                    continue;
+                }
+                if (notes[i].kind != "dish") { group.Options.Add(new[] { notes[i] }); continue; }
                 int run = 1;
                 while (i + run < notes.Count && notes[i + run].kind == "dish" &&
                     notes[i + run].beat - notes[i + run - 1].beat == RhythmConfig.HalfBeat &&

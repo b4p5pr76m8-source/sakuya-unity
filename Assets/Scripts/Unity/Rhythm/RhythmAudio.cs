@@ -15,6 +15,9 @@ namespace Sakuya.Unity.Rhythm
         private AudioLowPassFilter lowPass = null!;
         private AudioClip tick = null!, tap = null!, perfect = null!, click = null!, chargeClick = null!;
         private AudioClip finaleWhoosh = null!;
+        private AudioClip towerClink = null!, towerCrash = null!;
+        private readonly System.Collections.Generic.HashSet<int> transfersPlayed = new System.Collections.Generic.HashSet<int>();
+        private readonly System.Collections.Generic.HashSet<int> crashesPlayed = new System.Collections.Generic.HashSet<int>();
         private AudioClip knifeImpact = null!;
         private int releasesPlayed, tidyPlayed, smallResumesPlayed;
         private readonly System.Collections.Generic.HashSet<int> impactsPlayed = new System.Collections.Generic.HashSet<int>();
@@ -40,6 +43,7 @@ namespace Sakuya.Unity.Rhythm
             menuEffects = menuChild.AddComponent<AudioSource>(); menuEffects.playOnAwake = false; menuEffects.ignoreListenerPause = true;
             menuNormal = MenuWave(MenuSound.Normal); menuForward = MenuWave(MenuSound.Forward); menuBack = MenuWave(MenuSound.Back);
             tick = Wave("Tick",RhythmUnityConfig.TickSeconds,RhythmUnityConfig.TickFrequency);
+            towerClink = TowerSound(false); towerCrash = TowerSound(true);
             tap = Impact(); perfect = Chime(); finaleWhoosh = Whoosh();
             knifeImpact = Wave("KnifeImpact",RhythmUnityConfig.KnifeImpactSeconds,RhythmUnityConfig.KnifeImpactFrequency);
             chargeClick = Wave("ChargeClick",RhythmUnityConfig.ChargeClickSeconds,RhythmUnityConfig.ChargeClickFrequency);
@@ -199,8 +203,29 @@ namespace Sakuya.Unity.Rhythm
                 nextMetronomeBeat++;
             }
         }
+        public void UseMusic(AudioClip clip) { music.Stop(); music.clip = clip; }
+        private static AudioClip TowerSound(bool crash)
+        {
+            float seconds = crash ? RhythmUnityConfig.TowerCrashSeconds : RhythmUnityConfig.TowerClinkSeconds;
+            float frequency = crash ? RhythmUnityConfig.TowerCrashFrequency : RhythmUnityConfig.TowerClinkFrequency;
+            float decay = crash ? RhythmUnityConfig.TowerCrashDecay : RhythmUnityConfig.TowerClinkDecay;
+            var data = new float[(int)(seconds*RhythmUnityConfig.SampleRate)];
+            uint seed = RhythmUnityConfig.TowerSoundSeed;
+            for (int i=0;i<data.Length;i++)
+            {
+                seed ^= seed<<13; seed ^= seed>>17; seed ^= seed<<5;
+                double t=(double)i/RhythmUnityConfig.SampleRate, phase=2*Math.PI*frequency*t;
+                double noise=(double)seed/uint.MaxValue*2-1;
+                double metal=(Math.Sin(phase)+RhythmUnityConfig.TowerSoundHarmonicMix*Math.Sin(phase*RhythmUnityConfig.TowerSoundHarmonic))/
+                    (1+RhythmUnityConfig.TowerSoundHarmonicMix);
+                data[i]=(float)((crash ? metal*(1-RhythmUnityConfig.TowerSoundNoiseMix)+noise*RhythmUnityConfig.TowerSoundNoiseMix : metal)*
+                    Math.Exp(-decay*t)*(1-t/seconds));
+            }
+            return Clip(crash ? "TowerCrash" : "TowerClink",data);
+        }
         public double Play()
         {
+            transfersPlayed.Clear(); crashesPlayed.Clear();
             releasesPlayed = tidyPlayed = smallResumesPlayed = 0; impactsPlayed.Clear();
             music.Stop(); effects.Stop(); lastTick = int.MinValue; lastCharge = 0;
             music.volume = 1; lowPass.cutoffFrequency = RhythmUnityConfig.NormalCutoff;
@@ -223,6 +248,13 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Present(RhythmSession session, ChartData chart, double time)
         {
+            foreach (var tower in session.Towers)
+            {
+                if (tower.State == MeilingTowerState.Collapsed && time >= tower.CollapseTime && crashesPlayed.Add(tower.Index))
+                    effects.PlayOneShot(towerCrash,RhythmUnityConfig.TowerCrashVolume);
+                if (tower.State == MeilingTowerState.Supported && time >= tower.TransferTime && transfersPlayed.Add(tower.Index))
+                    effects.PlayOneShot(towerClink,RhythmUnityConfig.TowerClinkVolume);
+            }
             while (releasesPlayed < session.KnifeReleases.Count)
             {
                 effects.PlayOneShot(finaleWhoosh,RhythmUnityConfig.FinaleWhooshVolume);
@@ -244,6 +276,7 @@ namespace Sakuya.Unity.Rhythm
                     if (time >= stop.EndTime) resumed++;
                 }
                 if (stop.Feast != null && time >= stop.Feast.ArrivalTime) resumed++;
+                if (stop.Tower != null && time >= stop.EndTime) resumed++;
             }
             while (tidyPlayed < collected) { effects.PlayOneShot(tap,RhythmUnityConfig.TapVolume); tidyPlayed++; }
             while (smallResumesPlayed < resumed) { effects.PlayOneShot(perfect,RhythmUnityConfig.PerfectVolume); smallResumesPlayed++; }
@@ -272,6 +305,6 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Stop() { lowPass.cutoffFrequency = RhythmUnityConfig.NormalCutoff; music.volume = 1; metronomePlaying = false; foreach (var source in metronome) source.Stop(); music.Stop(); effects.Stop(); }
         private void OnDestroy()
-        { if (menuForward != null) Destroy(menuForward); if (menuNormal != null) Destroy(menuNormal); if (menuBack != null) Destroy(menuBack); if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
+        { if (towerClink != null) Destroy(towerClink); if (towerCrash != null) Destroy(towerCrash); if (menuForward != null) Destroy(menuForward); if (menuNormal != null) Destroy(menuNormal); if (menuBack != null) Destroy(menuBack); if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
     }
 }

@@ -415,6 +415,46 @@
     {
       "key": "clockHour11",
       "value": "XI"
+    },
+    {
+      "key": "night2Synopsis",
+      "value": "今夜は門番の美鈴が、お皿運びを\n手伝ってくれるそうですわ。やる気は十分。\n……積み方も、十分すぎるほどに。\nまあ、落とす前に時間を止めれば\nいいだけのこと。"
+    },
+    {
+      "key": "ch1-n2StoryLast",
+      "value": "――美鈴、走らないで"
+    },
+    {
+      "key": "howToTower",
+      "value": "美鈴の塔"
+    },
+    {
+      "key": "howToTowerBody",
+      "value": "美鈴が料理の塔をかかえて走ってくる！\n光る輪を指で追いかけて、道の終わりまで支えて。\n落とさなければ、咲夜が時を止めて並べてくれる"
+    },
+    {
+      "key": "meilingTowerCall1",
+      "value": "おっとっと！"
+    },
+    {
+      "key": "meilingTowerCall2",
+      "value": "わわわっ！"
+    },
+    {
+      "key": "meilingTowerCall3",
+      "value": "ひゃああっ！"
+    },
+    {
+      "key": "meilingTowerCrash",
+      "value": "ガッシャーン！"
+    },
+    {
+      "key": "meilingTowerSurprise",
+      "value": "あれ？"
+    },
+    {
+      "key": "achievementNightHeading",
+      "value": "{0}　実績"
     }
   ]
 }

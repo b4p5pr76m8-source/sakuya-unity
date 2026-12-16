@@ -33,10 +33,11 @@ namespace Sakuya.Rhythm
     {
         private double from, target, changedAt, duration, riseAt = double.NegativeInfinity;
         private double burstAt = double.NegativeInfinity, lastStop = double.NegativeInfinity;
+        private double lastDrain = double.NegativeInfinity;
         public void Reset()
         {
             from = target = changedAt = duration = 0;
-            riseAt = burstAt = lastStop = double.NegativeInfinity;
+            riseAt = burstAt = lastStop = lastDrain = double.NegativeInfinity;
         }
         public static double Target(bool right,int streak,int combo) => right ? 1 : combo <= 0 ? 0 : Clamp((double)streak/combo);
         private static double Clamp(double value) => Math.Max(0,Math.Min(1,value));
@@ -75,6 +76,25 @@ namespace Sakuya.Rhythm
             bool flash = right && time >= chargeTime && time-chargeTime < RhythmConfig.WatchChargeFlashSeconds;
             if (flash) glow = 1;
             return new PocketWatchFrame(level,sway,1-progress,progress,glow,flash);
+        }
+        // Second-night adapter shares the existing liquid/burst animation without
+        // advertising a combo-charge right or a charge-complete flash.
+        public PocketWatchFrame Sample(double time,double beat,RhythmSession session)
+        {
+            if (session.Night.UsesComboCharge)
+                return Sample(time,beat,session.HasTimeStopRight,session.ChargeStreak,session.ChargeCombo,
+                    session.LastTimeStopTime,session.LastChargeTime,session.AnticipationProgress(time));
+            if (session.LastWatchDrainTime > lastDrain && time >= session.LastWatchDrainTime)
+            {
+                from = LevelAt(session.LastWatchDrainTime); target = 0;
+                changedAt = lastDrain = session.LastWatchDrainTime; duration = RhythmConfig.WatchDrainSeconds;
+            }
+            if (session.LastTimeStopTime > lastStop && time >= session.LastTimeStopTime)
+            {
+                from = target = 1; duration = 0;
+            }
+            return Sample(time,beat,false,(int)System.Math.Round(session.WatchLevel*RhythmConfig.TowerNoteCount),
+                RhythmConfig.TowerNoteCount,session.LastTimeStopTime,double.NegativeInfinity,0);
         }
         // Logical y points up. Both water surfaces are clipped to the circle by the mesh.
         public static double Surface(double x,double time,PocketWatchFrame frame,bool rear = false)

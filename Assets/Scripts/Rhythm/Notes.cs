@@ -13,7 +13,9 @@ namespace Sakuya.Rhythm
         public double HoldSeconds;
         public NoteStatus Status;
         public Judgement? Result;
-        public int TroubleId;
+        public int TroubleId = -1;
+        public MeilingTower? Tower { get; internal set; }
+        public int TowerIndex { get; internal set; }
         public double AppearTime;
         internal int HoldingPointerId;
     }

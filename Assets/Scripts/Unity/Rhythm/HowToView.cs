@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using Sakuya.Rhythm;
 using TMPro;
 using UnityEngine;
@@ -18,14 +19,16 @@ namespace Sakuya.Unity.Rhythm
         private readonly Texture[] pictures, fingers;
         private readonly GameObject outerRing, innerRing;
         private bool beforeSong;
-        private static readonly string[] Headings = { "howToDish", "howToCirno", "howToWatch" };
-        private static readonly string[] Bodies = { "howToDishBody", "howToCirnoBody", "howToWatchBody" };
+        private IReadOnlyList<HowToPage> pages = Array.Empty<HowToPage>();
+        private readonly RectTransform towerPicture;
+        private static readonly string[] Headings = { "howToDish", "howToCirno", "howToWatch", "howToTower" };
+        private static readonly string[] Bodies = { "howToDishBody", "howToCirnoBody", "howToWatchBody", "howToTowerBody" };
         private static readonly string[] Dots = { "howToDots1", "howToDots2", "howToDots3" };
         public HowToView(Transform parent,RhythmMenuUi ui,RhythmText text,RhythmArt art,Action close)
         {
             this.text = text;
-            pictures = new Texture[] { art.FoodSalad,art.CirnoBlow,art.HowToWatch };
-            fingers = new Texture[] { art.FingerTap,art.FingerHold,art.FingerTap };
+            pictures = new Texture[] { art.FoodSalad,art.CirnoBlow,art.HowToWatch,art.MeilingCarry };
+            fingers = new Texture[] { art.FingerTap,art.FingerHold,art.FingerTap,art.FingerTap };
             root = RhythmVisualUi.Layer(parent,"HowTo");
             var shade = ui.Fill(root,"InputBlocker",new Rect(),RhythmUnityConfig.MenuModalDim);
             shade.raycastTarget = true; blocker = shade.rectTransform;
@@ -38,6 +41,18 @@ namespace Sakuya.Unity.Rhythm
             innerRing = RhythmVisualUi.Disc(panel,"TargetRing",RhythmUnityConfig.MenuHowToRingCenter,RhythmUnityConfig.MenuHowToInnerRadius,
                 RhythmUnityConfig.MenuCream,null,RhythmUnityConfig.MenuHowToInnerWidth).gameObject;
             picture = RhythmVisualUi.RawRect(panel,"Picture",pictures[0],RhythmUnityConfig.MenuHowToPicture);
+            towerPicture = RhythmUiFactory.Rect(panel,"TowerPicture",RhythmUnityConfig.HowToTowerPicture);
+            var meiling = RhythmVisualUi.Raw(towerPicture,"Meiling",art.MeilingCarry);
+            RhythmVisualUi.Place(meiling,art.MeilingCarry,RhythmUnityConfig.HowToTowerX,RhythmUnityConfig.HowToTowerY,RhythmUnityConfig.HowToTowerCharacterSize);
+            var palm=TowerPresentation.PlateBase(RhythmUnityConfig.HowToTowerX,RhythmUnityConfig.HowToTowerY,
+                RhythmUnityConfig.HowToTowerCharacterSize,RhythmUnityConfig.CharacterCanvasSize,RhythmUnityConfig.TowerPalm.x,RhythmUnityConfig.TowerPalm.y,RhythmUnityConfig.HowToTowerForwardOffset,false);
+            for (int i=0;i<RhythmUnityConfig.HowToTowerPlateCount;i++)
+            {
+                var plate=RhythmVisualUi.Raw(towerPicture,"Food"+i,MeilingTowerView.Food(art,i));
+                MeilingTowerView.PlacePlate(plate,MeilingTowerView.Food(art,i),palm.x,palm.y,i,RhythmUnityConfig.HowToTowerPlateCount,0,
+                    RhythmUnityConfig.HowToTowerPlateWidth,RhythmUnityConfig.HowToTowerPlateGap,0);
+            }
+            RhythmMenuUi.Graphic<TowerGuideGraphic>(towerPicture,"SlidePath",new Rect(Vector2.zero,RhythmUnityConfig.HowToTowerPicture.size));
             finger = RhythmVisualUi.RawRect(panel,"Finger",fingers[0],RhythmUnityConfig.MenuHowToFinger);
             body = ui.Label(panel,"Explanation",RhythmUnityConfig.MenuHowToBody,"",RhythmUnityConfig.MenuHowToBodySize,null,true);
             body.textWrappingMode = TextWrappingModes.Normal;
@@ -53,8 +68,8 @@ namespace Sakuya.Unity.Rhythm
             nextLabel = next.GetComponentInChildren<TextMeshProUGUI>();
             Hide();
         }
-        public void Show(bool beforeSong)
-        { this.beforeSong = beforeSong; pager.Reset(); Present(); root.gameObject.SetActive(true); root.SetAsLastSibling(); }
+        public void Show(bool beforeSong,IReadOnlyList<HowToPage> pages)
+        { this.beforeSong = beforeSong; this.pages = pages; pager.SetPageCount(pages.Count); Present(); root.gameObject.SetActive(true); root.SetAsLastSibling(); }
         public void Hide() => root.gameObject.SetActive(false);
         public void Fit(RhythmScreenSpace space)
         {
@@ -65,15 +80,22 @@ namespace Sakuya.Unity.Rhythm
         }
         private void Present()
         {
-            heading.text = text.Get(Headings[pager.Page]); body.text = text.Get(Bodies[pager.Page]); dots.text = text.Get(Dots[pager.Page]);
-            FitPicture(picture,pictures[pager.Page],pager.IsFirst ? RhythmUnityConfig.MenuHowToPicture : RhythmUnityConfig.MenuHowToLargePicture);
-            FitPicture(finger,fingers[pager.Page],RhythmUnityConfig.MenuHowToFinger);
-            outerRing.SetActive(pager.IsFirst); innerRing.SetActive(pager.IsFirst);
+            int page=(int)pages[pager.Page];
+            bool dish=pages[pager.Page]==HowToPage.Dish, tower=pages[pager.Page]==HowToPage.Tower;
+            heading.text = text.Get(Headings[page]); body.text = text.Get(Bodies[page]); dots.text = text.Get(Dots[pager.Page]);
+            dots.gameObject.SetActive(pager.PageCount>1);
+            // Buttons have a containing frame. Hide the whole frame, including its border and shadow.
+            prev.transform.parent.gameObject.SetActive(pager.PageCount>1);
+            picture.gameObject.SetActive(!tower); towerPicture.gameObject.SetActive(tower);
+            FitPicture(picture,pictures[page],dish ? RhythmUnityConfig.MenuHowToPicture : RhythmUnityConfig.MenuHowToLargePicture);
+            FitPicture(finger,fingers[page],tower ? RhythmUnityConfig.HowToTowerFinger : RhythmUnityConfig.MenuHowToFinger);
+            outerRing.SetActive(dish); innerRing.SetActive(dish);
             hint.gameObject.SetActive(pager.IsLast); prev.interactable = !pager.IsFirst;
             prevVisuals.alpha = pager.IsFirst ? RhythmUnityConfig.MenuHowToDisabledAlpha : 1;
-            Rect bounds = pager.IsLast ? RhythmUnityConfig.MenuHowToLongBody : RhythmUnityConfig.MenuHowToBody;
+            body.textWrappingMode = tower ? TextWrappingModes.NoWrap : TextWrappingModes.Normal;
+            Rect bounds = tower ? RhythmUnityConfig.HowToTowerBody : pager.IsLast ? RhythmUnityConfig.MenuHowToLongBody : RhythmUnityConfig.MenuHowToBody;
             body.rectTransform.anchoredPosition = new Vector2(bounds.x,-bounds.y); body.rectTransform.sizeDelta = bounds.size;
-            body.fontSize = pager.IsLast ? RhythmUnityConfig.MenuHowToLongBodySize : RhythmUnityConfig.MenuHowToBodySize;
+            body.fontSize = tower ? RhythmUnityConfig.HowToTowerBodySize : pager.IsLast ? RhythmUnityConfig.MenuHowToLongBodySize : RhythmUnityConfig.MenuHowToBodySize;
             nextLabel.text = text.Get(pager.IsLast ? (beforeSong ? "start" : "close") : "next");
         }
         private static void FitPicture(RawImage image,Texture texture,Rect bounds)
@@ -85,4 +107,23 @@ namespace Sakuya.Unity.Rhythm
             image.rectTransform.sizeDelta = new Vector2(width,height);
         }
     }
+    public sealed class TowerGuideGraphic : MaskableGraphic
+    {
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear(); raycastTarget=false;
+            var points=new (double x,double y)[RhythmUnityConfig.HowToPathSegments+1];
+            for(int i=0;i<points.Length;i++)
+            {
+                double p=i/(double)RhythmUnityConfig.HowToPathSegments;
+                points[i]=(RhythmUnityConfig.HowToPathX+p*RhythmUnityConfig.HowToPathWidth,
+                    RhythmUnityConfig.HowToPathY-RhythmUnityConfig.HowToPathHeight*Math.Sin(p*Math.PI*2));
+            }
+            NoteView.Ribbon(vh,points,RhythmUnityConfig.HowToPathBorder,RhythmUnityConfig.TowerPathInk);
+            NoteView.Ribbon(vh,points,RhythmUnityConfig.HowToPathCore,RhythmUnityConfig.TowerPathGold);
+            var target=points[(int)(RhythmUnityConfig.HowToTowerTargetProgress*RhythmUnityConfig.HowToPathSegments)];
+            NoteView.TowerTarget(vh,new Vector2((float)target.x,-(float)target.y),true,RhythmUnityConfig.HowToTowerTargetScale);
+        }
+    }
+
 }

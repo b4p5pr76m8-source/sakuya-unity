@@ -11,6 +11,7 @@ namespace Sakuya.Unity.Rhythm
         private readonly Dictionary<string,string> values = new Dictionary<string,string>();
         public RhythmText(TextAsset json)
         { foreach (var entry in JsonUtility.FromJson<Table>(json.text).entries) values.Add(entry.key,entry.value); }
+        public string AllCharacters => string.Concat(values.Values);
         public string Get(string key) => values.TryGetValue(key,out var value) ? value : key;
     }
 }

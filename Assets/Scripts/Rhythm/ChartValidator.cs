@@ -36,11 +36,39 @@ namespace Sakuya.Rhythm
                     if (fevers[j] != null && Math.Abs(f.beat - fevers[j].beat) < RhythmConfig.FeverSectionBeats)
                         errors.Add($"Fever {i}: overlapping section {j}.");
             }
+            var towers = c.towers ?? Array.Empty<TowerSection>();
+            bool finale = c.meilingFinale != null && !(c.meilingFinale.beat <= 0);
+            double finaleStart = finale ? c.meilingFinale!.beat-RhythmConfig.MeilingFinaleLeadBeats : double.PositiveInfinity;
+            if (finale && (!OnGrid(c.meilingFinale!.beat) || c.meilingFinale.beat % 1 != 0 || finaleStart < 0 || c.meilingFinale.beat >= c.lengthBeats))
+                errors.Add("Meiling finale: invalid beat or range.");
+            for (int i=0;i<towers.Length;i++)
+            {
+                var t = towers[i];
+                if (t == null) { errors.Add($"Tower {i}: null."); continue; }
+                double start = t.beat-RhythmConfig.TowerLeadBeats, end = t.beat+RhythmConfig.TowerReservedEndBeats;
+                if (!OnGrid(t.beat) || t.beat % 1 != 0 || start < 0 || end > c.lengthBeats || t.plates <= 0)
+                    errors.Add($"Tower {i}: invalid beat, range or plates.");
+                if (end > finaleStart) errors.Add($"Tower {i}: overlapping Meiling finale.");
+                for (int j=0;j<i;j++)
+                    if (towers[j] != null && start < towers[j].beat+RhythmConfig.TowerReservedEndBeats &&
+                        end > towers[j].beat-RhythmConfig.TowerLeadBeats) errors.Add($"Tower {i}: overlapping tower {j}.");
+                foreach (var f in fevers)
+                    if (f != null && start < f.beat+RhythmConfig.FeverSectionBeats &&
+                        end > f.beat) errors.Add($"Tower {i}: overlapping fever.");
+            }
             for (int i = 0; i < items.Length; i++)
             {
                 var e = items[i];
                 if (e == null) { errors.Add($"Event {i}: null."); continue; }
                 string label = $"Event {i} ({e.kind}, beat {e.beat})";
+                if (Normal(e))
+                {
+                    double end = e.beat + (e.kind == "cirno" ? RhythmConfig.HoldBeats : 0);
+                    if (e.beat >= finaleStart || end > finaleStart || towers.Any(t => t != null &&
+                        e.beat < t.beat+RhythmConfig.TowerReservedEndBeats &&
+                        (e.beat >= t.beat-RhythmConfig.TowerLeadBeats || end > t.beat-RhythmConfig.TowerLeadBeats)))
+                        errors.Add(label + ": normal note in tower/finale reserved interval.");
+                }
                 if (!OnGrid(e.beat)) errors.Add(label + ": beat must be a multiple of half a beat.");
                 if (!Finite(e.beat) || e.beat < 0 || e.beat >= c.lengthBeats) errors.Add(label + ": beat out of range.");
                 if (!Normal(e) && e.kind != "bonus") errors.Add(label + ": unknown kind.");

@@ -12,7 +12,7 @@ namespace Sakuya.Unity.Rhythm
         private readonly RectTransform popup, popupDesign, popupShade;
         private readonly RhythmMenuBackdrop backdrop;
         private readonly CanvasGroup controls;
-        private readonly TextMeshProUGUI nightLabel, storyLast;
+        private readonly TextMeshProUGUI nightLabel, storyLast, achievementHeading;
         private readonly TextMeshProUGUI[] storyLines;
         private readonly TextMeshProUGUI[][] stars;
         private readonly TextMeshProUGUI[] achievementRows;
@@ -88,9 +88,11 @@ namespace Sakuya.Unity.Rhythm
                 stars[i]=new TextMeshProUGUI[RhythmAchievements.All.Count];
                 if(night.Playable)
                 {
-                    var bounds=RhythmUnityConfig.MenuStars; bounds.x=r-RhythmUnityConfig.NightAchievementRight; bounds.y=((float)row.Height-bounds.height)/2;
+                    float rowScale=(float)row.LargeScale;
+                    var bounds=RhythmUnityConfig.MenuStars; bounds.x=r-RhythmUnityConfig.NightAchievementRight*rowScale; bounds.y=((float)row.Height-bounds.height*rowScale)/2;
                     var achievements=ui.Button(tile,"Achievements",bounds,"",() => OpenAchievements(night),
                         border:RhythmUnityConfig.MenuGold,fill:RhythmUnityConfig.MenuRed,borderWidth:RhythmUnityConfig.NightLockedBorder);
+                    achievements.transform.parent.localScale=Vector3.one*rowScale;
                     ui.Label(achievements.transform,"Label",RhythmUnityConfig.MenuStarsLabel,text.Get("achievements"),RhythmUnityConfig.MenuStarsLabelSize,RhythmUnityConfig.MenuGold);
                     for(int j=0;j<stars[i].Length;j++)
                     {
@@ -139,7 +141,7 @@ namespace Sakuya.Unity.Rhythm
             popupDesign = RhythmMenuUi.Group(popup,"Design");
             var panel = ui.Box(popupDesign,"Panel",RhythmUnityConfig.MenuAchievements,RhythmUnityConfig.MenuPanelRed,RhythmUnityConfig.MenuGold,RhythmUnityConfig.MenuPanelBorder);
             var blocker = ui.Fill(panel,"Block",new Rect(Vector2.zero,RhythmUnityConfig.MenuAchievements.size),Color.clear); blocker.raycastTarget = true;
-            ui.Label(panel,"Heading",RhythmUnityConfig.MenuAchievementsHeading,text.Get("achievements"),RhythmUnityConfig.MenuHowToHeadingSize);
+            achievementHeading=ui.Label(panel,"Heading",RhythmUnityConfig.MenuAchievementsHeading,text.Get("achievements"),RhythmUnityConfig.MenuHowToHeadingSize);
             for (int i = 0; i < achievementRows.Length; i++)
             {
                 var rect = RhythmUnityConfig.MenuAchievementRow; rect.y += i*RhythmUnityConfig.MenuAchievementRowStep;
@@ -153,9 +155,16 @@ namespace Sakuya.Unity.Rhythm
         public void Select(NightDefinition night)
         {
             selected = night; nightLabel.text = text.Get(night.NumberKey);
-            string[] lines = text.Get(night.SynopsisKey).Split('\n');
-            for (int i = 0; i < storyLines.Length; i++) storyLines[i].text = i < lines.Length ? lines[i] : string.Empty;
-            storyLast.text = text.Get(night.Id+"StoryLast");
+            string[] lines = text.Get(night.StoryKey).Split('\n');
+            for (int i = 0; i < storyLines.Length; i++)
+            {
+                storyLines[i].text = i < lines.Length ? lines[i] : string.Empty;
+                storyLines[i].fontSize = RhythmUnityConfig.MenuBodySize;
+                storyLines[i].enableAutoSizing = night == NightCatalog.All[1];
+                storyLines[i].fontSizeMax = RhythmUnityConfig.MenuBodySize;
+                storyLines[i].fontSizeMin = RhythmUnityConfig.MenuHowToLongBodySize;
+            }
+            storyLast.text = text.Get(night.StoryLastLineKey);
             RefreshAchievements();
         }
         private void RefreshAchievements()
@@ -171,6 +180,7 @@ namespace Sakuya.Unity.Rhythm
                     stars[n][i].color=earned ? RhythmUnityConfig.MenuGold : RhythmUnityConfig.MenuLocked;
                 }
             }
+            achievementHeading.text=string.Format(text.Get("achievementNightHeading"),text.Get(achievementNight.NumberKey));
             var modalSaved=NightAchievementStore.Load(achievementNight.Id);
             for(int i=0;i<achievementRows.Length;i++)
             {

@@ -13,6 +13,9 @@ namespace Sakuya.Editor
         // One manifest, shared by the standalone menu and scene setup.
         private static readonly string[] Files =
         {
+            RhythmUnityConfig.MeilingCarryPath,
+            RhythmUnityConfig.MeilingEmptyPath,
+            RhythmUnityConfig.MeilingCrushedPath,
             RhythmUnityConfig.SkyPath,
             RhythmUnityConfig.SkyStoppedPath,
             RhythmUnityConfig.WallPath,

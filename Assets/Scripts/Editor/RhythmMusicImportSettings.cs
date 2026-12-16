@@ -22,7 +22,8 @@ namespace Sakuya.Editor
             importer.loadInBackground = false;
             foreach (string platform in new[] { "Standalone","Android","iPhone","WebGL" }) importer.ClearSampleSettingOverride(platform);
         }
-        internal static void ApplyAll()
+        [MenuItem("Tools/Sakuya/Apply Rhythm Music Import Settings")]
+        public static void ApplyAll()
         {
             foreach (string guid in AssetDatabase.FindAssets("t:AudioClip",new[] { RhythmUnityConfig.MusicFolder.TrimEnd('/') }))
             {

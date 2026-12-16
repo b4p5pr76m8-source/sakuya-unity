@@ -34,9 +34,10 @@ namespace Sakuya.Rhythm
     public static class FoodCourse
     {
         // Intro has no dishes in the chart; use the first course there as well.
-        public static FoodKind AtJudgementBeat(double beat) =>
-            beat + RhythmConfig.BeatTolerance >= RhythmConfig.DessertStartBeat ? FoodKind.Pudding :
-            beat + RhythmConfig.BeatTolerance >= RhythmConfig.MainStartBeat ? FoodKind.Steak :
-            beat + RhythmConfig.BeatTolerance >= RhythmConfig.SoupStartBeat ? FoodKind.Soup : FoodKind.Salad;
+        public static FoodKind AtJudgementBeat(double beat) => AtJudgementBeat(beat,NightCatalog.All[0]);
+        public static FoodKind AtJudgementBeat(double beat,NightDefinition night) =>
+            beat + RhythmConfig.BeatTolerance >= night.DessertStartBeat ? FoodKind.Pudding :
+            beat + RhythmConfig.BeatTolerance >= night.MainStartBeat ? FoodKind.Steak :
+            beat + RhythmConfig.BeatTolerance >= night.SoupStartBeat ? FoodKind.Soup : FoodKind.Salad;
     }
 }

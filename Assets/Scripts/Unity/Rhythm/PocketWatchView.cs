@@ -53,8 +53,7 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Present(RhythmSession session,double beat,double time)
         {
-            var frame = motion.Sample(time,beat,session.HasTimeStopRight,session.ChargeStreak,session.ChargeCombo,
-                session.LastTimeStopTime,session.LastChargeTime,session.AnticipationProgress(time));
+            var frame = motion.Sample(time,beat,session);
             float burst = (float)frame.Burst;
             Color color = frame.ChargeFlash ? Color.white : RhythmUnityConfig.WatchGlowColor;
             color.a = Mathf.Clamp01(RhythmUnityConfig.WatchGlowBaseAlpha*(float)frame.Level+

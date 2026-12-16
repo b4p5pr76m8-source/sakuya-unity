@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Sakuya.Rhythm
 {
-    public enum TimeStopKind { Small, Large }
+    public enum TimeStopKind { Small, Large, Tower }
 
     public sealed class TimeStop
     {
@@ -20,7 +20,8 @@ namespace Sakuya.Rhythm
         public double RemovalEndTime { get; internal set; }
         public TidyPlates? Tidy { get; internal set; }
         public FeastPlates? Feast { get; internal set; }
-        public int MoodRecovery => Kind == TimeStopKind.Small ? RhythmConfig.SmallTimeStopMoodRecovery : RhythmConfig.TimeStopMoodRecovery;
+        public MeilingTower? Tower { get; internal set; }
+        public int MoodRecovery => Kind != TimeStopKind.Large ? RhythmConfig.SmallTimeStopMoodRecovery : RhythmConfig.TimeStopMoodRecovery;
         internal int KnifeCount, AutoStep;
         internal bool Recovered;
         internal TimeStop(TimeStopKind kind, double targetBeat, int showcaseIndex = -1, bool isFinale = false)
@@ -29,6 +30,13 @@ namespace Sakuya.Rhythm
 
     public sealed class RhythmSession
     {
+        private readonly Dictionary<int,(double x,double y)> heldPointers = new Dictionary<int,(double x,double y)>();
+        private readonly List<MeilingTower> towers = new List<MeilingTower>();
+        public IReadOnlyList<MeilingTower> Towers { get; }
+        public NightDefinition Night { get; }
+        public double LastWatchDrainTime { get; private set; } = double.NegativeInfinity;
+        public double WatchLevel => Night.UsesComboCharge ? PocketWatchPresentation.Target(HasTimeStopRight,ChargeStreak,ChargeCombo) :
+            towers.Where(t => t.State != MeilingTowerState.Collapsed && !t.StopStarted).Sum(t => t.Hits)/(double)RhythmConfig.TowerNoteCount;
         private readonly List<Note> notes = new List<Note>();
         private readonly List<Trouble> troubles = new List<Trouble>();
         private readonly List<JudgeEvent> events = new List<JudgeEvent>();
@@ -126,7 +134,7 @@ namespace Sakuya.Rhythm
             get
             {
                 if (Failed || PendingTimeStop != null) return double.PositiveInfinity;
-                double start = BeatMath.BeatToSeconds(chart,chart.lengthBeats-RhythmConfig.BowBeats);
+                double start = BeatMath.BeatToSeconds(chart,chart.lengthBeats-Night.BowBeats);
                 foreach (var note in notes)
                     start = Math.Max(start,Math.Max(note.CloseTime+RhythmConfig.MissWindow,
                         note.CloseTime+note.HoldSeconds));
@@ -149,8 +157,11 @@ namespace Sakuya.Rhythm
             return true;
         }
 
-        public RhythmSession(ChartData chart, int seed, int chargeCombo = RhythmConfig.DefaultChargeCombo)
+        public RhythmSession(ChartData chart,int seed,NightDefinition night) : this(chart,seed,night.ChargeCombo,night) { }
+        public RhythmSession(ChartData chart, int seed, int chargeCombo = RhythmConfig.DefaultChargeCombo, NightDefinition? night = null)
         {
+            Night = night ?? NightCatalog.All[0];
+            Towers = towers.AsReadOnly();
             if (chargeCombo <= 0) throw new ArgumentOutOfRangeException(nameof(chargeCombo));
             this.chart = chart; ChargeCombo = chargeCombo;
             Seed = seed;
@@ -200,6 +211,16 @@ namespace Sakuya.Rhythm
                     FrostEndTime = BeatMath.BeatToSeconds(chart, item.beat + RhythmConfig.FrostBeats)
                 });
             }
+            foreach (var section in (chart.towers ?? Array.Empty<TowerSection>()).OrderBy(t => t.beat))
+            {
+                var tower = new MeilingTower(chart,section,towers.Count,notes.Count);
+                towers.Add(tower); notes.AddRange(tower.Notes);
+            }
+            if (towers.Count > 0)
+            {
+                notes.Sort((a,b) => a.CloseTime.CompareTo(b.CloseTime));
+                for (int i=0;i<notes.Count;i++) notes[i].Id = i;
+            }
         }
 
         // Input batches must arrive in successive song-time order; ties preserve caller order.
@@ -208,6 +229,12 @@ namespace Sakuya.Rhythm
             foreach (PointerEvent input in inputs.OrderBy(i => i.Time))
             {
                 var scheduledBeforeInput = PendingTimeStop;
+                Advance(input.Time,false);
+                if (input.Phase == PointerPhase.Up) heldPointers.Remove(input.PointerId);
+                else heldPointers[input.PointerId] = (input.X,input.Y);
+                foreach (var tower in towers) tower.RememberPointers(input.Time,heldPointers.Values);
+                // At an exact sample tie, consume this input first. Equal-time inputs keep
+                // caller order, including when successive batches divide that sequence.
                 Advance(input.Time);
                 if (Failed) break;
                 if (IsBowing(input.Time)) continue;
@@ -223,6 +250,7 @@ namespace Sakuya.Rhythm
                     }
                     continue;
                 }
+                if (input.Phase != PointerPhase.Down) continue;
                 if (scheduledBeforeInput != null && scheduledBeforeInput.StartTime == input.Time) continue;
                 if (IsNowWindow(input.Time))
                 {
@@ -235,7 +263,7 @@ namespace Sakuya.Rhythm
                     if (activeSmall.Tidy!.CollectNearest(input.X,input.Y,input.Time)) Score += RhythmConfig.TidyScore;
                     continue;
                 }
-                if (IsCutIn(input.Time)) continue;
+                if (activeSmall?.Kind == TimeStopKind.Tower || IsCutIn(input.Time)) continue;
                 int knifeSection = FrozenWorldSection(input.Time);
                 if (knifeSection >= 0)
                 {
@@ -247,6 +275,7 @@ namespace Sakuya.Rhythm
                 {
                     double radius = RhythmConfig.HitRadius;
                     double dx = input.X - note.X, dy = input.Y - note.Y;
+                    if (note.Tower != null && note.TowerIndex > 0) continue;
                     if (note.Status != NoteStatus.Pending ||
                         dx * dx + dy * dy > radius * radius ||
                         Judge.Of(input.Time - note.CloseTime) == null) continue;
@@ -268,7 +297,7 @@ namespace Sakuya.Rhythm
             if (playTime >= finishTime) Finished = true;
         }
 
-        private void Advance(double time)
+        private void Advance(double time,bool includeSamples = true)
         {
             // Merge automatic outcomes with the stop timeline. Timeouts are strictly
             // after their deadline; holding completions at a tie run first.
@@ -288,6 +317,7 @@ namespace Sakuya.Rhythm
                     }
                     else if (note.Status == NoteStatus.Pending)
                     {
+                        if (note.Tower != null && note.TowerIndex > 0) continue;
                         due = note.CloseTime + RhythmConfig.MissWindow;
                         priority = 2;
                         if (time <= due) continue;
@@ -312,12 +342,27 @@ namespace Sakuya.Rhythm
                     BeatMath.BeatToSeconds(chart,PendingTimeStop.TargetBeat + RhythmConfig.NowWindowBeats);
                 int recovery = timeStops.FindIndex(f => !f.Recovered && f.EndTime <= time);
                 double recoveryTime = recovery < 0 ? double.PositiveInfinity : timeStops[recovery].EndTime;
-                double boundary = Math.Min(nextTime,Math.Min(showcaseTime,Math.Min(automaticTime,recoveryTime)));
+                var towerStart = towers.Where(t => t.State == MeilingTowerState.Supported && !t.StopStarted && t.FreezeTime <= time)
+                    .OrderBy(t => t.FreezeTime).FirstOrDefault();
+                double towerTime = towerStart?.FreezeTime ?? double.PositiveInfinity;
+                var sampleTower = towers.OrderBy(t => t.NextSampleTime).FirstOrDefault();
+                double sampleTime = sampleTower?.NextSampleTime ?? double.PositiveInfinity;
+                if (sampleTime > time || (!includeSamples && sampleTime == time)) sampleTime = double.PositiveInfinity;
+                double boundary = Math.Min(sampleTime,Math.Min(towerTime,Math.Min(nextTime,Math.Min(showcaseTime,Math.Min(automaticTime,recoveryTime)))));
                 if (AdvanceAutoTidy(time,boundary)) continue;
                 if (AdvanceAutoKnife(time,boundary)) continue;
                 // Holds completing exactly at an eligibility boundary earn the right first.
                 if (next != null && nextPriority == 0 && nextTime == boundary)
                 { Complete(next,next.Result!.Value,nextTime); continue; }
+                if (towerStart != null && towerTime == boundary)
+                {
+                    towerStart.StopStarted = true;
+                    var towerStop = new TimeStop(TimeStopKind.Tower,towerStart.Beat+RhythmConfig.TowerStopBeat)
+                    { Tower = towerStart, StartTime = towerTime, StartBeat = towerStart.Beat+RhythmConfig.TowerStopBeat,
+                        CutInEndTime = towerTime, EndTime = towerStart.ResumeTime, RemovalEndTime = towerStart.ResumeTime };
+                    timeStops.Add(towerStop); TimeStopCount++; LastTimeStopTime = CutInEndTime = towerTime;
+                    continue;
+                }
                 if (showcase >= 0 && showcaseTime == boundary)
                 {
                     showcaseChecked[showcase] = true;
@@ -340,10 +385,17 @@ namespace Sakuya.Rhythm
                     }
                     if (stop.Kind == TimeStopKind.Large)
                         knifeReleases.Add(new KnifeRelease(recovery,recoveryTime,stop.KnifeCount,finale ? FinaleBonus : 0,finale));
+                    if (stop.Tower != null) Score += stop.Tower.Plates * RhythmConfig.TowerPlateScore;
                     LastRecoveryAmount = stop.MoodRecovery;
                     Mood = Math.Min(RhythmConfig.InitialMood,Mood + LastRecoveryAmount);
                     MoodRecoveryCount++; LastRecoveryTime = recoveryTime;
                     RecoverySmileEndTime = BeatMath.BeatToSeconds(chart,BeatMath.SecondsToBeat(chart,recoveryTime) + (stop.Kind == TimeStopKind.Large ? RhythmConfig.FeastServeBeats : RhythmConfig.RecoverySmileBeats));
+                    continue;
+                }
+                if (sampleTower != null && !double.IsPositiveInfinity(sampleTime) && sampleTime == boundary)
+                {
+                    var segment = sampleTower.Sample(sampleTime,out Judgement result);
+                    if (segment != null) Complete(segment,result,sampleTime);
                     continue;
                 }
                 if (next == null) return;
@@ -474,6 +526,7 @@ namespace Sakuya.Rhythm
                 if (note.Status == NoteStatus.Pending && note.CloseTime >= time && note.CloseTime <= stop.RemovalEndTime)
                 {
                     note.Status = NoteStatus.Removed;
+                    if (note.TroubleId < 0) continue;
                     var trouble = troubles[note.TroubleId];
                     trouble.State = TroubleState.Removed;
                     if (trouble.StartTime <= time)
@@ -488,22 +541,29 @@ namespace Sakuya.Rhythm
             note.Status = miss ? NoteStatus.Missed : NoteStatus.Hit;
             note.Result = result;
             events.Add(new JudgeEvent(note.Id, result, note.X, note.Y));
-            Trouble trouble = troubles[note.TroubleId];
-            trouble.State = miss ? TroubleState.Failed : TroubleState.Resolved;
-            trouble.IsHolding = false;
+            Trouble? trouble = note.TroubleId < 0 ? null : troubles[note.TroubleId];
+            if (trouble != null)
+            {
+                trouble.State = miss ? TroubleState.Failed : TroubleState.Resolved;
+                trouble.IsHolding = false;
+            }
+            note.Tower?.Judge(note,miss,time);
             if (miss)
             {
                 MissCount++;
                 Combo = 0; ChargeStreak = 0;
                 bool wasPinch = IsPinch;
-                Mood = Math.Max(0, Mood - (trouble.Kind == "dish" ? RhythmConfig.DishMissPenalty : RhythmConfig.CirnoMissPenalty));
+                int penalty = trouble?.Kind == "cirno" ? RhythmConfig.CirnoMissPenalty : RhythmConfig.DishMissPenalty;
+                if (note.Tower?.State == MeilingTowerState.Collapsed)
+                { penalty += RhythmConfig.TowerCollapsePenalty; LastWatchDrainTime = time; }
+                Mood = Math.Max(0, Mood - penalty);
                 if (!wasPinch && IsPinch) { PinchEntryCount++; LastPinchTime = time; }
                 Failed = Mood == 0;
             }
             else
             {
-                ChargeStreak = Math.Min(ChargeCombo, ChargeStreak + 1);
-                if (!HasTimeStopRight && ChargeStreak == ChargeCombo)
+                if (Night.UsesComboCharge) ChargeStreak = Math.Min(ChargeCombo, ChargeStreak + 1);
+                if (Night.UsesComboCharge && !HasTimeStopRight && ChargeStreak == ChargeCombo)
                 { HasTimeStopRight = true; ChargeEarnedCount++; LastChargeTime = time; ScheduleSmall(time); }
                 Combo++;
                 MaxCombo = Math.Max(MaxCombo, Combo);

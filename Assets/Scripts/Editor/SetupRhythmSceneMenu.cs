@@ -23,6 +23,9 @@ namespace Sakuya.Editor
             AssetDatabase.LoadAssetAtPath<T>(path) ?? throw new InvalidOperationException("Missing rhythm asset: "+path);
         private static RhythmArt LoadArt() => new RhythmArt
         {
+            MeilingCarry = Load<Texture2D>(RhythmUnityConfig.MeilingCarryPath),
+            MeilingEmpty = Load<Texture2D>(RhythmUnityConfig.MeilingEmptyPath),
+            MeilingCrushed = Load<Texture2D>(RhythmUnityConfig.MeilingCrushedPath),
             Sky = Load<Texture2D>(RhythmUnityConfig.SkyPath),
             SkyStopped = Load<Texture2D>(RhythmUnityConfig.SkyStoppedPath),
             Wall = Load<Texture2D>(RhythmUnityConfig.WallPath),
@@ -91,6 +94,10 @@ namespace Sakuya.Editor
             var music = Load<AudioClip>(RhythmUnityConfig.MusicPath);
             var titleMusic = Load<AudioClip>(RhythmUnityConfig.TitleMusicPath);
             var chart = Load<TextAsset>(RhythmUnityConfig.ChartPath);
+            var secondMusic = Load<AudioClip>(RhythmUnityConfig.SecondMusicPath);
+            var secondChart = Load<TextAsset>(RhythmUnityConfig.SecondChartPath);
+            var secondErrors = Sakuya.Rhythm.ChartValidator.Validate(JsonUtility.FromJson<Sakuya.Rhythm.ChartData>(secondChart.text));
+            if (secondErrors.Count > 0) throw new InvalidOperationException(string.Join("\n",secondErrors));
             var text = Load<TextAsset>(RhythmUnityConfig.TextPath);
             var font = Load<TMP_FontAsset>(RhythmUnityConfig.FontPath);
             var errors = Sakuya.Rhythm.ChartValidator.Validate(JsonUtility.FromJson<Sakuya.Rhythm.ChartData>(chart.text));
@@ -107,6 +114,7 @@ namespace Sakuya.Editor
             module.AssignDefaultActions();
             var bootstrap = new GameObject("RhythmBootstrap",typeof(SongClock),typeof(RhythmAudio),typeof(RhythmBootstrap)).GetComponent<RhythmBootstrap>();
             bootstrap.Configure(camera,music,titleMusic,chart,text,font,menuFont,largeHeadingFont,LoadArt());
+            bootstrap.ConfigureSecondNight(secondMusic,secondChart);
             EditorSceneManager.SaveScene(scene,RhythmUnityConfig.ScenePath); AssetDatabase.SaveAssets();
             Selection.activeGameObject = bootstrap.gameObject;
             Debug.Log("Rhythm.unity を作成しました。Play でタイトルが表示されます。");

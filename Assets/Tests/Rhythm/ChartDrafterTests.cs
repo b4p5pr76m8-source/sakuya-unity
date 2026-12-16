@@ -28,6 +28,33 @@ namespace Sakuya.Rhythm.Tests
             Assert.That(chart.events.All(e => e.beat % 1 == (onBeatOnly ? 0 : 0.5)), Is.True);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(4)]
+        public void One_beat_limit_counts_notes_and_crosses_section_boundaries(int limit)
+        {
+            var a=Section(0,8,1); var b=Section(8,16,1);
+            a.OnBeatOnly=b.OnBeatOnly=true;
+            a.MaxOneBeatRun=b.MaxOneBeatRun=limit;
+            var plan=Plan(a,b); plan.CirnoBeats=new[] {8.0};
+            var chart=ChartDrafter.Draft(Accents(),plan);
+            int run=1, longest=1;
+            for(int i=1;i<chart.events.Length;i++)
+            {
+                run=chart.events[i].beat-chart.events[i-1].beat==1 ? run+1 : 1;
+                longest=Math.Max(longest,run);
+            }
+            if (limit==0) Assert.That(longest,Is.GreaterThan(4));
+            else Assert.That(longest,Is.LessThanOrEqualTo(limit));
+            Assert.That(chart.events.Count(e => e.kind=="cirno"),Is.EqualTo(1));
+        }
+        [Test]
+        public void Negative_one_beat_limit_is_rejected()
+        {
+            var s=Section(0,8,1); s.MaxOneBeatRun=-1;
+            Assert.Throws<ArgumentException>(() => ChartDrafter.Draft(Accents(),Plan(s)));
+        }
+
         [Test]
         public void Draft_on_beat_only_rejects_a_planned_offbeat_hold()
         {

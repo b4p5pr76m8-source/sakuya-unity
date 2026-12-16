@@ -19,7 +19,8 @@ namespace Sakuya.Unity.Rhythm
         private readonly RectTransform stage;
         private readonly WatchRaysGraphic burstRays = null!;
         private readonly RhythmDisc burstFlash = null!;
-        private readonly ChartData chart;
+        private ChartData chart;
+        public void UseChart(ChartData value) { Clear(); chart = value; }
         private readonly RhythmDisc ripple;
         private int previousCount;
         private double start;
@@ -106,7 +107,8 @@ namespace Sakuya.Unity.Rhythm
             nowPrompt.gameObject.SetActive(session.IsNowWindow(time));
             if (session.TimeStopCount != previousCount) start = session.LastTimeStopTime;
             previousCount = session.TimeStopCount;
-            bool burst = time >= start && time-start < RhythmUnityConfig.WatchBurstSeconds;
+            bool towerStop = session.TimeStops.Count > 0 && session.TimeStops[session.TimeStops.Count-1].Tower != null;
+            bool burst = !towerStop && time >= start && time-start < RhythmUnityConfig.WatchBurstSeconds;
             float burstAlpha = burst ? 1-Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.WatchBurstSeconds) : 0;
             burstRays.gameObject.SetActive(burst); burstFlash.gameObject.SetActive(burst);
             var rayColor = RhythmUnityConfig.WatchRayColor; rayColor.a = burstAlpha;
@@ -146,8 +148,9 @@ namespace Sakuya.Unity.Rhythm
             float spread = Mathf.Clamp01((float)(time-start)/RhythmUnityConfig.FrozenSpreadSeconds);
             Shader.SetGlobalFloat(RhythmUnityConfig.FrozenStrength,strength);
             // Screen pixels preserve circles on both the extended phone and tablet viewport.
+            Vector2 origin = towerStop ? MeilingTowerView.FreezeFocus(session.TimeStops[session.TimeStops.Count-1].Tower!) : RhythmUnityConfig.FlyingWatchCenter;
             var center = RectTransformUtility.WorldToScreenPoint(null,stage.TransformPoint(
-                new Vector3(RhythmUnityConfig.FlyingWatchCenter.x,-RhythmUnityConfig.FlyingWatchCenter.y,0)));
+                new Vector3(origin.x,-origin.y,0)));
             Shader.SetGlobalVector(RhythmUnityConfig.FrozenCenter,new Vector4(center.x,center.y,0,0));
             float farX = Mathf.Max(center.x,Screen.width-center.x), farY = Mathf.Max(center.y,Screen.height-center.y);
             Shader.SetGlobalFloat(RhythmUnityConfig.FrozenRadius,spread*Mathf.Sqrt(farX*farX+farY*farY));
@@ -164,7 +167,7 @@ namespace Sakuya.Unity.Rhythm
             float wave = Mathf.Clamp01(elapsed/RhythmUnityConfig.RippleSeconds);
             float radius = Mathf.Lerp((float)RhythmConfig.WatchTargetRadius,RhythmUnityConfig.RippleRadius,wave);
             ripple.rectTransform.sizeDelta = Vector2.one*radius*2;
-            ripple.rectTransform.anchoredPosition = new Vector2(RhythmUnityConfig.FlyingWatchCenter.x-radius,-RhythmUnityConfig.FlyingWatchCenter.y+radius);
+            ripple.rectTransform.anchoredPosition = new Vector2(origin.x-radius,-origin.y+radius);
             RhythmVisualUi.Alpha(ripple,1-wave);
         }
         private static Vector2 Flight(float progress)

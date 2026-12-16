@@ -11,11 +11,18 @@ namespace Sakuya.Unity.Rhythm
         public const int TargetFrameRate = 60, VSyncCount = 0;
         public const string ChartFolder = "Assets/Rhythm/Charts";
         public const string ChartPath = ChartFolder + "/sakuya-theme-game.json";
+        public const string SecondChartPath = ChartFolder + "/meiling-theme-game.json";
+        public const string SecondMusicPath = MusicFolder + "meiling-theme-game.wav";
+        public const string LastPlayedNightKey = "Sakuya.Rhythm.LastPlayedNight";
+        public static string HowToKey(string nightId) => nightId == FirstNightId ? HowToSeenKey : HowToSeenKey+"."+nightId;
         public const string MusicFolder = "Assets/Rhythm/Music/";
         public const string MusicPath = MusicFolder + "sakuya-theme-game.wav";
         public const string TitleMusicPath = MusicFolder + "title-theme.wav";
         public const float TitleMusicVolume = 0.6f, TitleMusicFadeOutSeconds = 0.5f, TitleMusicFadeInSeconds = 1f;
         public const string Chapter1ArtFolder = "Assets/Art/Rhythm/Ch1/";
+        public const string MeilingCarryPath = Chapter1ArtFolder + "chars/meiling/pose-carry.png";
+        public const string MeilingEmptyPath = Chapter1ArtFolder + "chars/meiling/pose-empty.png";
+        public const string MeilingCrushedPath = Chapter1ArtFolder + "punish/meiling.png";
         public const string SkyPath = Chapter1ArtFolder + "bg/bg-0-sky.png";
         public const string SkyStoppedPath = Chapter1ArtFolder + "bg/bg-0-sky-stopped.png";
         public const string WallPath = Chapter1ArtFolder + "bg/bg-1-wall.png";

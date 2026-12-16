@@ -19,8 +19,7 @@ namespace Sakuya.Unity.Rhythm
         internal void Invoke(RectTransform pressed,Action action,MenuSound sound,Func<bool>? accepts = null) => ui.Invoke(pressed,action,sound,accepts);
         public void WarmGameplayText(RhythmText text)
         {
-            string glyphs = text.Get("hudDigits")+text.Get("combo")+text.Get("chargeComplete")+text.Get("pauseHeading")+
-                text.Get("finaleTitle")+text.Get("finaleBonus")+text.Get("timeStopNow")+text.Get("pauseCount3")+text.Get("pauseCount2")+text.Get("pauseCount1");
+            string glyphs = text.AllCharacters;
             headingFont.TryAddCharacters(glyphs); largeHeadingFont.TryAddCharacters(glyphs);
         }
         public static RectTransform Group(Transform parent,string name) => RhythmUiFactory.Rect(parent,name,new Rect(Vector2.zero,RhythmUnityConfig.MenuSize));
