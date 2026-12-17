@@ -9,8 +9,6 @@ namespace Sakuya.Unity.Rhythm
         public const float MenuSoundVolume = 0.45f, MenuLatchMix = 0.45f, MenuChimeMix = 0.5f, MenuChimeHarmonicMix = 0.2f;
         public const float MenuChimeHarmonic = 2.01f, MenuChimeDecay = 8, MenuSoundDecay = 6;
         public const int TransitionSegments = 120, CurtainFolds = 9;
-        public const float TransitionDialSize = 1000, TransitionDialFaceAlpha = 0.45f, TransitionHandLong = 450, TransitionHandShort = 220;
-        public const float TransitionHandWidth = 14, TransitionShortWidth = 22, TransitionHandTail = 60, TransitionHubRadius = 26;
         public const float TransitionEdgeWidth = 12, TransitionEdgeGlowWidth = 34, TransitionGlowAlpha = 0.35f;
         public const float TransitionKnifeSize = 520, TransitionTrailWidth = 17, TransitionTrailCore = 6, TransitionTrailTail = 30;
         public const float TransitionFlashBorder = 7, TransitionFlashPadding = 14, TransitionFlashFillAlpha = 0.45f;

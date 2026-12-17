@@ -8,29 +8,41 @@ namespace Sakuya.Rhythm
         public double Top { get; }
         public double Height { get; }
         public double Center => Top+Height/2;
-        public double LargeScale => Math.Min(1,Height/RhythmConfig.MenuNightLargeHeight);
-        public NightSelectionRow(double top,double height) { Top=top; Height=height; }
+        // How strongly the needle points at this row: 0 = idle, 1 = selected.
+        public double Weight { get; }
+        public NightSelectionRow(double top,double height,double weight = 1) { Top=top; Height=height; Weight=weight; }
     }
     // Design coordinates (2340 x 1080), y down. The dial center is supplied by MenuDial.
     public static class NightSelectionLayout
     {
         public static double ArcX(double y,double centerX,double centerY) => centerX-Math.Sqrt(
             RhythmConfig.MenuNightRadius*RhythmConfig.MenuNightRadius-(y-centerY)*(y-centerY));
-        public static NightSelectionRow[] Rows(IReadOnlyList<bool> playable)
+        public static double Weight(int row,double position) => Math.Max(0,1-Math.Abs(position-row));
+        // position is the needle in row units: 0 = first night, 0.5 = halfway to the second.
+        public static NightSelectionRow[] Rows(IReadOnlyList<bool> playable,double position)
         {
             if (playable.Count!=RhythmConfig.MenuNightCount) throw new ArgumentException(nameof(playable));
-            double total=0;
-            for(int i=0;i<playable.Count;i++) total+=playable[i] ? RhythmConfig.MenuNightLargeHeight : RhythmConfig.MenuNightSmallHeight;
-            double scale=Math.Min(1,(RhythmConfig.MenuNightBottom-RhythmConfig.MenuNightTop-RhythmConfig.MenuNightFirstGap-
-                (playable.Count-2)*RhythmConfig.MenuNightGap)/total);
+            double Full(int i)
+            {
+                double idle=playable[i] ? RhythmConfig.MenuNightIdleHeight : RhythmConfig.MenuNightLockedHeight;
+                double large=playable[i] ? RhythmConfig.MenuNightSelectedHeight : RhythmConfig.MenuNightLockedSelectedHeight;
+                return idle+(large-idle)*Weight(i,position);
+            }
+            double total=0, space=RhythmConfig.MenuNightBottom-RhythmConfig.MenuNightTop; int gaps=playable.Count-1;
+            for(int i=0;i<playable.Count;i++) total+=Full(i);
+            double scale=Math.Min(1,(space-gaps*RhythmConfig.MenuNightGapMin)/total);
+            double gap=Math.Min(RhythmConfig.MenuNightGapMax,(space-total*scale)/gaps);
             var rows=new NightSelectionRow[playable.Count]; double y=RhythmConfig.MenuNightTop;
             for(int i=0;i<rows.Length;i++)
             {
-                double h=(playable[i] ? RhythmConfig.MenuNightLargeHeight : RhythmConfig.MenuNightSmallHeight)*scale;
-                rows[i]=new NightSelectionRow(y,h);
-                y+=h+(i==0 ? RhythmConfig.MenuNightFirstGap : RhythmConfig.MenuNightGap);
+                rows[i]=new NightSelectionRow(y,Full(i)*scale,Weight(i,position)); y+=rows[i].Height+gap;
             }
             return rows;
+        }
+        public static double NeedleY(IReadOnlyList<NightSelectionRow> rows,double position)
+        {
+            int i=Math.Max(0,Math.Min(rows.Count-2,(int)Math.Floor(position)));
+            return rows[i].Center+(rows[i+1].Center-rows[i].Center)*(position-i);
         }
         public static double LeftX(double y,double cx,double cy,double inset) => ArcX(y,cx,cy)-RhythmConfig.MenuNightWidth+Math.Max(0,inset);
         public static double CenterX(NightSelectionRow row,double cx,double cy,double inset,double travelX = 0) =>

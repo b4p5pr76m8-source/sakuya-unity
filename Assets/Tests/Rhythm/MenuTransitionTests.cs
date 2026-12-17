@@ -6,7 +6,7 @@ namespace Sakuya.Tests.Rhythm
 {
     public sealed class MenuTransitionTests
     {
-        [TestCase(MenuTransitionKind.ClockSweep,0.7,0.15)]
+        [TestCase(MenuTransitionKind.ClockSweep,1.5,0.2)]
         [TestCase(MenuTransitionKind.KnifeCut,0.5,0.15)]
         [TestCase(MenuTransitionKind.Curtain,0.8,0.42)]
         [TestCase(MenuTransitionKind.Fade,0.25,0.125)]
@@ -41,21 +41,28 @@ namespace Sakuya.Tests.Rhythm
         public void ClockEdgesStartWhenTheSweepBegins()
         {
             Assert.That(MenuTransition.ClockEdgesVisible(0),Is.False);
-            Assert.That(MenuTransition.ClockEdgesVisible(0.149999),Is.False);
-            Assert.That(MenuTransition.ClockEdgesVisible(0.15),Is.True);
-            Assert.That(MenuTransition.ClockEdgesVisible(0.4),Is.True);
+            Assert.That(MenuTransition.ClockEdgesVisible(0.949999),Is.False);
+            Assert.That(MenuTransition.ClockEdgesVisible(0.95),Is.True);
+            Assert.That(MenuTransition.ClockEdgesVisible(1.4),Is.True);
+        }
+        [Test]
+        public void LoadingIsBlackBeforeTheSwapAndItsWatchTurnsOnceBeforeOpening()
+        {
+            Assert.That(MenuTransition.LoadingOpacity(0),Is.Zero); Assert.That(MenuTransition.LoadingOpacity(0.2),Is.EqualTo(1)); Assert.That(MenuTransition.LoadingOpacity(0.95),Is.EqualTo(1));
+            Assert.That(MenuTransition.WatchAngle(0.2),Is.Zero); Assert.That(MenuTransition.WatchAngle(0.95),Is.EqualTo(360)); Assert.That(MenuTransition.WatchAngle(1.4),Is.EqualTo(720));
+            Assert.That(MenuTransition.ClockAngle(0.95),Is.Zero); Assert.That(MenuTransition.ClockEdgeOpacity(1.4),Is.EqualTo(1)); Assert.That(MenuTransition.ClockEdgeOpacity(1.5),Is.Zero);
         }
         [Test]
         public void ClockMakesExactlyOneClockwiseTurnWithoutWrapping()
         {
             double previous=0;
-            for(int i=0;i<=1000;i++)
+            for(int i=0;i<=1500;i++)
             {
                 double angle=MenuTransition.ClockAngle(i/1000.0);
                 Assert.That(angle,Is.GreaterThanOrEqualTo(previous)); Assert.That(angle,Is.LessThanOrEqualTo(360)); previous=angle;
             }
-            Assert.That(MenuTransition.ClockAngle(0.15),Is.Zero);
-            Assert.That(MenuTransition.ClockAngle(0.6),Is.EqualTo(360)); Assert.That(MenuTransition.ClockAngle(0.7),Is.EqualTo(360));
+            Assert.That(MenuTransition.ClockAngle(0.95),Is.Zero);
+            Assert.That(MenuTransition.ClockAngle(1.4),Is.EqualTo(360)); Assert.That(MenuTransition.ClockAngle(1.5),Is.EqualTo(360));
         }
         [Test]
         public void SwapIsFullyOccludedForCurtainAndFade()
@@ -92,7 +99,7 @@ namespace Sakuya.Tests.Rhythm
             Assert.That(MenuTransition.RowProgress(0.4,0),Is.EqualTo(1).Within(1e-10));
             Assert.That(MenuTransition.RowProgress(0.35,0),Is.GreaterThan(MenuTransition.RowProgress(0.35,1)));
             Assert.That(MenuTransition.StoryButtons(0.6),Is.EqualTo(1));
-            Assert.That(MenuTransition.ClockEntrance(0.3),Is.Zero); Assert.That(MenuTransition.ClockEntrance(0.7),Is.EqualTo(1));
+            Assert.That(MenuTransition.ClockEntrance(1.1),Is.Zero); Assert.That(MenuTransition.ClockEntrance(1.5),Is.EqualTo(1));
         }
     }
 }

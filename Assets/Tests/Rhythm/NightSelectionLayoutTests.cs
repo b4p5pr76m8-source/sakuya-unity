@@ -7,25 +7,30 @@ namespace Sakuya.Rhythm.Tests
     {
         private const double Cx=1824,Cy=516;
         [Test]
-        public void FirstNightMatchesReferenceRows()
+        public void SelectedPlayableRowIsLargeAndTheRestStaySmall()
         {
-            var rows=NightSelectionLayout.Rows(new[]{true,false,false,false,false});
-            double[] tops={160,402,526,650,774}, heights={216,104,104,104,104};
-            for(int i=0;i<rows.Length;i++) { Assert.That(rows[i].Top,Is.EqualTo(tops[i])); Assert.That(rows[i].Height,Is.EqualTo(heights[i])); }
+            foreach(int selected in new[]{0,1})
+            {
+                var rows=NightSelectionLayout.Rows(new[]{true,true,false,false,false},selected);
+                double[] heights={132,132,100,100,100}; heights[selected]=236;
+                for(int i=0;i<5;i++) { Assert.That(rows[i].Height,Is.EqualTo(heights[i])); Assert.That(rows[i].Weight,Is.EqualTo(i==selected ? 1 : 0)); }
+                Assert.That(rows[0].Top,Is.EqualTo(160)); Assert.That(rows[4].Top+rows[4].Height,Is.EqualTo(890).Within(1e-8));
+            }
+            var half=NightSelectionLayout.Rows(new[]{true,true,false,false,false},0.5);
+            Assert.That(half[0].Height,Is.EqualTo(184)); Assert.That(half[1].Height,Is.EqualTo(184));
         }
         [Test]
         public void AllPlayableCombinationsFitWithoutOverlap()
         {
-            for(int bits=1;bits<32;bits++)
+            for(int bits=1;bits<32;bits++) for(double p=0;p<=4;p+=0.25)
             {
                 var playable=new bool[5]; for(int i=0;i<5;i++) playable[i]=(bits & (1<<i))!=0;
-                var rows=NightSelectionLayout.Rows(playable);
-                Assert.That(rows[0].Top,Is.EqualTo(160)); Assert.That(rows[4].Top+rows[4].Height,Is.LessThanOrEqualTo(878.000001));
+                var rows=NightSelectionLayout.Rows(playable,p);
+                Assert.That(rows[0].Top,Is.EqualTo(160)); Assert.That(rows[4].Top+rows[4].Height,Is.LessThanOrEqualTo(890.000001));
                 for(int i=0;i<5;i++)
                 {
                     Assert.That(rows[i].Height,Is.GreaterThan(0));
-                    if(i>0) Assert.That(rows[i].Top,Is.GreaterThan(rows[i-1].Top+rows[i-1].Height));
-                    for(int j=0;j<5;j++) if(playable[i] && !playable[j]) Assert.That(rows[i].Height,Is.GreaterThan(rows[j].Height));
+                    if(i>0) Assert.That(rows[i].Top-(rows[i-1].Top+rows[i-1].Height),Is.InRange(14-1e-8,22+1e-8));
                 }
             }
         }
@@ -33,7 +38,7 @@ namespace Sakuya.Rhythm.Tests
         public void ArcAndStrokeRemainConcentricAtEveryHeight()
         {
             const double dialRim=1344*484.0/1000;
-            for(double y=160;y<=878;y++)
+            for(double y=160;y<=890;y++)
             {
                 double x=NightSelectionLayout.ArcX(y,Cx,Cy);
                 double radius=Math.Sqrt((x-Cx)*(x-Cx)+(y-Cy)*(y-Cy));
@@ -53,7 +58,7 @@ namespace Sakuya.Rhythm.Tests
         {
             var layout=new RhythmMenuLayout(width,height,safeLeft,width);
             double inset=layout.LeftShift(Cx-724-925);
-            for(double y=160;y<=878;y++)
+            for(double y=160;y<=890;y++)
             {
                 double left=NightSelectionLayout.LeftX(y,Cx,Cy,inset), right=NightSelectionLayout.ContourX(y,Cx,Cy,inset,0,false);
                 Assert.That(layout.OriginX+left*layout.Scale,Is.GreaterThanOrEqualTo(safeLeft+24*layout.Scale-1e-8));
@@ -64,7 +69,7 @@ namespace Sakuya.Rhythm.Tests
         [TestCase(false)] [TestCase(true)]
         public void NeedleStartsAtTwelveAndOnlyTurnsClockwise(bool title)
         {
-            var rows=NightSelectionLayout.Rows(new[]{true,true,true,true,true});
+            var rows=NightSelectionLayout.Rows(new[]{true,true,true,true,true},2);
             foreach(var row in rows)
             {
                 double target=NightSelectionLayout.TargetAngle(row.Center,Cx,Cy), start=NightSelectionLayout.NeedleStart(title);
@@ -74,7 +79,7 @@ namespace Sakuya.Rhythm.Tests
                 Assert.That(Cy-Math.Cos(rad)*724,Is.EqualTo(row.Center).Within(1e-8));
                 Assert.That(Cx+Math.Sin(rad)*724,Is.EqualTo(NightSelectionLayout.ArcX(row.Center,Cx,Cy)).Within(1e-8));
                 double previous=0;
-                for(int i=0;i<=1000;i++)
+                for(int i=0;i<=2000;i++)
                 {
                     double angle=NightSelectionLayout.NeedleAngle(i/1000.0,target,title);
                     Assert.That(angle,Is.GreaterThanOrEqualTo(previous)); Assert.That(angle,Is.LessThanOrEqualTo(target)); previous=angle;
@@ -84,7 +89,7 @@ namespace Sakuya.Rhythm.Tests
                 Assert.That(NightSelectionLayout.ArrivalFlash(start+0.75,title),Is.Zero.Within(1e-8));
             }
         }
-        [TestCase(false,0)] [TestCase(true,0.3)]
+        [TestCase(false,0)] [TestCase(true,1.1)]
         public void RowsStaggerAndAllSettleTogether(bool title,double start)
         {
             for(int i=0;i<5;i++)
@@ -155,7 +160,7 @@ namespace Sakuya.Rhythm.Tests
             for(int count=1;count<=5;count++)
             {
                 var p=new bool[5]; for(int i=0;i<count;i++) p[i]=true;
-                foreach(var row in NightSelectionLayout.Rows(p))
+                foreach(var row in NightSelectionLayout.Rows(p,count-1))
                 {
                     double x=NightSelectionLayout.CenterX(row,Cx,Cy,0);
                     Assert.That(NightSelectionLayout.CutY(x,x,row.Center),Is.EqualTo(row.Center));

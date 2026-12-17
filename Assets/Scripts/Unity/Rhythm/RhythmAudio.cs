@@ -4,12 +4,12 @@ using Sakuya.Rhythm;
 using UnityEngine;
 namespace Sakuya.Unity.Rhythm
 {
-    public enum MenuSound { None, Forward, Normal, Back }
+    public enum MenuSound { None, Forward, Normal, Back, Dial }
     public sealed class RhythmAudio : MonoBehaviour
     {
         private AudioSource music = null!, effects = null!;
         private AudioSource titleMusic = null!, menuEffects = null!;
-        private AudioClip menuForward = null!, menuNormal = null!, menuBack = null!;
+        private AudioClip menuForward = null!, menuNormal = null!, menuBack = null!, menuDial = null!;
         private bool titleMusicPlaying, titleMusicStopping, titleMusicRequested, titleMusicPaused;
         private float titleFadeElapsed, titleFadeStartVolume;
         private AudioLowPassFilter lowPass = null!;
@@ -42,9 +42,10 @@ namespace Sakuya.Unity.Rhythm
             var menuChild = new GameObject("RhythmMenuEffects"); menuChild.transform.SetParent(transform,false);
             menuEffects = menuChild.AddComponent<AudioSource>(); menuEffects.playOnAwake = false; menuEffects.ignoreListenerPause = true;
             menuNormal = MenuWave(MenuSound.Normal); menuForward = MenuWave(MenuSound.Forward); menuBack = MenuWave(MenuSound.Back);
+            menuDial = Clip("DialClick",EffectSynth.DialClick());
             tick = Wave("Tick",RhythmUnityConfig.TickSeconds,RhythmUnityConfig.TickFrequency);
             towerClink = TowerSound(false); towerCrash = TowerSound(true);
-            tap = Impact(); perfect = Chime(); finaleWhoosh = Whoosh();
+            tap = Clip("Tap",EffectSynth.Tap()); perfect = Clip("Perfect",EffectSynth.Shine()); finaleWhoosh = Whoosh();
             knifeImpact = Wave("KnifeImpact",RhythmUnityConfig.KnifeImpactSeconds,RhythmUnityConfig.KnifeImpactFrequency);
             chargeClick = Wave("ChargeClick",RhythmUnityConfig.ChargeClickSeconds,RhythmUnityConfig.ChargeClickFrequency);
             click = Wave("Metronome",RhythmUnityConfig.ClickSeconds,RhythmUnityConfig.ClickFrequency);
@@ -58,6 +59,7 @@ namespace Sakuya.Unity.Rhythm
         public void PlayMenuSound(MenuSound sound)
         {
             if (sound == MenuSound.None) return;
+            if (sound == MenuSound.Dial) { menuEffects.PlayOneShot(menuDial,RhythmUnityConfig.DialClickVolume); return; }
             menuEffects.PlayOneShot(sound == MenuSound.Forward ? menuForward : sound == MenuSound.Back ? menuBack : menuNormal,RhythmUnityConfig.MenuSoundVolume);
         }
         private static AudioClip MenuWave(MenuSound sound)
@@ -132,21 +134,6 @@ namespace Sakuya.Unity.Rhythm
             }
             var clip = AudioClip.Create(name,count,1,RhythmUnityConfig.SampleRate,false); clip.SetData(data,0); return clip;
         }
-        private static AudioClip Impact()
-        {
-            int count = (int)(RhythmUnityConfig.TapSeconds * RhythmUnityConfig.SampleRate);
-            var data = new float[count]; uint noise = RhythmUnityConfig.TapNoiseSeed;
-            for (int i = 0; i < count; i++)
-            {
-                // Fixed-seed xorshift makes the attack reproducible.
-                noise ^= noise << 13; noise ^= noise >> 17; noise ^= noise << 5;
-                double t = (double)i / RhythmUnityConfig.SampleRate;
-                double n = (double)noise / uint.MaxValue * 2 - 1;
-                data[i] = (float)(n * RhythmUnityConfig.TapNoiseMix * Math.Exp(-t * RhythmUnityConfig.TapNoiseDecay) +
-                    Math.Sin(2 * Math.PI * RhythmUnityConfig.TapFrequency * t) * RhythmUnityConfig.TapToneMix * Math.Exp(-t * RhythmUnityConfig.TapDecay));
-            }
-            return Clip("Tap",data);
-        }
         private static AudioClip Whoosh()
         {
             int count = (int)(RhythmUnityConfig.FinaleWhooshSeconds * RhythmUnityConfig.SampleRate);
@@ -163,20 +150,6 @@ namespace Sakuya.Unity.Rhythm
                 previous = noise;
             }
             return Clip("FinaleWhoosh",data);
-        }
-        private static AudioClip Chime()
-        {
-            int count = (int)(RhythmUnityConfig.PerfectSeconds * RhythmUnityConfig.SampleRate);
-            var data = new float[count];
-            for (int i = 0; i < count; i++)
-            {
-                double t = (double)i / RhythmUnityConfig.SampleRate;
-                double phase = 2 * Math.PI * RhythmUnityConfig.PerfectFrequency * t;
-                data[i] = (float)((Math.Sin(phase) + RhythmUnityConfig.PerfectMix2 * Math.Sin(phase * RhythmUnityConfig.PerfectHarmonic2) +
-                    RhythmUnityConfig.PerfectMix3 * Math.Sin(phase * RhythmUnityConfig.PerfectHarmonic3)) /
-                    (1 + RhythmUnityConfig.PerfectMix2 + RhythmUnityConfig.PerfectMix3) * Math.Exp(-t * RhythmUnityConfig.PerfectDecay));
-            }
-            return Clip("Perfect",data);
         }
         private static AudioClip Clip(string name, float[] data)
         { var clip = AudioClip.Create(name,data.Length,1,RhythmUnityConfig.SampleRate,false); clip.SetData(data,0); return clip; }
@@ -313,6 +286,6 @@ namespace Sakuya.Unity.Rhythm
         }
         public void Stop() { lowPass.cutoffFrequency = RhythmUnityConfig.NormalCutoff; music.volume = 1; metronomePlaying = false; foreach (var source in metronome) source.Stop(); music.Stop(); effects.Stop(); }
         private void OnDestroy()
-        { if (towerClink != null) Destroy(towerClink); if (towerCrash != null) Destroy(towerCrash); if (menuForward != null) Destroy(menuForward); if (menuNormal != null) Destroy(menuNormal); if (menuBack != null) Destroy(menuBack); if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
+        { if (towerClink != null) Destroy(towerClink); if (towerCrash != null) Destroy(towerCrash); if (menuForward != null) Destroy(menuForward); if (menuNormal != null) Destroy(menuNormal); if (menuBack != null) Destroy(menuBack); if (menuDial != null) Destroy(menuDial); if (tick != null) Destroy(tick); if (tap != null) Destroy(tap); if (perfect != null) Destroy(perfect); if (click != null) Destroy(click); if (chargeClick != null) Destroy(chargeClick); if (finaleWhoosh != null) Destroy(finaleWhoosh); if (knifeImpact != null) Destroy(knifeImpact); }
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace Sakuya.Unity.Rhythm
 {
-    public enum MenuTransitionShape { Sector, UpperCut, LowerCut, Hands, Trail, Rim, CurtainLeft, CurtainRight, Flash }
+    public enum MenuTransitionShape { Sector, UpperCut, LowerCut, Edges, Trail, Rim, CurtainLeft, CurtainRight, Flash }
     // All geometry uses vertex colours; no textures, temporary arrays or per-frame materials.
     public sealed class MenuTransitionGraphic : MaskableGraphic
     {
@@ -12,6 +12,7 @@ namespace Sakuya.Unity.Rhythm
         internal double Elapsed;
         internal double CutCenterX, CutCenterY;
         internal float Radius;
+        internal Vector2 Center;
         internal Rect FlashBounds;
         internal MenuTransitionKind Kind;
         internal void Present(double elapsed) { Elapsed = elapsed; SetVerticesDirty(); }
@@ -32,7 +33,7 @@ namespace Sakuya.Unity.Rhythm
         protected override void OnPopulateMesh(VertexHelper v)
         {
             v.Clear();
-            var center = new Vector2(RhythmUnityConfig.ScreenSize.x/2,-RhythmUnityConfig.ScreenSize.y/2);
+            var center = Center;
             float angle = (float)MenuTransition.ClockAngle(Elapsed);
             switch (Shape)
             {
@@ -53,22 +54,15 @@ namespace Sakuya.Unity.Rhythm
                     float edge = upper ? 0 : -(float)RhythmConfig.MenuCutHeight;
                     Quad(v,new Vector2(0,edge),new Vector2(width,edge),new Vector2(width,y1),new Vector2(0,y0),Color.white,Color.white,Color.white,Color.white);
                     break;
-                case MenuTransitionShape.Hands:
-                    if (MenuTransition.ClockEdgesVisible(Elapsed))
-                    {
-                        Line(v,center,center+Ray(0)*Radius,RhythmUnityConfig.TransitionEdgeGlowWidth,new Color(1,1,1,RhythmUnityConfig.TransitionGlowAlpha));
-                        Line(v,center,center+Ray(angle)*Radius,RhythmUnityConfig.TransitionEdgeGlowWidth,new Color(1,1,1,RhythmUnityConfig.TransitionGlowAlpha));
-                        Line(v,center,center+Ray(0)*Radius,RhythmUnityConfig.TransitionEdgeWidth,RhythmUnityConfig.MenuGold);
-                        Line(v,center,center+Ray(angle)*Radius,RhythmUnityConfig.TransitionEdgeWidth,RhythmUnityConfig.MenuCream);
-                    }
-                    Hand(v,center,angle,RhythmUnityConfig.TransitionHandLong,RhythmUnityConfig.TransitionHandWidth,RhythmUnityConfig.MenuCream);
-                    Hand(v,center,angle/RhythmUnityConfig.MenuDialHours,RhythmUnityConfig.TransitionHandShort,RhythmUnityConfig.TransitionShortWidth,RhythmUnityConfig.MenuGold);
-                    for (int i = 0; i < RhythmUnityConfig.TransitionSegments; i++)
-                    {
-                        int n=v.currentVertCount; v.AddVert(center,RhythmUnityConfig.MenuGold,Vector2.zero);
-                        v.AddVert(center+Ray(i*(float)RhythmConfig.MenuFullTurn/RhythmUnityConfig.TransitionSegments)*RhythmUnityConfig.TransitionHubRadius,RhythmUnityConfig.MenuGold,Vector2.zero);
-                        v.AddVert(center+Ray((i+1)*(float)RhythmConfig.MenuFullTurn/RhythmUnityConfig.TransitionSegments)*RhythmUnityConfig.TransitionHubRadius,RhythmUnityConfig.MenuGold,Vector2.zero); v.AddTriangle(n,n+1,n+2);
-                    }
+                case MenuTransitionShape.Edges:
+                    if (!MenuTransition.ClockEdgesVisible(Elapsed)) break;
+                    float edgeAlpha = (float)MenuTransition.ClockEdgeOpacity(Elapsed);
+                    var glow = new Color(1,1,1,RhythmUnityConfig.TransitionGlowAlpha*edgeAlpha);
+                    Color still = RhythmUnityConfig.MenuGold, moving = RhythmUnityConfig.MenuCream; still.a = moving.a = edgeAlpha;
+                    Line(v,center,center+Ray(0)*Radius,RhythmUnityConfig.TransitionEdgeGlowWidth,glow);
+                    Line(v,center,center+Ray(angle)*Radius,RhythmUnityConfig.TransitionEdgeGlowWidth,glow);
+                    Line(v,center,center+Ray(0)*Radius,RhythmUnityConfig.TransitionEdgeWidth,still);
+                    Line(v,center,center+Ray(angle)*Radius,RhythmUnityConfig.TransitionEdgeWidth,moving);
                     break;
                 case MenuTransitionShape.Trail:
                     if (Elapsed < RhythmConfig.MenuKnifeStart || Elapsed > RhythmConfig.MenuKnifeSwapAt) break;
@@ -100,8 +94,6 @@ namespace Sakuya.Unity.Rhythm
                     fill.a=flash.a*RhythmUnityConfig.TransitionFlashFillAlpha; Box(v,f.x,f.y,f.width,f.height,fill); break;
             }
         }
-        private static void Hand(VertexHelper v,Vector2 center,float angle,float length,float width,Color color) =>
-            Line(v,center-Ray(angle)*RhythmUnityConfig.TransitionHandTail,center+Ray(angle)*length,width,color);
         private static void FlashGlow(VertexHelper v,Rect bounds,float opacity)
         {
             float spread=RhythmUnityConfig.TransitionFlashGlowWidth;

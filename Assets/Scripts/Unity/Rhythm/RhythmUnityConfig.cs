@@ -132,11 +132,8 @@ namespace Sakuya.Unity.Rhythm
         public const float TickSeconds = 0.025f, TickFrequency = 2200, SoundVolume = 0.22f;
         public const int IosDspBufferSize = 256;
         public const double MaxOutputLatencySeconds = 0.5;
-        public const float TapSeconds = 0.075f, TapFrequency = 1700, TapVolume = 0.75f;
-        public const float TapDecay = 70, TapNoiseDecay = 300, TapNoiseMix = 0.55f, TapToneMix = 0.45f;
-        public const uint TapNoiseSeed = 42;
-        public const float PerfectSeconds = 0.125f, PerfectFrequency = 2800, PerfectVolume = 0.7f, PerfectDecay = 38;
-        public const float PerfectHarmonic2 = 2, PerfectHarmonic3 = 3, PerfectMix2 = 0.3f, PerfectMix3 = 0.15f;
+        public const float TapVolume = 1f, DialClickVolume = 0.6f;
+        public const float PerfectVolume = 0.93f;
         public const float ClickSeconds = 0.03f, ClickFrequency = 850, ClickVolume = 0.75f;
         public const int CalibrationScheduleAheadBeats = 4, CalibrationAudioSourceCount = 6;
         public const float CalibrationFlashSeconds = 0.12f, CalibrationRingRadius = 100;

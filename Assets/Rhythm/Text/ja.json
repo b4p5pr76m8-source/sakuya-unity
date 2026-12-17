@@ -117,6 +117,14 @@
       "value": "はじめる"
     },
     {
+      "key": "loadingMain",
+      "value": "時間停止中"
+    },
+    {
+      "key": "loadingSub",
+      "value": "Now Loading…"
+    },
+    {
       "key": "toTitle",
       "value": "タイトルへ"
     },

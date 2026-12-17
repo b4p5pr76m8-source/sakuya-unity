@@ -37,12 +37,13 @@ namespace Sakuya.Unity.Rhythm
         }
         protected override void OnPopulateMesh(VertexHelper v)
         {
-            v.Clear(); float border=Playable ? RhythmUnityConfig.NightBorder : RhythmUnityConfig.NightLockedBorder;
-            Color edge=Playable ? RhythmUnityConfig.MenuGold : RhythmUnityConfig.MenuMutedGold, clear=edge; clear.a=0;
+            v.Clear(); float weight=Playable ? (float)Row.Weight : 0;
+            float border=Mathf.Lerp(RhythmUnityConfig.NightLockedBorder,RhythmUnityConfig.NightBorder,weight);
+            Color edge=Playable ? Color.Lerp(RhythmUnityConfig.NightIdleGold,RhythmUnityConfig.MenuGold,weight) : RhythmUnityConfig.MenuMutedGold, clear=edge; clear.a=0;
             if(GlowOnly)
             {
-                if(!Playable) return;
-                float strength=Mathf.Lerp(Glow,RhythmUnityConfig.NightGlowAccentAlpha,Mathf.Clamp01(Pressed ? 1 : Flash));
+                if(!Playable || weight<=0 && Flash<=0 && !Pressed) return;
+                float strength=Mathf.Lerp(Glow*weight,RhythmUnityConfig.NightGlowAccentAlpha,Mathf.Clamp01(Pressed ? 1 : Flash));
                 var center=RhythmUnityConfig.MenuDial.center;
                 var inner=NightSelectionLayout.GlowContour(Row,center.x,center.y,Inset,border/2,
                     RhythmUnityConfig.NightArcSegments,RhythmUnityConfig.NightGlowCornerSegments);
@@ -70,6 +71,7 @@ namespace Sakuya.Unity.Rhythm
             Color l=Playable ? RhythmUnityConfig.MenuSelected : RhythmUnityConfig.NightLockedFill;
             Color r=Playable ? RhythmUnityConfig.MenuPanelRed : RhythmUnityConfig.NightLockedFill;
             if(Pressed) { l=Color.Lerp(l,RhythmUnityConfig.MenuCream,RhythmUnityConfig.NightPressedLight); r=Color.Lerp(r,RhythmUnityConfig.MenuCream,RhythmUnityConfig.NightPressedLight); }
+            if(Playable) l.a=r.a=Mathf.Lerp(RhythmUnityConfig.NightIdleFillAlpha,1,weight);
             l*=color; r*=color; l=Color.Lerp(l,RhythmUnityConfig.MenuCream,Flash*RhythmUnityConfig.NightArrivalBrightness);
             r=Color.Lerp(r,RhythmUnityConfig.MenuCream,Flash*RhythmUnityConfig.NightArrivalBrightness);
             for(int i=0;i<segments;i++)
@@ -103,7 +105,8 @@ namespace Sakuya.Unity.Rhythm
     }
     public sealed class MenuNightNeedleGraphic : MaskableGraphic
     {
-        internal float Angle;
+        internal float Angle, GhostNear, GhostFar, GhostNearAlpha, GhostFarAlpha;
+        private float drawn, opacity;
         private static float HalfWidth(float x)
         {
             float length=RhythmUnityConfig.NightNeedleLength;
@@ -123,20 +126,26 @@ namespace Sakuya.Unity.Rhythm
         }
         private Vector2 Position(float x,float y)
         {
-            float a=Angle*Mathf.Deg2Rad;
+            float a=drawn*Mathf.Deg2Rad;
             var c=RhythmUnityConfig.MenuDial.center;
             return new Vector2(c.x+Mathf.Sin(a)*x+Mathf.Cos(a)*y,-c.y+Mathf.Cos(a)*x-Mathf.Sin(a)*y);
         }
         private void Strip(VertexHelper v,float x0,float x1,float low0,float low1,float high0,float high1,Color a,Color b)
         {
-            int n=v.currentVertCount;
+            int n=v.currentVertCount; a.a*=opacity; b.a*=opacity;
             v.AddVert(Position(x0,low0),a,Vector2.zero); v.AddVert(Position(x1,low1),a,Vector2.zero);
             v.AddVert(Position(x1,high1),b,Vector2.zero); v.AddVert(Position(x0,high0),b,Vector2.zero);
             v.AddTriangle(n,n+1,n+2); v.AddTriangle(n,n+2,n+3);
         }
         protected override void OnPopulateMesh(VertexHelper v)
         {
-            v.Clear(); int count=RhythmUnityConfig.NightNeedleSegments;
+            v.Clear();
+            Draw(v,GhostFar,GhostFarAlpha); Draw(v,GhostNear,GhostNearAlpha); Draw(v,Angle,1);
+        }
+        private void Draw(VertexHelper v,float angle,float alpha)
+        {
+            if(alpha<=0) return;
+            drawn=angle; opacity=alpha; int count=RhythmUnityConfig.NightNeedleSegments;
             float length=RhythmUnityConfig.NightNeedleLength, border=RhythmUnityConfig.NightNeedleBorder/2;
             Color clear=RhythmUnityConfig.MenuRed; clear.a=0;
             for(int i=0;i<count;i++)
@@ -149,12 +158,13 @@ namespace Sakuya.Unity.Rhythm
                 Strip(v,x0,x1,-a-border-RhythmUnityConfig.NightFeather,-b-border-RhythmUnityConfig.NightFeather,-a-border,-b-border,clear,RhythmUnityConfig.MenuRed);
             }
             float hole=length-RhythmUnityConfig.NightNeedleHoleAt,r=RhythmUnityConfig.NightNeedleHoleRadius;
+            Color holeColor=RhythmUnityConfig.MenuDialRed; holeColor.a*=opacity;
             for(int i=0;i<count;i++)
             {
                 float a=i*Mathf.PI*2/count,b=(i+1)*Mathf.PI*2/count; int n=v.currentVertCount;
-                v.AddVert(Position(hole,0),RhythmUnityConfig.MenuDialRed,Vector2.zero);
-                v.AddVert(Position(hole+Mathf.Cos(a)*r,Mathf.Sin(a)*r),RhythmUnityConfig.MenuDialRed,Vector2.zero);
-                v.AddVert(Position(hole+Mathf.Cos(b)*r,Mathf.Sin(b)*r),RhythmUnityConfig.MenuDialRed,Vector2.zero); v.AddTriangle(n,n+1,n+2);
+                v.AddVert(Position(hole,0),holeColor,Vector2.zero);
+                v.AddVert(Position(hole+Mathf.Cos(a)*r,Mathf.Sin(a)*r),holeColor,Vector2.zero);
+                v.AddVert(Position(hole+Mathf.Cos(b)*r,Mathf.Sin(b)*r),holeColor,Vector2.zero); v.AddTriangle(n,n+1,n+2);
             }
         }
     }

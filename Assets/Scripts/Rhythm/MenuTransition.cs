@@ -39,13 +39,16 @@ namespace Sakuya.Rhythm
             elapsed+(double.IsNaN(seconds) || seconds <= 0 ? 0 : Math.Min(seconds,RhythmConfig.MenuAdvanceLimit));
         public static double Length(MenuTransitionKind kind) => kind == MenuTransitionKind.ClockSweep ? RhythmConfig.MenuClockSeconds :
             kind == MenuTransitionKind.KnifeCut ? RhythmConfig.MenuKnifeSeconds : kind == MenuTransitionKind.Curtain ? RhythmConfig.MenuCurtainSeconds : RhythmConfig.MenuFadeSeconds;
-        public static double SwapTime(MenuTransitionKind kind) => kind == MenuTransitionKind.ClockSweep ? RhythmConfig.MenuClockRevealAt :
+        public static double SwapTime(MenuTransitionKind kind) => kind == MenuTransitionKind.ClockSweep ? RhythmConfig.MenuClockSwapAt :
             kind == MenuTransitionKind.KnifeCut ? RhythmConfig.MenuKnifeSwapAt : kind == MenuTransitionKind.Curtain ? RhythmConfig.MenuCurtainSwapAt : RhythmConfig.MenuFadeSeconds/2;
         public static double Progress(double time,double start,double end) => Math.Max(0,Math.Min(1,(time-start)/(end-start)));
         public static double Smooth(double p) => p*p*(3-2*p);
         public static double ClockAngle(double time) => RhythmConfig.MenuFullTurn*Progress(time,RhythmConfig.MenuClockRevealAt,RhythmConfig.MenuClockSweepEnd);
         public static bool ClockEdgesVisible(double time) => time >= RhythmConfig.MenuClockRevealAt;
-        public static double ClockOpacity(double time) => Progress(time,0,RhythmConfig.MenuClockRevealAt)*(1-Progress(time,RhythmConfig.MenuClockSweepEnd,RhythmConfig.MenuClockSeconds));
+        public static double ClockEdgeOpacity(double time) => 1-Progress(time,RhythmConfig.MenuClockSweepEnd,RhythmConfig.MenuClockSeconds);
+        // The loading screen covers the title before the swap; its watch turns once, then opens the next screen.
+        public static double LoadingOpacity(double time) => Progress(time,0,RhythmConfig.MenuClockSwapAt);
+        public static double WatchAngle(double time) => RhythmConfig.MenuFullTurn*Progress(time,RhythmConfig.MenuClockSwapAt,RhythmConfig.MenuClockRevealAt)+ClockAngle(time);
         public static double ClockEntrance(double time) => Smooth(Progress(time,RhythmConfig.MenuClockEnterAt,RhythmConfig.MenuClockSeconds));
         public static double KnifeProgress(double time) => Progress(time,RhythmConfig.MenuKnifeStart,RhythmConfig.MenuKnifeSwapAt);
         public static double KnifeX(double time) => RhythmConfig.MenuKnifeFromX+(RhythmConfig.MenuKnifeToX-RhythmConfig.MenuKnifeFromX)*KnifeProgress(time);

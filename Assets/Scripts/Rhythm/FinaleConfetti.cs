@@ -16,7 +16,7 @@ namespace Sakuya.Rhythm
     public static class FinaleConfetti
     {
         // MurmurHash3 finalizer, independently keyed by particle and value stream.
-        private static double Sample(int index,int seed,uint stream)
+        internal static double Sample(int index,int seed,uint stream)
         {
             uint value = unchecked(((uint)seed+RhythmConfig.ConfettiSeed+(uint)index*RhythmConfig.ConfettiSeedStep)
                 ^ ((stream+1)*RhythmConfig.ConfettiSeedStep));

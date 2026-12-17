@@ -17,6 +17,7 @@ namespace Sakuya.Unity.Rhythm
         { this.ui = ui; this.headingFont = headingFont; this.largeHeadingFont = largeHeadingFont; }
         internal RectTransform? LastPressed => ui.LastPressed;
         internal void Invoke(RectTransform pressed,Action action,MenuSound sound,Func<bool>? accepts = null) => ui.Invoke(pressed,action,sound,accepts);
+        internal void PlaySound(MenuSound sound) => ui.PlaySound?.Invoke(sound);
         public void WarmGameplayText(RhythmText text)
         {
             string glyphs = text.AllCharacters;

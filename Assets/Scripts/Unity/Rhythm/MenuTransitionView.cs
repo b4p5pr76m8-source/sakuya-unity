@@ -9,14 +9,14 @@ namespace Sakuya.Unity.Rhythm
     internal sealed class MenuTransitionView
     {
         private readonly MenuTransition transition = new MenuTransition();
-        private readonly RectTransform root, blocker, dial, titleRoot;
+        private readonly RectTransform root, blocker, titleRoot;
         private readonly Transform titleParent;
         private readonly int titleIndex;
         private readonly RhythmMenuUi ui;
         private readonly EpisodeCardView episode;
-        private readonly MenuTransitionGraphic sector, hands, trail, rim, curtainLeft, curtainRight, flash;
-        private readonly UnityEngine.UI.Image dim, fade;
-        private readonly CanvasGroup dialAlpha;
+        private readonly MenuTransitionGraphic sector, edges, trail, rim, curtainLeft, curtainRight, flash;
+        private readonly UnityEngine.UI.Image fade;
+        private readonly LoadingView loading;
         private readonly RawImage knife;
         private readonly CutCopy upper, lower;
         private readonly Vector3[] corners = new Vector3[4];
@@ -29,7 +29,7 @@ namespace Sakuya.Unity.Rhythm
             var hit=ui.Fill(root,"BlockInput",new Rect(),Color.clear); hit.raycastTarget=true; blocker=hit.rectTransform;
             sector=Make(root,"OldTitleSector",MenuTransitionShape.Sector);
             sector.gameObject.AddComponent<Mask>().showMaskGraphic=false;
-            dim=ui.Fill(sector.transform,"TitleDim",new Rect(),RhythmUnityConfig.TransitionDark);
+            loading=new LoadingView(sector.transform,ui,text);
             upper=new CutCopy(episode.Selection,true); lower=new CutCopy(episode.Selection,false);
             rim=Make(episode.Design,"RimLight",MenuTransitionShape.Rim);
             rim.rectTransform.SetSiblingIndex(1); // In front of the dial, behind Sakuya.
@@ -40,10 +40,7 @@ namespace Sakuya.Unity.Rhythm
             knife.rectTransform.pivot=RhythmUnityConfig.Center;
             knife.rectTransform.sizeDelta=Vector2.one*RhythmUnityConfig.TransitionKnifeSize;
             knife.rectTransform.localRotation=Quaternion.Euler(0,0,-(float)MenuTransition.KnifeAngle);
-            float size=RhythmUnityConfig.TransitionDialSize;
-            dial=RhythmClockFace.Create(root,ui,text,new Rect((RhythmUnityConfig.ScreenSize.x-size)/2,(RhythmUnityConfig.ScreenSize.y-size)/2,size,size),faceAlpha: RhythmUnityConfig.TransitionDialFaceAlpha);
-            dialAlpha=dial.gameObject.AddComponent<CanvasGroup>();
-            hands=Make(root,"ClockHands",MenuTransitionShape.Hands);
+            edges=Make(root,"SweepEdges",MenuTransitionShape.Edges);
             curtainLeft=Make(root,"CurtainLeft",MenuTransitionShape.CurtainLeft);
             curtainRight=Make(root,"CurtainRight",MenuTransitionShape.CurtainRight);
             fade=ui.Fill(root,"Fade",new Rect(),RhythmUnityConfig.TransitionDark);
@@ -62,7 +59,7 @@ namespace Sakuya.Unity.Rhythm
             swap=exchange; root.gameObject.SetActive(true); root.SetAsLastSibling();
             if (kind==MenuTransitionKind.ClockSweep)
             {
-                titleRoot.SetParent(sector.transform,false); titleRoot.SetAsFirstSibling(); dim.transform.SetAsLastSibling();
+                titleRoot.SetParent(sector.transform,false); titleRoot.SetAsFirstSibling(); loading.BringToFront();
             }
             if (kind==MenuTransitionKind.KnifeCut) { episode.PrepareCut(); upper.Capture(episode.KnifeCenterX,episode.KnifeCenterY); lower.Capture(episode.KnifeCenterX,episode.KnifeCenterY);
                 trail.CutCenterX=episode.KnifeCenterX; trail.CutCenterY=episode.KnifeCenterY; }
@@ -83,35 +80,34 @@ namespace Sakuya.Unity.Rhythm
             if (!applicationPaused) transition.Advance(seconds);
             if (transition.TakeSwap())
             {
+                // The loading screen is opaque at the swap, so the title can simply go.
                 var exchange=swap; swap=null; exchange?.Invoke();
-                if (transition.Kind==MenuTransitionKind.ClockSweep) titleRoot.gameObject.SetActive(true);
             }
             Present();
             if (transition.Finished) Hide();
         }
         public void Fit(RhythmScreenSpace space)
         {
-            space.FitViewport(blocker); space.FitViewport(dim.rectTransform); space.FitViewport(fade.rectTransform);
+            space.FitViewport(blocker); loading.Fit(space); space.FitViewport(fade.rectTransform);
             space.FitViewport(curtainLeft.rectTransform); space.FitViewport(curtainRight.rectTransform);
-            var v=space.Viewport; hands.Radius=sector.Radius=v.size.magnitude;
-            if (transition.IsRunning) { sector.SetVerticesDirty(); hands.SetVerticesDirty(); }
+            var v=space.Viewport; edges.Radius=sector.Radius=v.size.magnitude;
+            edges.Center=sector.Center=loading.WatchCenter(root);
+            if (transition.IsRunning) { sector.SetVerticesDirty(); edges.SetVerticesDirty(); }
         }
         public void KeepInFront() { if (transition.IsRunning) root.SetAsLastSibling(); }
         private void Present()
         {
             double t=transition.Elapsed; var kind=transition.Kind;
             bool clock=kind==MenuTransitionKind.ClockSweep, cut=kind==MenuTransitionKind.KnifeCut;
-            sector.gameObject.SetActive(clock); dial.gameObject.SetActive(clock); hands.gameObject.SetActive(clock);
+            sector.gameObject.SetActive(clock); edges.gameObject.SetActive(clock);
             curtainLeft.gameObject.SetActive(kind==MenuTransitionKind.Curtain); curtainRight.gameObject.SetActive(kind==MenuTransitionKind.Curtain);
             fade.gameObject.SetActive(kind==MenuTransitionKind.Fade);
             flash.gameObject.SetActive(kind!=MenuTransitionKind.Fade && kind!=MenuTransitionKind.KnifeCut);
             flash.Present(t);
             if (clock)
             {
-                sector.Present(t); hands.Present(t); dialAlpha.alpha=(float)MenuTransition.ClockOpacity(t);
-                hands.canvasRenderer.SetAlpha(dialAlpha.alpha);
-                RhythmVisualUi.Alpha(dim,(float)(RhythmConfig.MenuTitleDim*MenuTransition.Progress(t,0,RhythmConfig.MenuClockRevealAt)));
-                if (t>=RhythmConfig.MenuClockRevealAt) episode.PresentClockEntrance(t);
+                sector.Present(t); edges.Present(t); loading.Present(t);
+                if (t>=RhythmConfig.MenuClockSwapAt) episode.PresentClockEntrance(t);
             }
             upper.Present(cut,t); lower.Present(cut,t);
             bool flying=cut && t>=RhythmConfig.MenuKnifeStart && t<RhythmConfig.MenuKnifeSwapAt;
@@ -140,6 +136,7 @@ namespace Sakuya.Unity.Rhythm
             private readonly CanvasGroup alpha;
             private readonly RectTransform copy;
             private readonly RectTransform[] sources, copies;
+            private readonly CanvasGroup[] sourceGroups, copyGroups;
             private readonly Graphic[] sourceGraphics, copyGraphics;
             private readonly bool upper;
             public CutCopy(RectTransform source,bool upper)
@@ -153,6 +150,7 @@ namespace Sakuya.Unity.Rhythm
                 copy=UnityEngine.Object.Instantiate(source,mask.transform,false); copy.gameObject.SetActive(true);
                 foreach(var label in copy.GetComponentsInChildren<TextMeshProUGUI>(true)) label.ForceMeshUpdate(true);
                 sources=source.GetComponentsInChildren<RectTransform>(true); copies=copy.GetComponentsInChildren<RectTransform>(true);
+                sourceGroups=source.GetComponentsInChildren<CanvasGroup>(true); copyGroups=copy.GetComponentsInChildren<CanvasGroup>(true);
                 sourceGraphics=source.GetComponentsInChildren<Graphic>(true); copyGraphics=copy.GetComponentsInChildren<Graphic>(true);
                 foreach(var button in copy.GetComponentsInChildren<UnityEngine.UI.Button>(true))
                 {
@@ -172,6 +170,7 @@ namespace Sakuya.Unity.Rhythm
                     copies[i].localScale=sources[i].localScale; copies[i].sizeDelta=sources[i].sizeDelta;
                     copies[i].gameObject.SetActive(sources[i].gameObject.activeSelf);
                 }
+                for(int i=0;i<sourceGroups.Length;i++) copyGroups[i].alpha=sourceGroups[i].alpha;
                 copy.gameObject.SetActive(true);
                 for(int i=0;i<sourceGraphics.Length;i++)
                 {

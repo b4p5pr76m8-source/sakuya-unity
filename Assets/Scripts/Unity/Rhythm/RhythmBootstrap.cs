@@ -155,9 +155,8 @@ namespace Sakuya.Unity.Rhythm
             ended = true; audioPlayer.Stop(); pointers!.Reset(); notes.Clear(); result.Hide();
             ClearPause();
             towers.Clear(); kungFu.Clear(); troubles.Clear(); flashes.Clear(); feverView.Clear(); finale.Clear(); smallStop.Clear(); feast.Clear(); celebration.Clear(); bow.Clear(); room.Present(0);
-            hudRoot.gameObject.SetActive(false); title.Show(false); episode.Show(true);
+            hudRoot.gameObject.SetActive(false); title.Show(false); episode.Select(LastPlayedNight()); episode.Show(true);
             episode.SetHowToOpen(flow.HowToOpen);
-            episode.Select(LastPlayedNight());
         }
         private static NightDefinition LastPlayedNight()
         {
@@ -189,7 +188,7 @@ namespace Sakuya.Unity.Rhythm
         {
             if (!CanUseMenu || !flow.BackToEpisode(Time.realtimeSinceStartupAsDouble-storyOpenedAt)) return;
             audioPlayer.PlayMenuSound(MenuSound.Back);
-            transitions.Begin(MenuTransitionKind.Fade,() => { episode.Select(LastPlayedNight()); episode.SetStory(false); });
+            transitions.Begin(MenuTransitionKind.Fade,() => episode.SetStory(false));
         }
         private void PresentBeforeSong()
         {

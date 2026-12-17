@@ -7,17 +7,17 @@ namespace Sakuya.Unity.Rhythm
     {
         public const int NightArcSegments = 64, NightGlowSteps = 24, NightGlowCornerSegments = 12, NightNeedleSegments = 64, NightNeedleBezierIterations = 16;
         public const float NightBorder = 8, NightLockedBorder = 3, NightFeather = 1.2f, NightGlowExtent = 40, NightGlowSigma = 12, NightGlowAccentAlpha = 0.9f;
-        public const float NightNameSize = 112, NightLockedNameSize = 50, NightUnknownSize = 40;
-        public const float NightNameLeft = 70, NightLockedNameLeft = 56, NightUnknownRight = 62, NightUnknownWidth = 180;
-        public const float NightNameWidth = 410, NightNameRightGap = 28, NightAchievementRight = 438, NightChapterLeft = 921;
+        public const float NightNameSize = 116, NightNameIdleSize = 66, NightLockedNameSize = 50, NightUnknownSize = 40;
+        public const float NightNameLeft = 70, NightIdleFillAlpha = 0.55f, NightLabelHeight = 160, NightUnknownRight = 62, NightUnknownWidth = 180;
+        public const float NightNameWidth = 410, NightNameRightGap = 28, NightAchievementRight = 74, NightAchievementIdleScale = 0.72f, NightAchievementIdleAlpha = 0.6f, NightChapterLeft = 921;
         public const float NightChapterCenterY = 98, NightChapterSize = 60, NightChapterWidth = 340, NightChapterHeight = 100;
-        public const float NightTitleTop = 928, NightTitleWidth = 260, NightTitleHeight = 92, NightTitleSize = 38, NightTitleBorder = 4;
+        public const float NightTitleTop = 940, NightTitleWidth = 260, NightTitleHeight = 84, NightTitleSize = 38, NightTitleBorder = 4;
         public const float NightNeedleLength = 688, NightNeedleShaft = 9, NightNeedleBulbStart = 150, NightNeedleBulbEnd = 66;
         public const float NightNeedleHoleAt = 112, NightNeedleHoleRadius = 11, NightNeedleBorder = 7;
         public const float NightNeedleControl1 = 130, NightNeedleControl2 = 84, NightNeedleBend1 = 44, NightNeedleBend2 = 34, NightNeedleNeck = 10;
         public const float NightPressedLight = 0.18f, NightArrivalBrightness = 0.35f;
         public static readonly Vector2 NightNameShadow = new Vector2(5,6);
-        public static readonly Color NightShadowColor = MenuColor(0x1B0C13), NightLockedText = MenuColor(0xB08A5A), NightLockedFill = MenuColor(0x2C0A18,0.9f);
+        public static readonly Color NightIdleGold = MenuColor(0xB8934F), NightShadowColor = MenuColor(0x1B0C13), NightLockedText = MenuColor(0xB08A5A), NightLockedFill = MenuColor(0x2C0A18,0.9f);
         // Reference HTML is 1950x900. Every distance, font size and stroke is multiplied by 1.2.
         public const float MenuReferenceScale = 1.2f;
         public static Rect MenuRect(float x,float y,float width,float height) => new Rect(x*MenuReferenceScale,y*MenuReferenceScale,width*MenuReferenceScale,height*MenuReferenceScale);
