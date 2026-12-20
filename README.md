@@ -82,8 +82,7 @@
 |---|---|
 | イラスト | この企画のために ChatGPT で生成した二次創作の絵 |
 | 曲 | この企画のために Mureka（AI の作曲サービス、有料プラン）で作った曲 |
-| 効果音 | プログラムで合成（下の 1 つを除く） |
-| 時止めの時計の音（前の版のみ） | フリー素材。詳しくは [`docs/CREDITS.md`](docs/CREDITS.md) |
+| 効果音 | プログラムで合成 |
 | フォント | Kaisei Decol、Shippori Mincho B1、Zen Kaku Gothic New（どれも SIL Open Font License 1.1、ライセンスの全文は `Assets/Fonts/`） |
 
 イラストと曲は AI で生成したものです。
